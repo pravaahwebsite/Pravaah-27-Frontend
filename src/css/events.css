@@ -961,3 +961,101 @@ body.events-page-body::-webkit-scrollbar {
 .events-page-body .hud-bracket {
     display: none !important;
 }
+
+/* =========================================================
+   EVENT CARDS — COSMIC PURPLE THEME
+   ========================================================= */
+
+.events-page-body .reference-card-top-ornament::before {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(192, 132, 252, 0.9) 15%,
+        rgba(243, 232, 255, 0.95) 50%,
+        rgba(192, 132, 252, 0.9) 85%,
+        transparent
+    );
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.45);
+}
+
+.events-page-body .reference-card-top-ornament::after {
+    border: 2px solid rgba(192, 132, 252, 0.92);
+    background: #140a2a;
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.42);
+}
+
+.events-page-body .reference-card-top-ornament span {
+    background: #f3e8ff;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.85);
+}
+
+.events-page-body .reference-card-frame {
+    background: linear-gradient(145deg, #c084fc 0%, #9333ea 45%, #581c87 100%) !important;
+    box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.58),
+        0 0 16px rgba(168, 85, 247, 0.22),
+        0 0 0 1px rgba(216, 180, 254, 0.28) !important;
+}
+
+.events-page-body .reference-event-card:hover .reference-card-frame {
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.72),
+        0 0 24px rgba(168, 85, 247, 0.5),
+        0 0 0 1px rgba(216, 180, 254, 0.42) !important;
+}
+
+.events-page-body .reference-card-image-wrap {
+    background: #0b0618;
+}
+
+.events-page-body .reference-card-image-wrap::after {
+    background: radial-gradient(circle at center, rgba(24, 10, 48, 0.48) 0%, rgba(8, 4, 18, 0.84) 100%);
+}
+
+.events-page-body .reference-card-lower {
+    background: linear-gradient(180deg, #130926, #060310);
+}
+
+.events-page-body .reference-card-title,
+.events-page-body .reference-card-lower h3 {
+    color: #f3e8ff !important;
+    text-shadow:
+        0 0 14px rgba(168, 85, 247, 0.55),
+        0 2px 4px rgba(0, 0, 0, 0.95) !important;
+}
+
+.events-page-body .reference-event-card:hover .reference-card-description {
+    background: rgba(14, 7, 32, 0.72) !important;
+    border: 1px solid rgba(192, 132, 252, 0.42) !important;
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.6),
+        inset 0 0 18px rgba(168, 85, 247, 0.16) !important;
+    scrollbar-color: rgba(192, 132, 252, 0.5) transparent;
+}
+
+.events-page-body .reference-explore-btn,
+.events-page-body .reference-register-btn {
+    color: #240b46 !important;
+    background: linear-gradient(180deg, #f3e8ff, #d8b4fe) !important;
+}
+
+.events-page-body .reference-explore-btn::before,
+.events-page-body .reference-register-btn::before {
+    background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(192, 132, 252, 0.25) 18%,
+        rgba(147, 51, 234, 0.92) 48%,
+        rgba(216, 180, 254, 0.6) 58%,
+        transparent 82%
+    );
+}
+
+.events-page-body .reference-explore-btn:hover,
+.events-page-body .reference-register-btn:hover {
+    color: #1a0633 !important;
+    background: #faf5ff !important;
+    box-shadow:
+        0 0 12px rgba(168, 85, 247, 0.42),
+        inset 0 0 8px rgba(192, 132, 252, 0.25) !important;
+}

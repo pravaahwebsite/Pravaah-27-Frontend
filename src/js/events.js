@@ -1404,20 +1404,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let lastActivateTime = 0;
 
-    function activatePortalBranch(
-        verseKey
-    ) {
-
-        if (!isNetworkDeployed) {
-            return;
+    function pushHistoryState(state, hash) {
+        try {
+            history.pushState(state, '', hash);
+        } catch (e) {
+            try {
+                if (hash) window.location.hash = hash;
+            } catch (err) {}
         }
+    }
 
-        const now = Date.now();
-        if (now - lastActivateTime < 320) {
-            return;
-        }
-        lastActivateTime = now;
+    function replaceHistoryState(state, url) {
+        try {
+            history.replaceState(state, '', url);
+        } catch (e) {}
+    }
 
+    function openVerseView(verseKey) {
         const selectedVerse =
             verses.find(
                 verse =>
@@ -1426,7 +1429,11 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
         if (!selectedVerse) {
-            return;
+            return false;
+        }
+
+        if (!isNetworkDeployed) {
+            showVersesView();
         }
 
         activeVerse =
@@ -1510,9 +1517,26 @@ document.addEventListener('DOMContentLoaded', () => {
             initCardObserver();
         });
 
-        try {
-            history.pushState({ view: 'verse', verse: verseKey }, '');
-        } catch (e) {}
+        return true;
+    }
+
+    function activatePortalBranch(
+        verseKey
+    ) {
+
+        if (!isNetworkDeployed) {
+            return;
+        }
+
+        const now = Date.now();
+        if (now - lastActivateTime < 320) {
+            return;
+        }
+        lastActivateTime = now;
+
+        if (openVerseView(verseKey)) {
+            pushHistoryState({ view: 'verse', verse: verseKey, hasVersesEntry: true }, `#${verseKey}`);
+        }
 
     }
 
@@ -1722,12 +1746,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let savedCardsScrollY = 0;
 
-    function openExplorer(
+    function openExplorerView(
         event
     ) {
 
         if (!explorerView) {
-            return;
+            return false;
         }
 
         savedCardsScrollY = window.scrollY || window.pageYOffset || 0;
@@ -1862,10 +1886,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.scrollTo({ top: 0, behavior: 'instant' });
 
-        try {
-            history.pushState({ view: 'explorer', eventId: event.id, verse: event.verse }, '');
-        } catch (e) {}
+        return true;
 
+    }
+
+    function openExplorer(event) {
+        if (openExplorerView(event)) {
+            pushHistoryState({ view: 'explorer', eventId: event.id, verse: event.verse, hasVerseEntry: true }, `#explorer-${event.id}`);
+        }
     }
 
 
@@ -1908,11 +1936,279 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function closeVerseListToVerses() {
+        activeVerse = null;
+        activeEvent = null;
+
+        // Reset scroll position to top instantly before closing panel
+        // This completely prevents viewport height clamping glitch on mobile
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        verses.forEach(verse => {
+            document.body.classList.remove(`verse-${verse.key}-active`);
+        });
+
+        eventsPortalHero?.classList.remove(
+            'event-list-open',
+            'event-explore-open'
+        );
+
+        verseEventListView?.classList.remove('visible');
+        explorerView?.classList.remove('visible');
+
+        verseEventListView?.setAttribute('aria-hidden', 'true');
+        explorerView?.setAttribute('aria-hidden', 'true');
+
+        document
+            .querySelectorAll('.portal-node')
+            .forEach(node => {
+                node.classList.remove('active-portal', 'portal-dimmed');
+            });
+
+        animateCategoryHeading('EVENTS');
+
+        isOrbitPaused = false;
+        lastFrameTime = performance.now();
+    }
+
     /* =========================================================
        DEPLOY NETWORK
        ========================================================= */
 
     let lastDeployToggleTime = 0;
+
+    function showVersesView() {
+        if (!portalNetworkContainer) {
+            return;
+        }
+
+        isNetworkDeployed = true;
+
+        const universePage =
+            document.getElementById(
+                'universe-page'
+            );
+
+        universePage?.classList.remove(
+            'network-undeployed'
+        );
+
+        universePage?.classList.add(
+            'network-deployed'
+        );
+
+        eventsPortalHero?.classList.remove(
+            'network-undeployed'
+        );
+
+        eventsPortalHero?.classList.add(
+            'network-deployed'
+        );
+
+        isOrbitPaused = false;
+        lastFrameTime = performance.now();
+
+        corePrompt?.classList.add(
+            'fade-out'
+        );
+
+
+        document
+            .querySelectorAll(
+                '.portal-node'
+            )
+            .forEach(
+                node => {
+
+                    node.style.left =
+                        `${node.dataset.targetLeft}px`;
+
+                    node.style.top =
+                        `${node.dataset.targetTop}px`;
+
+                    node.style.transform =
+                        'translate(-50%, -50%) scale(1)';
+
+                    node.style.opacity =
+                        '1';
+
+                    node.style.pointerEvents =
+                        'auto';
+
+                }
+            );
+
+
+        document
+            .querySelectorAll(
+                '[id^="path-core-"]'
+            )
+            .forEach(
+                line => {
+
+                    line.style.opacity =
+                        '0.55';
+
+                }
+            );
+
+
+        const ring =
+            document.getElementById(
+                'core-svg-ring'
+            );
+
+
+        if (ring) {
+            ring.style.opacity =
+                '1';
+        }
+    }
+
+    function showCoreView() {
+        if (!portalNetworkContainer) {
+            return;
+        }
+
+        isNetworkDeployed = false;
+
+        const universePage =
+            document.getElementById(
+                'universe-page'
+            );
+
+        universePage?.classList.remove(
+            'network-deployed'
+        );
+
+        universePage?.classList.add(
+            'network-undeployed'
+        );
+
+        eventsPortalHero?.classList.remove(
+            'network-deployed'
+        );
+
+        eventsPortalHero?.classList.add(
+            'network-undeployed'
+        );
+
+
+        corePrompt?.classList.remove(
+            'fade-out'
+        );
+
+
+        activeVerse =
+            null;
+
+        activeEvent =
+            null;
+
+        verses.forEach(verse => {
+            document.body.classList.remove(`verse-${verse.key}-active`);
+        });
+
+        eventsPortalHero?.classList.remove(
+            'event-list-open',
+            'event-explore-open'
+        );
+
+
+        verseEventListView?.classList.remove(
+            'visible'
+        );
+
+
+        explorerView?.classList.remove(
+            'visible'
+        );
+
+
+        verseEventListView?.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
+
+        explorerView?.setAttribute(
+            'aria-hidden',
+            'true'
+        );
+
+
+        isOrbitPaused =
+            false;
+
+
+        animateCategoryHeading(
+            'EVENTS'
+        );
+
+
+        const cx =
+            portalNetworkContainer.clientWidth / 2;
+
+        const cy =
+            portalNetworkContainer.clientHeight / 2;
+
+
+        document
+            .querySelectorAll(
+                '.portal-node'
+            )
+            .forEach(
+                node => {
+
+                    node.style.left =
+                        `${cx}px`;
+
+                    node.style.top =
+                        `${cy}px`;
+
+                    node.style.transform =
+                        'translate(-50%, -50%) scale(0)';
+
+                    node.style.opacity =
+                        '0';
+
+                    node.style.pointerEvents =
+                        'none';
+
+                    node.classList.remove(
+                        'active-portal',
+                        'portal-dimmed'
+                    );
+
+                }
+            );
+
+
+        document
+            .querySelectorAll(
+                '[id^="path-core-"]'
+            )
+            .forEach(
+                line => {
+
+                    line.style.opacity =
+                        '0';
+
+                }
+            );
+
+
+        const ring =
+            document.getElementById(
+                'core-svg-ring'
+            );
+
+
+        if (ring) {
+            ring.style.opacity =
+                '0';
+        }
+    }
 
     function deployNetwork() {
 
@@ -1926,225 +2222,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         lastDeployToggleTime = now;
 
-        isNetworkDeployed =
-            !isNetworkDeployed;
-
-
-        const universePage =
-            document.getElementById(
-                'universe-page'
-            );
-
-
-        if (isNetworkDeployed) {
-
-            universePage?.classList.remove(
-                'network-undeployed'
-            );
-
-            universePage?.classList.add(
-                'network-deployed'
-            );
-
-            eventsPortalHero?.classList.remove(
-                'network-undeployed'
-            );
-
-            eventsPortalHero?.classList.add(
-                'network-deployed'
-            );
-
-            isOrbitPaused = false;
-            lastFrameTime = performance.now();
-
-            corePrompt?.classList.add(
-                'fade-out'
-            );
-
-
-            document
-                .querySelectorAll(
-                    '.portal-node'
-                )
-                .forEach(
-                    node => {
-
-                        node.style.left =
-                            `${node.dataset.targetLeft}px`;
-
-                        node.style.top =
-                            `${node.dataset.targetTop}px`;
-
-                        node.style.transform =
-                            'translate(-50%, -50%) scale(1)';
-
-                        node.style.opacity =
-                            '1';
-
-                        node.style.pointerEvents =
-                            'auto';
-
-                    }
-                );
-
-
-            document
-                .querySelectorAll(
-                    '[id^="path-core-"]'
-                )
-                .forEach(
-                    line => {
-
-                        line.style.opacity =
-                            '0.55';
-
-                    }
-                );
-
-
-            const ring =
-                document.getElementById(
-                    'core-svg-ring'
-                );
-
-
-            if (ring) {
-                ring.style.opacity =
-                    '1';
-            }
-
-
+        if (!isNetworkDeployed) {
+            showVersesView();
+            pushHistoryState({ view: 'verses', hasCoreEntry: true }, '#verses');
         } else {
-
-            universePage?.classList.remove(
-                'network-deployed'
-            );
-
-            universePage?.classList.add(
-                'network-undeployed'
-            );
-
-            eventsPortalHero?.classList.remove(
-                'network-deployed'
-            );
-
-            eventsPortalHero?.classList.add(
-                'network-undeployed'
-            );
-
-
-            corePrompt?.classList.remove(
-                'fade-out'
-            );
-
-
-            activeVerse =
-                null;
-
-            activeEvent =
-                null;
-
-
-            eventsPortalHero?.classList.remove(
-                'event-list-open',
-                'event-explore-open'
-            );
-
-
-            verseEventListView?.classList.remove(
-                'visible'
-            );
-
-
-            explorerView?.classList.remove(
-                'visible'
-            );
-
-
-            verseEventListView?.setAttribute(
-                'aria-hidden',
-                'true'
-            );
-
-
-            explorerView?.setAttribute(
-                'aria-hidden',
-                'true'
-            );
-
-
-            isOrbitPaused =
-                false;
-
-
-            animateCategoryHeading(
-                'EVENTS'
-            );
-
-
-            const cx =
-                portalNetworkContainer.clientWidth / 2;
-
-            const cy =
-                portalNetworkContainer.clientHeight / 2;
-
-
-            document
-                .querySelectorAll(
-                    '.portal-node'
-                )
-                .forEach(
-                    node => {
-
-                        node.style.left =
-                            `${cx}px`;
-
-                        node.style.top =
-                            `${cy}px`;
-
-                        node.style.transform =
-                            'translate(-50%, -50%) scale(0)';
-
-                        node.style.opacity =
-                            '0';
-
-                        node.style.pointerEvents =
-                            'none';
-
-                        node.classList.remove(
-                            'active-portal',
-                            'portal-dimmed'
-                        );
-
-                    }
-                );
-
-
-            document
-                .querySelectorAll(
-                    '[id^="path-core-"]'
-                )
-                .forEach(
-                    line => {
-
-                        line.style.opacity =
-                            '0';
-
-                    }
-                );
-
-
-            const ring =
-                document.getElementById(
-                    'core-svg-ring'
-                );
-
-
-            if (ring) {
-                ring.style.opacity =
-                    '0';
+            if (history.state?.view === 'verses' && history.state?.hasCoreEntry) {
+                history.back();
+            } else {
+                showCoreView();
+                replaceHistoryState({ view: 'core' }, window.location.pathname + window.location.search);
             }
-
         }
 
     }
@@ -2277,7 +2364,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 event.preventDefault();
                 event.stopPropagation();
 
-                closeExplorerToCards();
+                if (history.state?.view === 'explorer' && history.state?.hasVerseEntry) {
+                    history.back();
+                } else {
+                    closeExplorerToCards();
+                    if (activeVerse) {
+                        replaceHistoryState({ view: 'verse', verse: activeVerse }, `#${activeVerse}`);
+                    }
+                }
 
             }
         );
@@ -2294,106 +2388,82 @@ document.addEventListener('DOMContentLoaded', () => {
                 event.preventDefault();
                 event.stopPropagation();
 
-
-                activeVerse =
-                    null;
-
-                activeEvent =
-                    null;
-
-                // Reset scroll position to top instantly before closing panel
-                // This completely prevents viewport height clamping glitch on mobile
-                window.scrollTo({ top: 0, behavior: 'instant' });
-
-                isOrbitPaused =
-                    false;
-
-
-                eventsPortalHero?.classList.remove(
-                    'event-list-open',
-                    'event-explore-open'
-                );
-
-
-                verseEventListView?.classList.remove(
-                    'visible'
-                );
-
-
-                explorerView?.classList.remove(
-                    'visible'
-                );
-
-
-                verseEventListView?.setAttribute(
-                    'aria-hidden',
-                    'true'
-                );
-
-
-                explorerView?.setAttribute(
-                    'aria-hidden',
-                    'true'
-                );
-
-
-                document
-                    .querySelectorAll(
-                        '.portal-node'
-                    )
-                    .forEach(
-                        node => {
-
-                            node.classList.remove(
-                                'active-portal',
-                                'portal-dimmed'
-                            );
-
-                        }
-                    );
-
-
-                animateCategoryHeading(
-                    'EVENTS'
-                );
-
-                isOrbitPaused =
-                    false;
-                lastFrameTime = performance.now();
+                if (history.state?.view === 'verse' && history.state?.hasVersesEntry) {
+                    history.back();
+                } else {
+                    closeVerseListToVerses();
+                    replaceHistoryState({ view: 'verses' }, '#verses');
+                }
 
             }
         );
 
     }
 
-    /* Popstate history listener for seamless back button navigation on phone */
-    window.addEventListener('popstate', event => {
-        const state = event.state;
-        if (!state) {
+    function applyHistoryState(state) {
+        const hash = (window.location.hash || '').replace(/^#/, '');
+        const view = state?.view || (
+            verses.some(v => v.key === hash) ? 'verse' :
+            hash === 'verses' ? 'verses' :
+            hash.startsWith('explorer-') ? 'explorer' :
+            'core'
+        );
+
+        if (view === 'explorer') {
+            const targetId = state?.eventId || hash.replace(/^explorer-/, '');
+            const targetEvent = eventsData.find(item => item.id === targetId);
+            if (targetEvent) {
+                if (!isNetworkDeployed) showVersesView();
+                if (activeVerse !== targetEvent.verse) openVerseView(targetEvent.verse);
+                openExplorerView(targetEvent);
+                return;
+            }
+        }
+
+        if (view === 'verse') {
+            const targetVerse = state?.verse || hash;
+            if (activeEvent) {
+                closeExplorerToCards();
+            }
+            if (!isNetworkDeployed) {
+                showVersesView();
+            }
+            if (activeVerse !== targetVerse && verses.some(v => v.key === targetVerse)) {
+                openVerseView(targetVerse);
+            }
+            return;
+        }
+
+        if (view === 'verses') {
             if (activeEvent) {
                 closeExplorerToCards();
             }
             if (activeVerse) {
-                activeVerse = null;
-                activeEvent = null;
-                window.scrollTo({ top: 0, behavior: 'instant' });
-                eventsPortalHero?.classList.remove('event-list-open', 'event-explore-open');
-                verseEventListView?.classList.remove('visible');
-                explorerView?.classList.remove('visible');
-                verseEventListView?.setAttribute('aria-hidden', 'true');
-                explorerView?.setAttribute('aria-hidden', 'true');
-                document.querySelectorAll('.portal-node').forEach(node => {
-                    node.classList.remove('active-portal', 'portal-dimmed');
-                });
-                animateCategoryHeading('EVENTS');
-                isOrbitPaused = false;
-                lastFrameTime = performance.now();
+                closeVerseListToVerses();
+            } else if (!isNetworkDeployed) {
+                showVersesView();
             }
-        } else if (state.view === 'verse') {
-            if (activeEvent) {
-                closeExplorerToCards();
-            }
+            return;
         }
+
+        if (activeEvent) {
+            closeExplorerToCards();
+        }
+        if (activeVerse) {
+            closeVerseListToVerses();
+        }
+        if (isNetworkDeployed) {
+            showCoreView();
+        }
+    }
+
+    /* Popstate & hashchange listeners for seamless phone back button navigation */
+    window.addEventListener('popstate', event => {
+        applyHistoryState(event.state);
+    });
+
+    window.addEventListener('hashchange', () => {
+        applyHistoryState(history.state);
     });
 
 
@@ -2620,6 +2690,13 @@ document.addEventListener('DOMContentLoaded', () => {
         () => {
 
             renderPortalNetwork();
+
+            const initialHash = (window.location.hash || '').replace(/^#/, '');
+            if (initialHash) {
+                applyHistoryState(history.state);
+            } else {
+                replaceHistoryState({ view: 'core' }, window.location.pathname + window.location.search);
+            }
 
         },
         150
