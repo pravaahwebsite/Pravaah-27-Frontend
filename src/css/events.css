@@ -17,6 +17,7 @@ body {
     width: 100%;
     max-width: 100%;
     overflow-x: clip !important;
+    overflow-y: visible !important;
 }
 
 .events-page-body .events-main-fullscreen {
@@ -63,6 +64,7 @@ body {
     max-height: none;
     margin-right: auto;
     margin-left: auto;
+    overflow: clip !important;
 }
 
 .events-page-body .portal-network-container {
@@ -72,16 +74,28 @@ body {
 }
 
 .events-page-body .portal-hud-tip {
-    bottom: 8px !important;
-    padding: 6px 14px !important;
-    font-size: 0.60rem !important;
+    display: none !important;
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 14px auto 0 !important;
+    padding: 8px 16px !important;
+    font-size: 0.62rem !important;
     letter-spacing: 0.08em !important;
-    max-width: calc(100% - 32px);
-    white-space: nowrap;
+    width: fit-content !important;
+    max-width: calc(100% - 24px) !important;
+    white-space: normal;
     text-align: center;
-    line-height: 1.35;
+    line-height: 1.4;
     justify-content: center;
     z-index: 10;
+}
+
+.events-page-body .events-portal-hero.network-deployed:not(.event-list-open):not(.event-explore-open) .portal-hud-tip {
+    display: inline-flex !important;
 }
 
 .events-page-body .core-deploy-prompt {
@@ -187,10 +201,11 @@ body {
     }
 
     .events-page-body .portal-hud-tip {
-        bottom: 6px !important;
-        max-width: calc(100% - 24px);
-        padding: 5px 10px !important;
-        font-size: clamp(0.48rem, 1.2vw, 0.58rem) !important;
+        bottom: auto !important;
+        max-width: calc(100% - 20px) !important;
+        margin: 12px auto 0 !important;
+        padding: 6px 12px !important;
+        font-size: clamp(0.5rem, 1.3vw, 0.58rem) !important;
         letter-spacing: 0.06em;
     }
 
@@ -369,12 +384,13 @@ body {
     }
 
     .events-page-body .portal-hud-tip {
-        bottom: 4px !important;
-        max-width: calc(100% - 18px);
+        bottom: auto !important;
+        max-width: calc(100% - 16px) !important;
+        margin: 10px auto 0 !important;
         gap: 6px;
-        padding: 4px 8px !important;
-        font-size: 0.49rem !important;
-        letter-spacing: 0.035em;
+        padding: 6px 10px !important;
+        font-size: 0.52rem !important;
+        letter-spacing: 0.04em;
     }
 
     /* Event category list */
@@ -907,12 +923,12 @@ body.events-page-body::-webkit-scrollbar {
     -webkit-backface-visibility: hidden;
 }
 
-/* Momentum scrolling on phone screens */
+/* Allow vertical page scroll chaining seamlessly when cursor/touch is inside the box */
 .events-page-body .standalone-network-viewport,
 .events-page-body .verse-event-list-view,
 .events-page-body .event-explorer-view {
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: auto;
 }
 
 /* Event cards: fully visible, pure GPU rendering, zero clip-path compositing lag */

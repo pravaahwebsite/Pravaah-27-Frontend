@@ -294,6 +294,27 @@ document.addEventListener('DOMContentLoaded', () => {
             ]
         },
 
+        {
+            id: 'tech-12',
+            verse: 'tech',
+            verseName: 'TECH EVENT',
+            name: 'IPL Auction',
+            icon: '🏏',
+            image: 'assets/Events_images/ipl-auction.webp',
+            desc: 'High-stakes mock cricket auction where franchise teams strategize budgets, analyze player stats, and outbid rivals to build the ultimate squad.',
+            date: 'Feb 7, 2026',
+            day: '2',
+            venue: 'Lecture Hall Complex, IIT Bhubaneswar',
+            prize: 'TBA',
+            team: '2 - 4 Members',
+            exploreBlank: true,
+            rules: [
+                'Teams act as IPL franchises and bid within a fixed auction purse.',
+                'Squad composition must meet balanced batters, bowlers, all-rounders, and overseas player limits.',
+                'Strategic bidding, budget retention, and player valuation determine final standings.'
+            ]
+        },
+
 
         /* ---------------- CULT ---------------- */
 
@@ -705,6 +726,12 @@ document.addEventListener('DOMContentLoaded', () => {
             'Deepen cross-disciplinary knowledge in frontier science and technology.',
             'Develop rapid deduction, logical inference, and round strategy.',
             'Sharpen quick recall and precision under intense buzzer rounds.'
+        ],
+
+        'tech-12': [
+            'Apply cricket analytics, player valuation, and statistical scouting under pressure.',
+            'Manage finite auction purse constraints and competitive bidding psychology.',
+            'Balance squad roles, overseas quotas, and contingency backup picks.'
         ],
 
         'cult-1': [
@@ -1583,8 +1610,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                     <a
                                         class="reference-explore-btn"
-                                        href="${event.rulebookPage ? rulebookHref(event) : '#'}"
-                                        ${event.rulebookPage ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                                        href="${event.exploreBlank ? '' : (event.rulebookPage ? rulebookHref(event) : '#')}"
+                                        ${!event.exploreBlank && event.rulebookPage ? 'target="_blank" rel="noopener noreferrer"' : ''}
                                         data-event-id="${event.id}"
                                     >
                                         EXPLORE
@@ -1634,6 +1661,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 );
 
                             if (selectedEvent) {
+
+                                if (selectedEvent.exploreBlank) {
+                                    event.preventDefault();
+                                    return;
+                                }
 
                                 if (selectedEvent.rulebookPage) {
                                     event.preventDefault();
@@ -2046,7 +2078,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
             animateCategoryHeading(
-                'MULTIVERSE EVENTS'
+                'EVENTS'
             );
 
 
@@ -2322,7 +2354,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
                 animateCategoryHeading(
-                    'MULTIVERSE EVENTS'
+                    'EVENTS'
                 );
 
                 isOrbitPaused =
@@ -2353,7 +2385,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelectorAll('.portal-node').forEach(node => {
                     node.classList.remove('active-portal', 'portal-dimmed');
                 });
-                animateCategoryHeading('MULTIVERSE EVENTS');
+                animateCategoryHeading('EVENTS');
                 isOrbitPaused = false;
                 lastFrameTime = performance.now();
             }
@@ -2426,9 +2458,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const t = event.touches[0];
-            const dist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+            const dx = t.clientX - touchStartX;
+            const dy = t.clientY - touchStartY;
+            const dist = Math.hypot(dx, dy);
 
-            if (dist > 8) {
+            if (!isTouchDraggingMove && dist > 8) {
+                if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+                    handleOrbitTouchEnd();
+                    return;
+                }
                 isTouchDraggingMove = true;
             }
 
