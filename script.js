@@ -36,7 +36,7 @@
   initScene();
 
   /* =========================================================
-     Nav, title tilt, timeline rail
+     Nav, title tilt
      ========================================================= */
   var globeScreenPos = null; // set by initScene: where the photo globe sits on screen right now
 
@@ -67,20 +67,36 @@
       });
     }
 
-    // Rail: highlight the section nearest the middle of the screen
-    var sections = ['home', 'calendar', 'highlights'].map(function (id) { return document.getElementById(id); });
-    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
-    function markActive() {
-      var mid = window.innerHeight / 2, best = 0, bestDist = Infinity;
-      sections.forEach(function (s, i) {
-        var r = s.getBoundingClientRect();
-        var d = Math.abs(r.top + r.height / 2 - mid);
-        if (d < bestDist) { bestDist = d; best = i; }
-      });
-      links.forEach(function (l, i) { l.classList.toggle('active', i === best); });
+    // Scroll cue ("Scroll to travel through time"): only shown on first entry,
+    // and fades away smoothly as the calendar centers in view on scroll.
+    var scrollCue = document.querySelector('.scroll-cue');
+    var calSection = document.getElementById('calendar');
+    if (scrollCue && calSection && !document.documentElement.classList.contains('scroll-cue-hidden')) {
+      var cueDismissed = false;
+      function updateScrollCue() {
+        if (cueDismissed) return;
+        if (!document.body.classList.contains('portal-entered') &&
+            !document.documentElement.classList.contains('portal-entered-fast')) {
+          return;
+        }
+        var calRect = calSection.getBoundingClientRect();
+        if (calRect.height <= 0) return;
+        var startTop = calSection.offsetTop;
+        var progress = startTop > 0 ? Math.max(0, Math.min(1, 1 - calRect.top / startTop)) : 1;
+        scrollCue.style.opacity = (1 - progress).toFixed(3);
+        if (progress >= 0.99) {
+          cueDismissed = true;
+          scrollCue.style.opacity = '0';
+          document.documentElement.classList.add('scroll-cue-hidden');
+          try { sessionStorage.setItem('scrollCueSeen', 'true'); } catch (e) {}
+          window.removeEventListener('scroll', updateScrollCue);
+          window.removeEventListener('resize', updateScrollCue);
+        }
+      }
+      window.addEventListener('scroll', updateScrollCue, { passive: true });
+      window.addEventListener('resize', updateScrollCue, { passive: true });
+      updateScrollCue();
     }
-    window.addEventListener('scroll', markActive, { passive: true });
-    markActive();
   }
 
   /* =========================================================
@@ -505,6 +521,14 @@
     var stageEl = document.getElementById('stage');
     var orbit = new THREE.Group();
     var spin = new THREE.Group();
+    var orbitV = new THREE.Vector3();
+    function placeOrbit() {
+      var dist = (1 - cur) * TOTAL + D;
+      orbitV.set(0, 0, -dist);
+      orbit.position.copy(camera.localToWorld(orbitV));
+      orbit.quaternion.copy(camera.quaternion);
+      orbit.updateMatrixWorld();
+    }
     globeScreenPos = function () {
       var v = new THREE.Vector3();
       orbit.getWorldPosition(v);
@@ -609,9 +633,10 @@
     // Ring state: ang = ring rotation (card i sits at ang + i*STEP, 0 = front)
     var ang = 0, vel = 0, snap = null, idle = 0, needSnap = false, auto = 0;
     var ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-    var overStage = false, dragging = false, dragMoved = false, downX = 0, lastX = 0, lastT = 0;
+    var overStage = false, dragging = false, dragMoved = false, downX = 0, downY = 0, lastX = 0, lastT = 0;
+    var pointerId = null, touchLock = '';
     var pcx = 0, pcy = 0;
-    var hoverCube = -1, timeScale = 1, spinBoost = 0, lastY = window.scrollY, excess = 0;
+    var hoverCube = -1, timeScale = 1, excess = 0;
 
     function wrap(a) {
       a = a % TAU;
@@ -639,10 +664,27 @@
       stageEl.classList.toggle('hot', i >= 0);
     }
 
-    // Pointer: hover to read a name, click a card to bring it round (click the front card to enlarge), drag to spin
+    // Pointer: click a card to bring it round (click the front card to enlarge), horizontal drag to spin
     stageEl.addEventListener('pointermove', function (e) {
       pcx = e.clientX; pcy = e.clientY;
       overStage = true;
+      if (touchLock === '' && pointerId === e.pointerId) {
+        var dx0 = e.clientX - downX, dy0 = e.clientY - downY;
+        if (Math.abs(dy0) > 6 && Math.abs(dy0) >= Math.abs(dx0)) {
+          touchLock = 'y';
+          pointerId = null;
+          return;
+        }
+        if (Math.abs(dx0) > 6 && Math.abs(dx0) > Math.abs(dy0)) {
+          touchLock = 'x';
+          dragging = true;
+          dragMoved = true;
+          vel = 0; snap = null; idle = 0;
+          lastX = e.clientX; lastT = performance.now();
+          stageEl.classList.add('drag');
+          try { stageEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
       if (dragging) {
         var now = performance.now(), dx = e.clientX - lastX;
         if (Math.abs(e.clientX - downX) > 4) dragMoved = true;
@@ -655,12 +697,21 @@
     stageEl.addEventListener('pointerleave', function () { overStage = false; });
     stageEl.addEventListener('pointerdown', function (e) {
       if (e.target.closest && e.target.closest('.hl-arrow')) return;
-      dragging = true; dragMoved = false; downX = lastX = e.clientX; lastT = performance.now();
+      dragMoved = false; downX = lastX = e.clientX; downY = e.clientY; lastT = performance.now();
+      if (e.pointerType === 'touch') {
+        pointerId = e.pointerId;
+        touchLock = '';
+        return;
+      }
+      touchLock = 'x';
+      dragging = true;
       vel = 0; snap = null; idle = 0;
       stageEl.classList.add('drag');
       stageEl.setPointerCapture(e.pointerId);
     });
     function endDrag() {
+      pointerId = null;
+      touchLock = '';
       if (!dragging) return;
       dragging = false; needSnap = true; idle = 0;
       vel = Math.max(-4, Math.min(4, vel));
@@ -686,38 +737,26 @@
       if (e.key === 'ArrowRight') stepBy(1);
     });
 
-    // Mouse wheel / trackpad over a photo spins the ring instead of the page
-    // (only once the camera has arrived; anywhere off the photos the page scrolls as normal)
+    // Horizontal (side) wheel / trackpad swipe over the highlights stage spins the ring;
+    // vertical scrolling always scrolls the page normally without spinning the carousel.
     stageEl.addEventListener('wheel', function (e) {
       if (cur < 0.95 || Math.abs(target - cur) > 0.03) return;
-      if (pick(e.clientX, e.clientY) < 0) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX === 0) return;
       e.preventDefault();
-      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      var d = e.deltaX;
       if (e.deltaMode === 1) d *= 33; else if (e.deltaMode === 2) d *= 600;
       snap = null; needSnap = true; idle = 0;
       vel = Math.max(-5, Math.min(5, vel - d * 0.012));
     }, { passive: false });
 
-    // Scrolling the page gives the ring (and everything else) a push
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY, dy = y - lastY;
-      spinBoost = Math.min(spinBoost + Math.abs(dy) * 0.003, 4);
-      if (!dragging && Math.abs(dy) > 0) {
-        snap = null; needSnap = true; idle = 0;
-        vel = Math.max(-2.5, Math.min(2.5, vel - dy * 0.004));
-      }
-      lastY = y;
-    }, { passive: true });
-
     function updateOrbit(dt, ease) {
       var ms = reduceMotion ? 0 : 1;
-      spinBoost *= Math.pow(0.1, dt);
 
       if (overStage && !dragging) setHover(pick(pcx, pcy));
       else if (!overStage && hoverCube !== -1) setHover(-1);
 
       timeScale += ((hoverCube >= 0 ? 0.15 : 1) - timeScale) * ease;
-      var k = dt * timeScale * (1 + spinBoost) * ms;
+      var k = dt * timeScale * ms;
 
       // globe and drifting debris keep their own slow spin
       spin.rotation.y += 0.05 * k;
@@ -749,7 +788,7 @@
         else {
           idle += dt;
           auto += ((idle > 2 && hoverCube < 0 ? AUTO : 0) - auto) * ease;
-          ang -= auto * dt * ms * (1 + spinBoost);
+          ang -= auto * dt * ms;
         }
       }
 
@@ -771,10 +810,10 @@
       }
     }
 
-    // Name label sits under the front card (or the hovered one)
+    // Name label sits under the front (focused) card only
     var tmpV = new THREE.Vector3();
     function updateLabel(travel) {
-      var i = hoverCube >= 0 ? hoverCube : frontIndex();
+      var i = frontIndex();
       var m = cards[i];
       tmpV.set(0, -CARD_H / 2, 0);
       m.localToWorld(tmpV);
@@ -951,6 +990,7 @@
 
       camera.updateMatrixWorld();
       placeSun();
+      placeOrbit();
       updateClock(t);
       updateOrbit(dt, ease);
       renderer.render(scene, camera);

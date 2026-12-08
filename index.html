@@ -17,9 +17,16 @@
                        new URLSearchParams(window.location.search).get('firsttime') === 'true';
       if (isReplay) {
         sessionStorage.removeItem('portalEntered');
-      } else if (sessionStorage.getItem('portalEntered') === 'true' || 
-                 new URLSearchParams(window.location.search).get('skipintro') === 'true') {
-        document.documentElement.classList.add('portal-entered-fast');
+        sessionStorage.removeItem('scrollCueSeen');
+      } else {
+        const skipPortal = sessionStorage.getItem('portalEntered') === 'true' ||
+                           new URLSearchParams(window.location.search).get('skipintro') === 'true';
+        if (skipPortal) {
+          document.documentElement.classList.add('portal-entered-fast');
+        }
+        if (skipPortal || sessionStorage.getItem('scrollCueSeen') === 'true') {
+          document.documentElement.classList.add('scroll-cue-hidden');
+        }
       }
     } catch (e) {}
   </script>
@@ -303,14 +310,6 @@
     </nav>
   </header>
 
-  <nav class="rail" aria-label="Page sections">
-    <ul>
-      <li><a href="#home"><span>Home</span></a></li>
-      <li><a href="#calendar"><span>Calendar</span></a></li>
-      <li><a href="#highlights"><span>Highlights</span></a></li>
-    </ul>
-  </nav>
-
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
@@ -360,12 +359,12 @@
 
     <!-- HIGHLIGHTS: photo cards ring a wireframe globe -->
     <section class="hl" id="highlights" aria-labelledby="hl-heading">
-      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or scroll to spin, click the front photo to enlarge." tabindex="0">
+      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or side-scroll to spin, click the front photo to enlarge." tabindex="0">
         <h2 id="hl-heading">&#10024; Highlights of 2K26 &#10024;</h2>
         <div class="hl-name" id="hl-name" aria-live="polite"></div>
         <div class="hl-cap" id="hl-cap">
           <button class="hl-arrow" id="hl-prev" type="button" aria-label="Previous photo">&#8592;</button>
-          <span>Drag, swipe or scroll to spin</span>
+          <span>Drag, swipe or side-scroll to spin</span>
           <button class="hl-arrow" id="hl-next" type="button" aria-label="Next photo">&#8594;</button>
         </div>
       </div>

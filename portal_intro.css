@@ -232,7 +232,6 @@ html.portal-entered-fast #loader-screen {
 /* 4. Pre-portal Rules: hide the Home Page and Navs until portal entrance is completed */
 html:not(.portal-entered-fast) body:not(.portal-entered) main,
 html:not(.portal-entered-fast) body:not(.portal-entered) .nav-wrap,
-html:not(.portal-entered-fast) body:not(.portal-entered) .rail,
 html:not(.portal-entered-fast) body:not(.portal-entered) #scene,
 html:not(.portal-entered-fast) body:not(.portal-entered) .vignette,
 html:not(.portal-entered-fast) body:not(.portal-entered) .site-foot,
@@ -260,7 +259,7 @@ body.portal-entered {
    ========================================================= */
 
 /* Desktop & Laptop Viewports (> 900px):
-   - Keeps desktop .nav-wrap and .rail.
+   - Keeps desktop .nav-wrap.
    - Hides mobile bottom bar and mobile side menu completely.
 */
 @media (min-width: 901px) {
@@ -273,13 +272,12 @@ body.portal-entered {
 }
 
 /* Mobile & Phone Viewports (<= 900px):
-   - Strictly hides desktop nav (.nav-wrap and .rail).
+   - Strictly hides desktop nav (.nav-wrap).
    - Shows top-left 3 lines hamburger menu button.
    - Shows fixed bottom navigation bar dock.
 */
 @media (max-width: 900px) {
-    .nav-wrap,
-    .rail {
+    .nav-wrap {
         display: none !important;
     }
 
