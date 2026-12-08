@@ -30,6 +30,7 @@
       }
     } catch (e) {}
   </script>
+    <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
 <body>
 
@@ -413,6 +414,7 @@
   <script src="src/js/app.js"></script>
   <script src="src/js/hero_kairos.js"></script>
   <script src="script.js"></script>
+  <script src="src/js/glitch-nav.js"></script>
   <script>
     // Ensure Three.js scene dynamically recalculates its layout and camera range when portal entrance completes
     const portalTransitionObserver = new MutationObserver((mutations) => {

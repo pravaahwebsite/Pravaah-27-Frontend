@@ -48,7 +48,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (becomeSponsorBtn) {
         becomeSponsorBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            window.location.href = "become-sponsor.html";
+            if (typeof window.pravaahNavigateTo === "function") {
+                window.pravaahNavigateTo("become-sponsor.html");
+            } else {
+                window.location.href = "become-sponsor.html";
+            }
         });
     }
 });
