@@ -6,7 +6,7 @@
 (function initKairosHero() {
   const CONFIG = {
     // Pravaah fest start date
-    festDate: '2027-02-20T09:00:00',
+    festDate: '2027-02-05T00:00:00+05:30',
   };
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

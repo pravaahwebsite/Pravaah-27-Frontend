@@ -17,20 +17,12 @@
                        new URLSearchParams(window.location.search).get('firsttime') === 'true';
       if (isReplay) {
         sessionStorage.removeItem('portalEntered');
-        sessionStorage.removeItem('scrollCueSeen');
-      } else {
-        const skipPortal = sessionStorage.getItem('portalEntered') === 'true' ||
-                           new URLSearchParams(window.location.search).get('skipintro') === 'true';
-        if (skipPortal) {
-          document.documentElement.classList.add('portal-entered-fast');
-        }
-        if (skipPortal || sessionStorage.getItem('scrollCueSeen') === 'true') {
-          document.documentElement.classList.add('scroll-cue-hidden');
-        }
+      } else if (sessionStorage.getItem('portalEntered') === 'true' || 
+                 new URLSearchParams(window.location.search).get('skipintro') === 'true') {
+        document.documentElement.classList.add('portal-entered-fast');
       }
     } catch (e) {}
   </script>
-    <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
 <body>
 
@@ -311,6 +303,14 @@
     </nav>
   </header>
 
+  <nav class="rail" aria-label="Page sections">
+    <ul>
+      <li><a href="#home"><span>Home</span></a></li>
+      <li><a href="#calendar"><span>Calendar</span></a></li>
+      <li><a href="#highlights"><span>Highlights</span></a></li>
+    </ul>
+  </nav>
+
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
@@ -360,26 +360,14 @@
 
     <!-- HIGHLIGHTS: photo cards ring a wireframe globe -->
     <section class="hl" id="highlights" aria-labelledby="hl-heading">
-      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or side-scroll to spin, click the front photo to enlarge." tabindex="0">
+      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or scroll to spin, click the front photo to enlarge." tabindex="0">
         <h2 id="hl-heading">&#10024; Highlights of 2K26 &#10024;</h2>
         <div class="hl-name" id="hl-name" aria-live="polite"></div>
         <div class="hl-cap" id="hl-cap">
           <button class="hl-arrow" id="hl-prev" type="button" aria-label="Previous photo">&#8592;</button>
-          <span>Drag, swipe or side-scroll to spin</span>
-          <button class="hl-arrow" id="hl-next" type="button" aria-label="Next photo">&#8594;</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div class="lightbox" id="lightbox" hidden>
-    <figure><img alt=""><figcaption></figcaption></figure>
-  </div>
-
-  <!-- FOOTER -->
-  <footer class="site-foot">
-    <div class="foot-grid">
-      <div class="foot-brand">
+          <span>Drag, swipe or scroll to spin</span>
+ll to spin</span>
+t-brand">
         <img src="assets/Events_images/lastyear/Pravaah%20logo.png" alt="Pravaah" width="130" onerror="this.src='https://pravaahweb1.vercel.app/Pravaah%20logo.png'">
         <a class="reg-btn" href="register.html">Register Now</a>
       </div>
@@ -414,7 +402,6 @@
   <script src="src/js/app.js"></script>
   <script src="src/js/hero_kairos.js"></script>
   <script src="script.js"></script>
-  <script src="src/js/glitch-nav.js"></script>
   <script>
     // Ensure Three.js scene dynamically recalculates its layout and camera range when portal entrance completes
     const portalTransitionObserver = new MutationObserver((mutations) => {
