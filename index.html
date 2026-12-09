@@ -331,11 +331,9 @@
       <a class="scroll-cue" href="#calendar">Scroll to travel through time</a>
     </section>
 
-    <!-- FEST CALENDAR (sits beside the 3D working clock) -->
+    <!-- FEST CALENDAR (dial on the left, content on the right) -->
     <section class="cal-section" id="calendar" aria-labelledby="cal-heading">
       <div class="cal-wrap">
-        <h2 id="cal-heading">Fest Calendar</h2>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
         <div class="cal" id="cal">
           <div class="dial" id="dial" tabindex="0" role="group" aria-label="Date ring around the sun. Drag it to spin, click a date to aim the clock hand at it, or use the left and right arrow keys. Glowing dates have events.">
             <div class="dial-glass" aria-hidden="true"></div>
@@ -345,16 +343,26 @@
             <div class="dial-orbit o3" aria-hidden="true"></div>
             <div class="days" id="days"></div>
           </div>
+          <div class="dial-ctrl">
+            <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
+            <span>Drag the ring to spin &middot; click a date to aim the hand</span>
+            <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
+          </div>
+        </div>
+        <div class="cal-head">
+          <h2 id="cal-heading">Fest Calendar</h2>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
+        </div>
+        <div class="cal-details">
           <div class="hud" id="hud">
             <p class="hud-tag" id="hud-tag"></p>
             <p class="hud-date" id="hud-date"></p>
             <p class="hud-name" id="hud-name"></p>
             <p class="hud-meta" id="hud-meta"></p>
           </div>
-          <div class="dial-ctrl">
-            <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
-            <span>Drag the ring to spin &middot; click a date to aim the hand</span>
-            <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
+          <div class="cal-legend" aria-hidden="true">
+            <span class="cal-key"><i class="dot event"></i>Glowing dates have events</span>
+            <span class="cal-key"><i class="dot active"></i>Selected by clock hand</span>
           </div>
         </div>
       </div>

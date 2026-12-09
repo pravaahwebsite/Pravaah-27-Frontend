@@ -853,26 +853,33 @@
     var ticks = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0xc4b2ff, transparent: true, opacity: 1 }));
     clock3d.add(ticks);
 
-    // Hands sit in front of the sun's surface. Every hand gets a soft additive halo so it
-    // glows against the dark tunnel: lavender hour hand, pale-violet minute hand, magenta date hand (Nebula Violet).
+    // Hands sit at z = 0 (the exact dial plane) so off-centre perspective never shifts the pointer
+    // relative to the date ring, while renderOrder + depthTest:false keep them cleanly in front of the sun.
     var hands = new THREE.Group();
-    hands.position.z = 4.15;
+    hands.position.z = 0;
     clock3d.add(hands);
     function halo(mesh, color, widen, opacity) {
       var g = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({
-        color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false
+        color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending,
+        depthWrite: false, depthTest: false
       }));
       g.scale.x = widen;
+      g.renderOrder = 10;
       mesh.add(g);
     }
     function makeHand(len, wid, color, glow) {
-      var geo = new THREE.BoxGeometry(wid, len, 0.03);
+      var geo = new THREE.PlaneGeometry(wid, len);
       geo.translate(0, len / 2 - 0.3, 0);
-      var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color }));
+      var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        color: color, depthWrite: false, depthTest: false
+      }));
+      m.renderOrder = 11;
       halo(m, glow, 3.2, 0.34);
       halo(m, glow, 7, 0.14);
       var tip = glowSprite(glow, Math.max(1.4, wid * 11), 0.9);
-      tip.position.set(0, len - 0.3, 0.05);
+      tip.material.depthTest = false;
+      tip.renderOrder = 11;
+      tip.position.set(0, len - 0.3, 0);
       m.add(tip);
       hands.add(m);
       return m;
@@ -883,9 +890,16 @@
     var DATE_HAND = 11;
     var secHand = makeHand(DATE_HAND, 0.14, 0xff7ad9, 0xd500f9);
     // centre pivot
-    hands.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })));
+    var pivotDot = new THREE.Mesh(
+      new THREE.CircleGeometry(0.3, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false, depthTest: false })
+    );
+    pivotDot.renderOrder = 11;
+    hands.add(pivotDot);
     var pivotGlow = glowSprite(0xb57bff, 2.6, 0.85);
-    pivotGlow.position.z = 0.05;
+    pivotGlow.material.depthTest = false;
+    pivotGlow.renderOrder = 11;
+    pivotGlow.position.z = 0;
     hands.add(pivotGlow);
     scene.add(clock3d);
 
@@ -927,11 +941,10 @@
       var sr = stageEl.getBoundingClientRect();
       var sc = Math.max(1, sr.top + window.scrollY + sr.height / 2 - h / 2);
       var p = Math.min(0.95, (calEl.offsetTop + calEl.offsetHeight / 2 - h / 2) / sc);
-      var narrow = aspect < 0.95;
-
+      var s = aspect < 1.05 ? Math.max(0.42, Math.min(0.85, aspect * 0.88)) : 1;
 
       orbit.position.set(0, 0, -TOTAL - D);
-      orbit.scale.setScalar(narrow ? 0.6 : 1);
+      orbit.scale.setScalar(s);
       return sc;
     }
 
