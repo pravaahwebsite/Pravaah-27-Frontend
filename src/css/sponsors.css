@@ -168,10 +168,10 @@
     text-transform: uppercase;
 }
 
-/* Category tier header + flourish wrapper */
+/* Category tier header + cyber HUD underline wrapper */
 .category-header-wrap {
     text-align: center;
-    margin: 50px auto 26px auto;
+    margin: 50px auto 28px auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -183,7 +183,7 @@
     font-weight: 800;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    margin: 0 0 6px 0;
+    margin: 0 0 10px 0;
 }
 
 .category-title.gold-tier-title {
@@ -201,29 +201,64 @@
     text-shadow: 0 0 16px var(--sp-cult-glow);
 }
 
-/* Decorative filigree flourish SVG */
+/* Sleek Cyber-HUD Underline */
 .category-flourish {
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-top: 4px;
+    gap: 7px;
+    width: clamp(200px, 32vw, 310px);
+    height: 14px;
+    margin-top: 2px;
 }
 
-.flourish-svg { width: 220px; height: 22px; overflow: visible; }
+.flourish-wing {
+    flex: 1;
+    height: 2px;
+    border-radius: 999px;
+    opacity: 0.9;
+}
+
+.flourish-wing.left {
+    background: linear-gradient(90deg, transparent 0%, currentColor 100%);
+}
+
+.flourish-wing.right {
+    background: linear-gradient(270deg, transparent 0%, currentColor 100%);
+}
+
+.flourish-node {
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    transform: rotate(45deg);
+    opacity: 0.78;
+    flex-shrink: 0;
+}
+
+.flourish-diamond {
+    width: 8px;
+    height: 8px;
+    background: #ffffff;
+    border: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+    flex-shrink: 0;
+}
 
 .category-flourish.gold-flourish {
     color: var(--sp-gold-color);
-    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.6));
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.55));
 }
 
 .category-flourish.silver-flourish {
     color: var(--sp-tech-color);
-    filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.6));
+    filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.55));
 }
 
 .category-flourish.associate-flourish {
     color: var(--sp-cult-color);
-    filter: drop-shadow(0 0 8px rgba(207, 58, 214, 0.6));
+    filter: drop-shadow(0 0 8px rgba(207, 58, 214, 0.55));
 }
 
 /* =========================================================
@@ -560,7 +595,7 @@
         max-width: 360px;
     }
 
-    .flourish-svg { width: 190px; }
+    .category-flourish { width: clamp(180px, 36vw, 250px); }
 }
 
 @media (max-width: 680px) {
@@ -572,7 +607,7 @@
 
     .category-title { font-size: 1.05rem; }
 
-    .flourish-svg { width: 160px; }
+    .category-flourish { width: 180px; }
 
     .sponsor-grid_gold,
     .sponsor-grid_silver,
