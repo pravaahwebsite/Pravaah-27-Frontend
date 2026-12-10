@@ -117,23 +117,6 @@ main { position: relative; z-index: 2; }
   perspective: 900px;
 }
 
-.title-3d {
-  font-family: 'Michroma', 'Unbounded', 'Orbitron', sans-serif;
-  color: #ffffff;
-  letter-spacing: 0.04em;
-  text-shadow:
-    0 1px 0 #7fe3f7,
-    0 2px 0 #62cfe9,
-    0 3px 0 #4bb6d6,
-    0 4px 0 #3b98c4,
-    0 5px 0 #3a78b8,
-    0 6px 0 #3d58aa,
-    0 7px 0 #3f3d95,
-    0 8px 0 #2d2670,
-    0 0 28px rgba(127, 227, 247, 0.45);
-}
-
-/* Magenta/violet variant for calendar headings */
 .title-3d--nebula {
   text-shadow:
     0 1px 0 #d8b8ff,
@@ -158,16 +141,9 @@ main { position: relative; z-index: 2; }
 }
 
 .title {
-  --dx: 0;
-  --dy: 1;
-  font-family: "Syncopate", sans-serif;
-  font-weight: 700;
   font-size: clamp(1.5rem, 7.6vw, 6.8rem);
-  letter-spacing: 0.35em;
   padding-left: 0.35em;
   line-height: 1.05;
-  color: rgb(230, 233, 245);
-  text-shadow: rgba(127, 243, 255, 0.4) 0px 0px 0.4em;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.15s ease-out;
@@ -186,8 +162,7 @@ main { position: relative; z-index: 2; }
 }
 
 /* Gold subtitle */
-.subtitle,
-.theme {
+.subtitle {
   margin-top: 1.6rem;
   font-family: 'Cinzel', serif;
   font-weight: 700;
@@ -367,31 +342,36 @@ html.scroll-cue-hidden .scroll-cue {
 }
 .dial.drag { cursor: grabbing; }
 .dial:focus-visible { box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.65); }
-/* Frosted glass only on the outer date band; the middle stays clear so the sun and its hands show through crisp */
+/* Outer date ring bezel (lightweight GPU gradient instead of costly per-frame backdrop blur + mask) */
 .dial-glass {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle closest-side, transparent 70%, rgba(34, 211, 238, 0.1) 86%, rgba(7, 9, 26, 0.38) 100%);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 73%, #000 75%);
-  mask-image: radial-gradient(circle closest-side, transparent 73%, #000 75%);
-  border: 1.5px solid rgba(34, 211, 238, 0.6);
-  box-shadow: 0 0 36px rgba(34, 211, 238, 0.3), inset 0 0 40px rgba(34, 211, 238, 0.1);
+  background: radial-gradient(circle closest-side, transparent 72%, rgba(34, 211, 238, 0.12) 86%, rgba(7, 9, 26, 0.48) 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  box-shadow: 0 0 32px rgba(34, 211, 238, 0.25), inset 0 0 32px rgba(34, 211, 238, 0.08);
+  pointer-events: none;
+}
+.dial-clock {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
 }
 .dial-orbit { position: absolute; border-radius: 50%; pointer-events: none; }
-.dial-orbit.o1 { inset: 9%;  border: 1px solid rgba(34, 211, 238, 0.4); box-shadow: 0 0 14px rgba(34, 211, 238, 0.25); }   /* the date track */
-.dial-orbit.o0 { inset: 13%; border: 1px solid rgba(34, 211, 238, 0.28); }                                                   /* inner edge of the glass band */
-.dial-orbit.o2 { inset: 19%; border: 1px dashed rgba(181, 123, 255, 0.55); animation: orbit-spin 70s linear infinite; }
-.dial-orbit.o3 { inset: 26%; border: 1px dashed rgba(255, 179, 71, 0.45);  animation: orbit-spin 45s linear infinite reverse; }
+.dial-orbit.o1 { inset: 9%;  border: 1px solid rgba(34, 211, 238, 0.4); }
+.dial-orbit.o0 { inset: 13%; border: 1px solid rgba(34, 211, 238, 0.26); }
+.dial-orbit.o2 { inset: 19%; border: 1px dashed rgba(181, 123, 255, 0.5); animation: orbit-spin 70s linear infinite; }
+.dial-orbit.o3 { inset: 26%; border: 1px dashed rgba(255, 179, 71, 0.42); animation: orbit-spin 45s linear infinite reverse; }
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 .days { position: absolute; inset: 0; z-index: 2; }
 /* dates are floating holographic data nodes */
 .node {
   position: absolute;
-  width: calc(var(--size) * 0.056);
+  width: max(18px, calc(var(--size) * 0.058));
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: flex;
@@ -402,20 +382,19 @@ html.scroll-cue-hidden .scroll-cue {
   border: 1px solid rgba(34, 211, 238, 0.4);
   background: linear-gradient(160deg, rgba(34, 211, 238, 0.2), rgba(10, 8, 32, 0.55));
   color: #bff3ff;
-  text-shadow: 0 0 6px rgba(34, 211, 238, 0.9);
+  text-shadow: 0 0 6px rgba(34, 211, 238, 0.85);
   font-family: var(--font-display);
-  font-size: max(8px, calc(var(--size) * 0.025));
+  font-size: max(8px, calc(var(--size) * 0.026));
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, color 0.2s, border-color 0.2s;
 }
-.node span { display: block; animation: bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
-@keyframes bob { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(1.5px); } }
+.node span { display: block; }
 .node:hover, .node:focus-visible { transform: translate(-50%, -50%) scale(1.18); border-color: var(--present); outline: none; }
 .node.event {
-  width: calc(var(--size) * 0.088);
+  width: max(25px, calc(var(--size) * 0.09));
   color: #fff;
-  font-size: max(10px, calc(var(--size) * 0.034));
+  font-size: max(10px, calc(var(--size) * 0.035));
   border: 2px solid var(--past);
   background: radial-gradient(circle at 35% 30%, rgba(255, 79, 154, 0.8), rgba(255, 179, 71, 0.38));
   text-shadow: 0 0 8px rgba(255, 179, 71, 0.9);
@@ -486,10 +465,10 @@ html.scroll-cue-hidden .scroll-cue {
 .cal-float-backdrop[hidden] { display: none; }
 .cal-float {
   position: relative;
-  width: min(360px, 100%);
-  max-height: 75vh;
+  width: min(336px, 92vw);
+  max-height: 74vh;
   overflow-y: auto;
-  padding: 18px 20px 20px;
+  padding: 16px 18px 18px;
   border-radius: 18px;
   text-align: left;
   background:
@@ -561,10 +540,31 @@ html.scroll-cue-hidden .scroll-cue {
   margin-top: 12px;
 }
 .cal-float-item {
+  width: 100%;
+  text-align: left;
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(181, 123, 255, 0.28);
+  color: inherit;
+  font: inherit;
+}
+.cal-float-item--link {
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cal-float-item--link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(34, 211, 238, 0.55);
+}
+.cal-float-item-day {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffd37a;
 }
 .cal-float-name {
   font-size: 0.96rem;
@@ -862,17 +862,17 @@ html.scroll-cue-hidden .scroll-cue {
 @media (max-width: 900px) {
   .nav-wrap { display: none !important; }
   .hero { padding: 88px 18px 128px; }
-  .theme { letter-spacing: 0.2em; }
+  .subtitle { letter-spacing: 0.2em; }
   .scroll-cue { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
   .cal-section {
     min-height: auto;
-    padding: 88px 16px 72px;
+    padding: 72px 14px 60px;
   }
   .cal-wrap {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     justify-items: center;
-    row-gap: 16px;
+    row-gap: 14px;
   }
   .cal-head {
     grid-column: 1;
@@ -883,12 +883,12 @@ html.scroll-cue-hidden .scroll-cue {
   .cal {
     grid-column: 1;
     grid-row: 2;
-    --size: min(400px, 86vw, 50vh);
+    --size: min(320px, 76vw, 44vh);
   }
   .cal-details {
     grid-column: 1;
     grid-row: 3;
-    width: min(400px, 100%);
+    width: min(360px, 100%);
     text-align: center;
   }
   .hud { display: none; }
@@ -901,8 +901,6 @@ html.scroll-cue-hidden .scroll-cue {
     border-radius: 999px;
     border: 1px solid rgba(181, 123, 255, 0.42);
     background: linear-gradient(135deg, rgba(124, 77, 255, 0.28), rgba(16, 10, 48, 0.78));
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     box-shadow: 0 0 22px rgba(124, 77, 255, 0.35);
     font-family: var(--font-display);
     font-size: 0.82rem;
@@ -910,7 +908,10 @@ html.scroll-cue-hidden .scroll-cue {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #e6e0ff;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.2s;
   }
+  .cal-count:active { transform: scale(0.96); }
   .cal-count.has-events {
     border-color: rgba(255, 79, 184, 0.55);
     box-shadow: 0 0 24px rgba(213, 0, 249, 0.38);
@@ -936,13 +937,13 @@ html.scroll-cue-hidden .scroll-cue {
 }
 @media (max-width: 480px) {
   .title { font-size: clamp(1.35rem, 7.4vw, 2.4rem); letter-spacing: 0.28em; padding-left: 0.28em; }
-  .theme { letter-spacing: 0.16em; }
+  .subtitle { letter-spacing: 0.16em; }
   .cta { gap: 10px; margin-top: 1.5rem; }
   .btn { padding: 12px 22px; font-size: 0.74rem; }
-  .cal { --size: min(340px, 88vw, 48vh); }
+  .cal { --size: min(285px, 78vw, 42vh); }
   .tabs { padding: 5px; max-width: 100%; }
   .tab { padding: 7px 9px; font-size: 0.64rem; letter-spacing: 0.06em; }
-  .dial-ctrl { gap: 10px; font-size: 0.76rem; }
+  .dial-ctrl { gap: 10px; font-size: 0.74rem; }
 }
 @media (max-height: 660px) {
   .hero { padding: 76px 18px 96px; }
@@ -955,6 +956,6 @@ html.scroll-cue-hidden .scroll-cue {
   html { scroll-behavior: auto; }
   .title span { animation: none; }
   .scroll-cue::after { animation: none; }
-  .cal.flip, .hud.swap, .dial-orbit, .node, .node span { animation: none; }
+  .cal.flip, .hud.swap, .dial-orbit, .node { animation: none; }
   .tab-glow { transition: none; }
 }
