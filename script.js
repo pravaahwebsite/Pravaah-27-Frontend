@@ -62,8 +62,8 @@
         var ny = e.clientY / window.innerHeight * 2 - 1;
         title.style.setProperty('--ry', (nx * 9).toFixed(2) + 'deg');
         title.style.setProperty('--rx', (-ny * 6).toFixed(2) + 'deg');
-        title.style.setProperty('--dx', (-nx * 3.5).toFixed(2));
-        title.style.setProperty('--dy', (3 - ny * 2.5).toFixed(2));
+        title.style.setProperty('--dx', (-nx * 0.65).toFixed(2));
+        title.style.setProperty('--dy', (1.0 - ny * 0.45).toFixed(2));
       });
     }
 
@@ -123,6 +123,14 @@
     var hudDate = document.getElementById('hud-date');
     var hudName = document.getElementById('hud-name');
     var hudMeta = document.getElementById('hud-meta');
+    var calCountEl = document.getElementById('cal-count');
+    var floatBackdrop = document.getElementById('cal-float-backdrop');
+    var floatCard = document.getElementById('cal-float');
+    var floatTag = document.getElementById('cal-float-tag');
+    var floatDate = document.getElementById('cal-float-date');
+    var floatList = document.getElementById('cal-float-list');
+    var floatClose = document.getElementById('cal-float-close');
+    var mobileCalMQ = window.matchMedia('(max-width: 900px)');
 
     /* Two angles drive everything (degrees, clockwise from 12 o'clock):
        rot  = how far the ring of dates has been spun
@@ -134,9 +142,13 @@
     var down = false, dragging = false, moved = false, startX = 0, startY = 0, lastA = 0;
 
     function pad(n) { return n < 10 ? '0' + n : String(n); }
-    function info(d) {
+    function eventsOn(d) {
       var v = EVENTS[CAL_YEAR + '-' + pad(monthIdx + 1) + '-' + pad(d)];
-      return v ? (typeof v === 'string' ? { name: v } : v) : null;
+      if (!v) return [];
+      var arr = Array.isArray(v) ? v : [v];
+      return arr.map(function (item) {
+        return typeof item === 'string' ? { name: item } : item;
+      });
     }
     function dayAt(angle) {      // which date sits at this angle of the ring
       var i = Math.round((angle - rot) / step);
@@ -146,13 +158,16 @@
     function nearest(t, ref) { return t + Math.round((ref - t) / 360) * 360; }   // same angle, closest turn to ref
 
     function showHud(d, animate) {
-      var ev = info(d);
+      var list = eventsOn(d);
+      var ev = list.length ? list[0] : null;
       hud.classList.toggle('event', !!ev);
-      hudTag.textContent = ev ? 'Target locked' : 'Scanning';
+      hudTag.textContent = ev ? (list.length > 1 ? list.length + ' Events' : 'Target locked') : 'Scanning';
       hudDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
       if (ev) {
-        hudName.textContent = ev.name;
-        hudMeta.textContent = [ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon';
+        hudName.textContent = list.map(function (item) { return item.name; }).join('  \u00B7  ');
+        hudMeta.textContent = list.length === 1
+          ? ([ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon')
+          : '';
       } else {
         hudName.textContent = hasEvents ? 'No event on this date' : 'No events announced for this month yet.';
         hudMeta.textContent = hasEvents ? 'Spin the ring to find the glowing dates.' : '';
@@ -163,6 +178,60 @@
         hud.classList.add('swap');
       }
     }
+
+    function updateMobileCount(total) {
+      if (!calCountEl) return;
+      calCountEl.classList.toggle('has-events', total > 0);
+      calCountEl.innerHTML = '<strong>' + total + '</strong><span>' + (total === 1 ? 'Event' : 'Events') + '</span>';
+    }
+
+    function closeMobileFloat() {
+      if (floatBackdrop) floatBackdrop.hidden = true;
+    }
+
+    function openMobileFloat(d) {
+      if (!floatBackdrop || !mobileCalMQ.matches) return;
+      var list = eventsOn(d);
+      floatCard.classList.toggle('event', list.length > 0);
+      floatTag.textContent = list.length ? (list.length + (list.length === 1 ? ' Event' : ' Events')) : 'No Events';
+      floatDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
+      floatList.innerHTML = '';
+      if (list.length) {
+        list.forEach(function (ev) {
+          var item = document.createElement('div');
+          item.className = 'cal-float-item';
+          var name = document.createElement('p');
+          name.className = 'cal-float-name';
+          name.textContent = ev.name;
+          item.appendChild(name);
+          var metaText = [ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon';
+          var meta = document.createElement('p');
+          meta.className = 'cal-float-meta';
+          meta.textContent = metaText;
+          item.appendChild(meta);
+          floatList.appendChild(item);
+        });
+      } else {
+        var empty = document.createElement('p');
+        empty.className = 'cal-float-empty';
+        empty.textContent = 'No events scheduled on this date.';
+        floatList.appendChild(empty);
+      }
+      floatBackdrop.hidden = false;
+    }
+
+    if (floatClose) floatClose.addEventListener('click', closeMobileFloat);
+    if (floatBackdrop) {
+      floatBackdrop.addEventListener('click', function (e) {
+        if (e.target === floatBackdrop) closeMobileFloat();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && floatBackdrop && !floatBackdrop.hidden) closeMobileFloat();
+    });
+    window.addEventListener('resize', function () {
+      if (!mobileCalMQ.matches) closeMobileFloat();
+    });
 
     // lay the dates out on the ring, aim the 3D hand, and update the selection
     function place() {
@@ -280,13 +349,17 @@
       });
       moveGlow();
 
+      closeMobileFloat();
       daysEl.innerHTML = '';
       nodes = [];
       lastSel = 0;
       preview = null;
       var firstEvent = 0;
+      var monthEventCount = 0;
       for (var d = 1; d <= count; d++) {
-        var ev = info(d);
+        var evList = eventsOn(d);
+        var ev = evList.length ? evList[0] : null;
+        monthEventCount += evList.length;
         var el = document.createElement('button');
         el.type = 'button';
         el.className = 'node' + (ev ? ' event' : '');
@@ -305,12 +378,19 @@
             el.addEventListener('mouseleave', leave);
             el.addEventListener('blur', leave);
           }
-          el.addEventListener('click', function () { if (!moved) { preview = null; selectDay(day); } });
+          el.addEventListener('click', function () {
+            if (!moved) {
+              preview = null;
+              selectDay(day);
+              if (mobileCalMQ.matches) openMobileFloat(day);
+            }
+          });
         })(d, !!ev);
         daysEl.appendChild(el);
         nodes.push({ d: d, el: el });
       }
       hasEvents = firstEvent > 0;
+      updateMobileCount(monthEventCount);
 
       rot = 0; rotTarget = null; hand = 0; handTarget = null;
       place();
@@ -560,7 +640,8 @@
     /* Photo cards stand in a ring around the globe, facing outward (like a carousel).
        The card at the front is enlarged and glows; its name sits under it. */
     var CARD_W = 5.6, CARD_H = 4.0, CARD_ASPECT = CARD_W / CARD_H;
-    var RING_R = 18, N = PHOTOS.length, STEP = TAU / N, AUTO = 0.12;
+    var RING_R = 18, RING_Y = 2.5, RING_TILT = 0.2, MAX_CARD_SCALE = 1.60;
+    var N = PHOTOS.length, STEP = TAU / N, AUTO = 0.12;
 
     function placeholderTex(label) {
       var c = document.createElement('canvas');
@@ -592,8 +673,8 @@
     }
 
     var ring = new THREE.Group();
-    ring.position.y = 1.0;           // lift the ring a little so the big front card clears the hint bar
-    ring.rotation.x = 0.2;           // slight tilt so the far side rises behind the globe
+    ring.position.y = RING_Y;        // lift the ring so the enlarged front card clears the title and controls below
+    ring.rotation.x = RING_TILT;     // slight tilt so the far side rises behind the globe
     orbit.add(ring);
 
     // faint guide circle the cards travel on
@@ -627,6 +708,7 @@
     });
 
     var nameEl = document.getElementById('hl-name');
+    var capEl = document.getElementById('hl-cap');
     var prevBtn = document.getElementById('hl-prev');
     var nextBtn = document.getElementById('hl-next');
 
@@ -799,7 +881,7 @@
         var ns = near * near * (3 - 2 * near);                             // smooth 0..1
         m.position.set(Math.sin(th) * (RING_R + 1.4 * ns), 0, c * (RING_R + 1.4 * ns));
         m.rotation.y = th;
-        var ts = 0.92 + 0.6 * ns + (i === hoverCube ? 0.06 : 0);          // centre card is clearly the biggest
+        var ts = 0.88 + (MAX_CARD_SCALE - 0.88) * ns;                     // centre card is at maximum size
         d.s += (ts - d.s) * ease;
         m.scale.setScalar(d.s);
         var b = 0.28 + 0.72 * Math.pow((c + 1) / 2, 1.6);                  // far side is dimmer
@@ -810,8 +892,10 @@
       }
     }
 
-    // Name label sits under the front (focused) card only
+    // Name label and drag/arrow controls sit spaced cleanly below the centered front card at all times
     var tmpV = new THREE.Vector3();
+    var Y_ORBIT_MAX = RING_Y - (RING_R + 1.4) * Math.sin(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.cos(RING_TILT);
+    var Z_ORBIT_MAX = (RING_R + 1.4) * Math.cos(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.sin(RING_TILT);
     function updateLabel(travel) {
       var i = frontIndex();
       var m = cards[i];
@@ -821,9 +905,24 @@
       var sr = stageEl.getBoundingClientRect();
       var x = (tmpV.x + 1) / 2 * window.innerWidth;
       var y = (1 - tmpV.y) / 2 * window.innerHeight - excess - sr.top;
+
+      var s = orbit.scale.y;
+      var ndcYMax = (Y_ORBIT_MAX * s) / ((D - Z_ORBIT_MAX * s) * Math.tan(60 * Math.PI / 360));
+      var yMax = (1 - ndcYMax) / 2 * window.innerHeight - excess - sr.top;
+      var baseBottom = Math.max(y, yMax);
+
       if (nameEl.textContent !== PHOTOS[i][1]) nameEl.textContent = PHOTOS[i][1];
-      nameEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + 8).toFixed(1) + 'px) translateX(-50%)';
-      nameEl.style.opacity = Math.max(0, Math.min(1, (travel - 0.9) / 0.08)).toFixed(2);
+      var nameTop = baseBottom + 10;
+      var vis = Math.max(0, Math.min(1, (travel - 0.88) / 0.1));
+      nameEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + nameTop.toFixed(1) + 'px) translateX(-50%)';
+      nameEl.style.opacity = vis.toFixed(2);
+
+      if (capEl) {
+        var nameH = nameEl.offsetHeight || 22;
+        capEl.style.top = (nameTop + nameH + 12).toFixed(1) + 'px';
+        capEl.style.bottom = 'auto';
+        capEl.style.opacity = vis.toFixed(2);
+      }
     }
 
     /* ---------- the clock: a retro sun that tells your real local time ---------- */
@@ -941,7 +1040,9 @@
       var sr = stageEl.getBoundingClientRect();
       var sc = Math.max(1, sr.top + window.scrollY + sr.height / 2 - h / 2);
       var p = Math.min(0.95, (calEl.offsetTop + calEl.offsetHeight / 2 - h / 2) / sc);
-      var s = aspect < 1.05 ? Math.max(0.42, Math.min(0.85, aspect * 0.88)) : 1;
+      var sW = aspect < 1.05 ? Math.max(0.42, Math.min(0.85, aspect * 0.88)) : 1;
+      var sH = Math.max(0.42, Math.min(1, h / 720));
+      var s = Math.min(sW, sH);
 
       orbit.position.set(0, 0, -TOTAL - D);
       orbit.scale.setScalar(s);
