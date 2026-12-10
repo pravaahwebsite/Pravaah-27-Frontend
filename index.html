@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pravaah | Kairos: Worlds Unbound</title>
+  <title>PRAVAAH</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=4">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=4">
   <meta name="description" content="Pravaah, the annual cultural and technopreneurship fest of IIT Bhubaneswar.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Michroma&family=Orbitron:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@400;700&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/css/hero_kairos.css">
   <link rel="stylesheet" href="portal_intro.css">
   <link rel="stylesheet" href="style.css">
@@ -17,12 +19,20 @@
                        new URLSearchParams(window.location.search).get('firsttime') === 'true';
       if (isReplay) {
         sessionStorage.removeItem('portalEntered');
-      } else if (sessionStorage.getItem('portalEntered') === 'true' || 
-                 new URLSearchParams(window.location.search).get('skipintro') === 'true') {
-        document.documentElement.classList.add('portal-entered-fast');
+        sessionStorage.removeItem('scrollCueSeen');
+      } else {
+        const skipPortal = sessionStorage.getItem('portalEntered') === 'true' ||
+                           new URLSearchParams(window.location.search).get('skipintro') === 'true';
+        if (skipPortal) {
+          document.documentElement.classList.add('portal-entered-fast');
+        }
+        if (skipPortal || sessionStorage.getItem('scrollCueSeen') === 'true') {
+          document.documentElement.classList.add('scroll-cue-hidden');
+        }
       }
     } catch (e) {}
   </script>
+    <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
 <body>
 
@@ -303,21 +313,13 @@
     </nav>
   </header>
 
-  <nav class="rail" aria-label="Page sections">
-    <ul>
-      <li><a href="#home"><span>Home</span></a></li>
-      <li><a href="#calendar"><span>Calendar</span></a></li>
-      <li><a href="#highlights"><span>Highlights</span></a></li>
-    </ul>
-  </nav>
-
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
-      <h1 class="title" id="title" aria-label="Pravaah">
+      <h1 class="title t-wide" id="title" aria-label="Pravaah">
         <span style="--i:0" aria-hidden="true">P</span><span style="--i:1" aria-hidden="true">R</span><span style="--i:2" aria-hidden="true">A</span><span style="--i:3" aria-hidden="true">V</span><span style="--i:4" aria-hidden="true">A</span><span style="--i:5" aria-hidden="true">A</span><span style="--i:6" aria-hidden="true">H</span>
       </h1>
-      <p class="theme">Kairos: Worlds Unbound</p>
+      <p class="theme subtitle">Kairos: Worlds Unbound</p>
       <p class="lede">
         The annual cultural and technopreneurship fest of IIT Bhubaneswar, now in its 3rd edition.
         Culture, technology and entrepreneurship in one unforgettable experience.
@@ -329,11 +331,9 @@
       <a class="scroll-cue" href="#calendar">Scroll to travel through time</a>
     </section>
 
-    <!-- FEST CALENDAR (sits beside the 3D working clock) -->
+    <!-- FEST CALENDAR (dial on the left, content on the right) -->
     <section class="cal-section" id="calendar" aria-labelledby="cal-heading">
       <div class="cal-wrap">
-        <h2 id="cal-heading">Fest Calendar</h2>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
         <div class="cal" id="cal">
           <div class="dial" id="dial" tabindex="0" role="group" aria-label="Date ring around the sun. Drag it to spin, click a date to aim the clock hand at it, or use the left and right arrow keys. Glowing dates have events.">
             <div class="dial-glass" aria-hidden="true"></div>
@@ -341,13 +341,51 @@
             <div class="dial-orbit o0" aria-hidden="true"></div>
             <div class="dial-orbit o2" aria-hidden="true"></div>
             <div class="dial-orbit o3" aria-hidden="true"></div>
+            <svg class="dial-clock" viewBox="-100 -100 200 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="sun-halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#b04dff" stop-opacity="0.55"/>
+                  <stop offset="55%" stop-color="#b04dff" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#b04dff" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sun-fill" x1="0" y1="-1" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9466ff"/>
+                  <stop offset="100%" stop-color="#ff45a8"/>
+                </linearGradient>
+                <mask id="sun-stripes">
+                  <rect x="-30" y="-30" width="60" height="60" fill="#fff"/>
+                  <rect x="-30" y="3" width="60" height="2" fill="#000"/>
+                  <rect x="-30" y="8" width="60" height="2.6" fill="#000"/>
+                  <rect x="-30" y="13.5" width="60" height="3.2" fill="#000"/>
+                  <rect x="-30" y="19.5" width="60" height="4" fill="#000"/>
+                </mask>
+                <radialGradient id="tip-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff9bdc" stop-opacity="1"/>
+                  <stop offset="45%" stop-color="#d500f9" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#d500f9" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="0" cy="0" r="68" fill="url(#sun-halo)"/>
+              <circle cx="0" cy="0" r="26.8" fill="url(#sun-fill)" mask="url(#sun-stripes)"/>
+              <g id="clock-ticks" stroke="#c4b2ff" stroke-linecap="round"></g>
+              <g id="clock-hour">
+                <line x1="0" y1="2" x2="0" y2="-22" stroke="#7c4dff" stroke-width="5.5" stroke-opacity="0.32" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-22" stroke="#d9c9ff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="clock-min">
+                <line x1="0" y1="2" x2="0" y2="-37" stroke="#b57bff" stroke-width="4.5" stroke-opacity="0.32" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-37" stroke="#f6efff" stroke-width="1.3" stroke-linecap="round"/>
+              </g>
+              <g id="clock-date">
+                <line x1="0" y1="2" x2="0" y2="-74" stroke="#d500f9" stroke-width="5" stroke-opacity="0.35" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-74" stroke="#ff7ad9" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="0" cy="-74" r="6.5" fill="url(#tip-glow)"/>
+                <circle cx="0" cy="-74" r="1.8" fill="#ffe6fa"/>
+              </g>
+              <circle cx="0" cy="0" r="6" fill="url(#tip-glow)" opacity="0.65"/>
+              <circle cx="0" cy="0" r="2.2" fill="#ffffff"/>
+            </svg>
             <div class="days" id="days"></div>
-          </div>
-          <div class="hud" id="hud">
-            <p class="hud-tag" id="hud-tag"></p>
-            <p class="hud-date" id="hud-date"></p>
-            <p class="hud-name" id="hud-name"></p>
-            <p class="hud-meta" id="hud-meta"></p>
           </div>
           <div class="dial-ctrl">
             <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
@@ -355,19 +393,59 @@
             <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
           </div>
         </div>
+        <div class="cal-head">
+          <h2 class="title-3d--nebula" id="cal-heading">Fest Calendar</h2>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
+        </div>
+        <div class="cal-details">
+          <button type="button" class="cal-count" id="cal-count" aria-live="polite" aria-label="View events for this month"></button>
+          <div class="hud" id="hud">
+            <p class="hud-tag" id="hud-tag"></p>
+            <p class="hud-date" id="hud-date"></p>
+            <p class="hud-name" id="hud-name"></p>
+            <p class="hud-meta" id="hud-meta"></p>
+          </div>
+          <div class="cal-legend" aria-hidden="true">
+            <span class="cal-key"><i class="dot event"></i>Glowing dates have events</span>
+            <span class="cal-key"><i class="dot active"></i>Selected by clock hand</span>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- HIGHLIGHTS: photo cards ring a wireframe globe -->
     <section class="hl" id="highlights" aria-labelledby="hl-heading">
-      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or scroll to spin, click the front photo to enlarge." tabindex="0">
+      <div class="stage" id="stage" aria-label="3D photo carousel. Drag, swipe or side-scroll to spin, click the front photo to enlarge." tabindex="0">
         <h2 id="hl-heading">&#10024; Highlights of 2K26 &#10024;</h2>
         <div class="hl-name" id="hl-name" aria-live="polite"></div>
         <div class="hl-cap" id="hl-cap">
           <button class="hl-arrow" id="hl-prev" type="button" aria-label="Previous photo">&#8592;</button>
-          <span>Drag, swipe or scroll to spin</span>
-ll to spin</span>
-t-brand">
+          <span>Drag, swipe or side-scroll to spin</span>
+          <button class="hl-arrow" id="hl-next" type="button" aria-label="Next photo">&#8594;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
+
+  <div class="cal-float-backdrop" id="cal-float-backdrop" hidden>
+    <div class="cal-float" id="cal-float" role="dialog" aria-modal="true" aria-labelledby="cal-float-date">
+      <div class="cal-float-top">
+        <span class="cal-float-tag" id="cal-float-tag"></span>
+        <button class="cal-float-close" id="cal-float-close" type="button" aria-label="Close events">&times;</button>
+      </div>
+      <p class="cal-float-date" id="cal-float-date"></p>
+      <div class="cal-float-list" id="cal-float-list"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-foot">
+    <div class="foot-grid">
+      <div class="foot-brand">
         <img src="assets/Events_images/lastyear/Pravaah%20logo.png" alt="Pravaah" width="130" onerror="this.src='https://pravaahweb1.vercel.app/Pravaah%20logo.png'">
         <a class="reg-btn" href="register.html">Register Now</a>
       </div>
@@ -402,6 +480,7 @@ t-brand">
   <script src="src/js/app.js"></script>
   <script src="src/js/hero_kairos.js"></script>
   <script src="script.js"></script>
+  <script src="src/js/glitch-nav.js"></script>
   <script>
     // Ensure Three.js scene dynamically recalculates its layout and camera range when portal entrance completes
     const portalTransitionObserver = new MutationObserver((mutations) => {
