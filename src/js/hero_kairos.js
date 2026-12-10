@@ -5,8 +5,8 @@
 
 (function initKairosHero() {
   const CONFIG = {
-    // Pravaah fest start date
-    festDate: '2027-02-20T09:00:00',
+    // Pravaah fest start date (Feb 5, 2027, 12:00 AM IST)
+    festDate: '2027-02-05T00:00:00+05:30',
   };
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@
     const canvas = document.getElementById('warp');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const colors = ['#35e8ff', '#ff3d9a', '#ffb53d', '#ffffff', '#ffffff', '#c4b5fd', '#a855f7'];
+    const colors = ['#00f2fe', '#38bdf8', '#0066ff', '#6366f1', '#8b5cf6', '#a855f7', '#c4b5fd'];
     let w, h, cx, cy, stars = [], dpr = 1;
     // Energetic, quicker cosmic warp motion
     let speed = reduced ? 1.0 : 8.2;
@@ -82,9 +82,13 @@
       sx += (px * 70 - sx) * 0.08;
       sy += (py * 45 - sy) * 0.08;
 
-      // Dark cosmic motion blur trail
-      ctx.fillStyle = `rgba(7, 5, 15, ${boost ? 0.14 : 0.22})`;
+      // Fade previous warp trails to transparent so cosmic galaxy backdrop shines through
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgba(0, 0, 0, ${boost ? 0.16 : 0.24})`;
       ctx.fillRect(0, 0, w, h);
+      ctx.restore();
 
       for (const s of stars) {
         s.pz = s.z;

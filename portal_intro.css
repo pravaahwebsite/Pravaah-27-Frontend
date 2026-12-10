@@ -57,7 +57,7 @@ html.portal-entered-fast #pravaah-intro-screen {
     width: 100vw !important;
     height: 100vh !important;
     z-index: 90000 !important;
-    background: #07050f !important;
+    background: linear-gradient(180deg, #050414 0%, #0d0826 35%, #180b38 70%, #08061e 100%) !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -338,17 +338,6 @@ body.portal-entered {
 
     .mobile-top-menu-btn:active {
         transform: scale(0.92);
-    }
-
-    .mobile-top-menu-btn .top-menu-active-dot {
-        position: absolute;
-        top: 7px;
-        right: 7px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #00f2fe;
-        box-shadow: 0 0 8px #00f2fe;
     }
 
     /* Fixed Bottom Navigation Dock */

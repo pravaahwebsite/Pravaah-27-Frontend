@@ -73,7 +73,33 @@ body:has(#splash-screen.active-screen:not(.hidden)):not(.portal-entered) .top-co
   padding: clamp(2rem, 5vh, 4rem) 1.25rem clamp(1.5rem, 4vh, 3rem) !important;
   box-sizing: border-box !important;
   z-index: 5 !important;
-  background: #07050f !important;
+  background: linear-gradient(180deg, #050414 0%, #0d0826 35%, #180b38 70%, #08061e 100%) !important;
+}
+
+#splash-screen.kairos-hero-viewport::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('../../assets/images/subpage_bg.jpg');
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: brightness(0.92) contrast(1.08) saturate(1.1);
+  opacity: 0.85;
+  z-index: -2;
+  pointer-events: none;
+}
+
+#splash-screen.kairos-hero-viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 40%, #030308 95%),
+    linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  z-index: -1;
+  pointer-events: none;
 }
 
 /* Once portal is entered, hide all intros, hero splash, & loaders permanently */
@@ -120,31 +146,31 @@ html.portal-entered-fast .cosmic-nav-wheel {
 }
 
 #splash-screen.kairos-hero-viewport .blob-c {
-  width: 32vw;
-  height: 32vw;
-  background: #35e8ff;
-  left: -12vw;
-  top: 15vh;
-  opacity: 0.22;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, #00f2fe 0%, #0066ff 60%, transparent 80%);
+  left: -10vw;
+  top: 12vh;
+  opacity: 0.16;
 }
 
 #splash-screen.kairos-hero-viewport .blob-p {
-  width: 34vw;
-  height: 34vw;
-  background: #ff3d9a;
-  right: -12vw;
-  bottom: 0vh;
-  opacity: 0.22;
+  width: 42vw;
+  height: 42vw;
+  background: radial-gradient(circle, #8b5cf6 0%, #4c1d95 65%, transparent 85%);
+  right: -10vw;
+  bottom: -4vh;
+  opacity: 0.18;
   animation-delay: -3.5s;
 }
 
 #splash-screen.kairos-hero-viewport .blob-a {
-  width: 24vw;
-  height: 24vw;
-  background: #ffb53d;
-  right: 15vw;
+  width: 28vw;
+  height: 28vw;
+  background: radial-gradient(circle, #d4af37 0%, #8f5e0c 60%, transparent 82%);
+  right: 14vw;
   top: -10vh;
-  opacity: 0.15;
+  opacity: 0.12;
   animation-delay: -5s;
 }
 
@@ -159,7 +185,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(7, 5, 15, 0.4) 0%, rgba(7, 5, 15, 0.7) 60%, #07050f 98%);
+  background: radial-gradient(ellipse at center, rgba(5, 4, 20, 0.14) 30%, rgba(8, 6, 30, 0.45) 72%, rgba(3, 3, 10, 0.82) 100%);
 }
 
 /* 7. Concentric Cosmic Portal Dimension Rings in Background (Quicker Spin) */
@@ -200,8 +226,8 @@ html.portal-entered-fast .cosmic-nav-wheel {
 #splash-screen.kairos-hero-viewport .pr-3 {
   width: min(108vw, 1220px);
   aspect-ratio: 1;
-  border: 1.5px dotted rgba(255, 61, 154, 0.18);
-  box-shadow: 0 0 50px rgba(255, 61, 154, 0.08);
+  border: 1.5px dotted rgba(212, 175, 55, 0.24);
+  box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
   animation: pRingSpin 24s linear infinite;
 }
 
@@ -242,7 +268,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
 }
 
 #splash-screen.kairos-hero-viewport .o1 {
-  --c: #35e8ff;
+  --c: #00f2fe;
   width: min(76vw, 860px);
   aspect-ratio: 1;
   animation: heroOrbitSpin1 9.5s linear infinite;
@@ -250,7 +276,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
 }
 
 #splash-screen.kairos-hero-viewport .o2 {
-  --c: #ff3d9a;
+  --c: #9d4edd;
   width: min(56vw, 640px);
   aspect-ratio: 1;
   animation: heroOrbitSpin2 6.5s linear infinite reverse;
@@ -258,7 +284,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
 }
 
 #splash-screen.kairos-hero-viewport .o3 {
-  --c: #ffb53d;
+  --c: #d4af37;
   width: min(96vw, 1080px);
   aspect-ratio: 1;
   animation: heroOrbitSpin3 12s linear infinite;
@@ -321,7 +347,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
   z-index: 5;
   /* Deep dark backing shadow to completely isolate title from background stars */
   filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95))
-          drop-shadow(0 0 28px rgba(168, 85, 247, 0.45));
+          drop-shadow(0 0 28px rgba(0, 210, 255, 0.45));
 }
 
 /* Explicitly disable any glitch slice pseudo elements from global CSS */
@@ -333,7 +359,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
   visibility: hidden !important;
 }
 
-/* Each letter: Solid white with lavender base + continuous fluid wave float + light sweep */
+/* Each letter: Unified luminous electric blue + continuous fluid wave float */
 #splash-screen.kairos-hero-viewport .ltr {
   display: inline-block;
   opacity: 1;
@@ -341,15 +367,15 @@ html.portal-entered-fast .cosmic-nav-wheel {
   animation: heroLetterWave 2.4s ease-in-out infinite,
              heroTextShine 4s linear infinite;
   animation-delay: calc(var(--i) * 0.16s), calc(var(--i) * 0.2s);
-  background: linear-gradient(110deg, #ffffff 0%, #ffffff 32%, #ede9fe 48%, #ffffff 62%, #c4b5fd 100%);
+  background: linear-gradient(110deg, #0066ff 0%, #00d2ff 24%, #bae6fd 44%, #00f2fe 66%, #0284c7 84%, #00d2ff 100%);
   background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.45);
+  -webkit-text-stroke: 1px rgba(125, 211, 252, 0.45);
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.95))
-          drop-shadow(0 0 16px rgba(168, 85, 247, 0.45));
+          drop-shadow(0 0 18px rgba(0, 242, 254, 0.52));
   transition: transform 0.2s ease-out, filter 0.3s;
   will-change: transform, background-position;
 }
@@ -364,7 +390,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
 
 #splash-screen.kairos-hero-viewport .hero-title:hover .ltr {
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95))
-          drop-shadow(0 0 28px #c084fc);
+          drop-shadow(0 0 28px rgba(0, 242, 254, 0.85));
 }
 
 @keyframes heroLetterIn {
@@ -425,25 +451,21 @@ html.portal-entered-fast .cosmic-nav-wheel {
 
 #splash-screen.kairos-hero-viewport .kairos {
   letter-spacing: 0.3em;
-  background: linear-gradient(90deg, #35e8ff, #ff3d9a, #ffb53d, #35e8ff);
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: heroSheen 6s linear infinite;
+  color: #00f2fe;
+  text-shadow: 0 0 18px rgba(0, 242, 254, 0.6), 0 0 36px rgba(0, 102, 255, 0.35);
   font-weight: 900;
 }
 
 #splash-screen.kairos-hero-viewport .colon {
-  color: #9a93b8;
+  color: #93c5fd;
   margin-left: -0.35em;
 }
 
 #splash-screen.kairos-hero-viewport .unbound {
   min-width: 7ch;
   font-weight: 300;
-  color: #f3efff;
-  border-right: 2px solid #ff3d9a;
+  color: #f0f7ff;
+  border-right: 2px solid #d4af37;
   padding-right: 0.25em;
   animation: heroCaret 1s steps(1) infinite;
 }
@@ -481,10 +503,10 @@ html.portal-entered-fast .cosmic-nav-wheel {
   min-width: clamp(60px, 8vw, 96px);
   padding: 0.65rem 0.35rem;
   border-radius: 16px;
-  background: rgba(14, 8, 28, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(8, 12, 36, 0.65);
+  border: 1px solid rgba(0, 242, 254, 0.28);
   backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(0, 242, 254, 0.08);
 }
 
 #splash-screen.kairos-hero-viewport .count b {
@@ -495,11 +517,11 @@ html.portal-entered-fast .cosmic-nav-wheel {
   line-height: 1.1;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 242, 254, 0.25);
 }
 
 #splash-screen.kairos-hero-viewport .count small {
-  color: #c4b5fd;
+  color: #93c5fd;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   font-size: 0.72rem;
   text-transform: lowercase;
@@ -532,16 +554,16 @@ html.portal-entered-fast .cosmic-nav-wheel {
 }
 
 #splash-screen.kairos-hero-viewport .hero-btn-primary {
-  background: linear-gradient(110deg, #35e8ff, #7a5cff 50%, #ff3d9a);
+  background: linear-gradient(110deg, #00f2fe, #7b2cbf 50%, #d4af37);
   background-size: 200% 100%;
   border: 1.5px solid transparent;
-  color: #07050f;
+  color: #050414;
   animation: heroSheen 5s linear infinite;
-  box-shadow: 0 0 35px -8px #ff3d9a;
+  box-shadow: 0 0 35px -8px rgba(212, 175, 55, 0.65);
 }
 
 #splash-screen.kairos-hero-viewport .hero-btn-primary:hover {
-  box-shadow: 0 0 55px -4px #35e8ff;
+  box-shadow: 0 0 55px -4px #00f2fe;
   transform: translateY(-2px);
 }
 
@@ -587,21 +609,21 @@ html.portal-entered-fast .cosmic-nav-wheel {
   gap: 8px;
   padding: 8px 22px;
   border-radius: 999px;
-  background: rgba(14, 8, 28, 0.85);
-  border: 1.5px solid rgba(0, 242, 254, 0.7);
-  box-shadow: 0 0 20px rgba(0, 242, 254, 0.4), 0 0 35px rgba(255, 0, 127, 0.25), inset 0 0 10px rgba(0, 242, 254, 0.15);
+  background: rgba(8, 12, 36, 0.86);
+  border: 1.5px solid rgba(0, 242, 254, 0.75);
+  box-shadow: 0 0 20px rgba(0, 242, 254, 0.4), 0 0 32px rgba(212, 175, 55, 0.22), inset 0 0 10px rgba(0, 242, 254, 0.15);
   backdrop-filter: blur(12px);
   animation: scrollCuePulse 2.4s ease-in-out infinite alternate;
 }
 
 @keyframes scrollCuePulse {
   0% {
-    border-color: rgba(0, 242, 254, 0.65);
-    box-shadow: 0 0 18px rgba(0, 242, 254, 0.35), 0 0 30px rgba(255, 0, 127, 0.2);
+    border-color: rgba(0, 242, 254, 0.75);
+    box-shadow: 0 0 18px rgba(0, 242, 254, 0.4), 0 0 30px rgba(139, 92, 246, 0.22);
   }
   100% {
-    border-color: rgba(255, 61, 154, 0.95);
-    box-shadow: 0 0 28px rgba(255, 61, 154, 0.55), 0 0 45px rgba(0, 242, 254, 0.35);
+    border-color: rgba(212, 175, 55, 0.92);
+    box-shadow: 0 0 26px rgba(212, 175, 55, 0.48), 0 0 42px rgba(0, 242, 254, 0.35);
   }
 }
 
@@ -611,7 +633,7 @@ html.portal-entered-fast .cosmic-nav-wheel {
   font-size: clamp(0.7rem, 0.95vw, 0.85rem);
   letter-spacing: 0.18em;
   color: #fff;
-  text-shadow: 0 0 10px #00f2fe, 0 0 20px rgba(162, 89, 255, 0.8);
+  text-shadow: 0 0 10px #00f2fe, 0 0 20px rgba(139, 92, 246, 0.7);
   text-transform: uppercase;
 }
 
