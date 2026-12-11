@@ -9,9 +9,9 @@
   <meta name="description" content="Pravaah, the annual cultural and technopreneurship fest of IIT Bhubaneswar.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="src/css/hero_kairos.css">
-  <link rel="stylesheet" href="portal_intro.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Michroma&family=Orbitron:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@400;700&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/css/hero_kairos.css?v=2.4">
+  <link rel="stylesheet" href="portal_intro.css?v=2.0">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="src/css/campus-map.css">
@@ -83,9 +83,7 @@
 
       <div class="hero-scroll-cue-container" id="scroll-to-next-trigger" role="button" tabindex="0" title="Scroll to go to next page">
         <div class="scroll-cue-pill">
-          <span class="scroll-cue-icon">✦</span>
           <span class="scroll-cue-text">SCROLL TO GO TO NEXT PAGE</span>
-          <span class="scroll-cue-icon">✦</span>
         </div>
         <div class="scroll-cue-arrow-down">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -122,7 +120,6 @@
         <line x1="3" y1="18" x2="21" y2="18"/>
       </svg>
     </div>
-    <span class="top-menu-active-dot"></span>
   </button>
 
   <!-- Mobile Bottom Navigation Dock (Phones / Small Screens) -->
@@ -318,10 +315,10 @@
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
-      <h1 class="title" id="title" aria-label="Pravaah">
+      <h1 class="title t-wide" id="title" aria-label="Pravaah">
         <span style="--i:0" aria-hidden="true">P</span><span style="--i:1" aria-hidden="true">R</span><span style="--i:2" aria-hidden="true">A</span><span style="--i:3" aria-hidden="true">V</span><span style="--i:4" aria-hidden="true">A</span><span style="--i:5" aria-hidden="true">A</span><span style="--i:6" aria-hidden="true">H</span>
       </h1>
-      <p class="theme">Kairos: Worlds Unbound</p>
+      <p class="theme subtitle">Kairos: Worlds Unbound</p>
       <p class="lede">
         The annual cultural and technopreneurship fest of IIT Bhubaneswar, now in its 3rd edition.
         Culture, technology and entrepreneurship in one unforgettable experience.
@@ -333,11 +330,9 @@
       <a class="scroll-cue" href="#calendar">Scroll to travel through time</a>
     </section>
 
-    <!-- FEST CALENDAR (sits beside the 3D working clock) -->
+    <!-- FEST CALENDAR (dial on the left, content on the right) -->
     <section class="cal-section" id="calendar" aria-labelledby="cal-heading">
       <div class="cal-wrap">
-        <h2 id="cal-heading">Fest Calendar</h2>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
         <div class="cal" id="cal">
           <div class="dial" id="dial" tabindex="0" role="group" aria-label="Date ring around the sun. Drag it to spin, click a date to aim the clock hand at it, or use the left and right arrow keys. Glowing dates have events.">
             <div class="dial-glass" aria-hidden="true"></div>
@@ -345,18 +340,73 @@
             <div class="dial-orbit o0" aria-hidden="true"></div>
             <div class="dial-orbit o2" aria-hidden="true"></div>
             <div class="dial-orbit o3" aria-hidden="true"></div>
+            <svg class="dial-clock" viewBox="-100 -100 200 200" aria-hidden="true">
+              <defs>
+                <radialGradient id="sun-halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#b04dff" stop-opacity="0.55"/>
+                  <stop offset="55%" stop-color="#b04dff" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#b04dff" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sun-fill" x1="0" y1="-1" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9466ff"/>
+                  <stop offset="100%" stop-color="#ff45a8"/>
+                </linearGradient>
+                <mask id="sun-stripes">
+                  <rect x="-30" y="-30" width="60" height="60" fill="#fff"/>
+                  <rect x="-30" y="3" width="60" height="2" fill="#000"/>
+                  <rect x="-30" y="8" width="60" height="2.6" fill="#000"/>
+                  <rect x="-30" y="13.5" width="60" height="3.2" fill="#000"/>
+                  <rect x="-30" y="19.5" width="60" height="4" fill="#000"/>
+                </mask>
+                <radialGradient id="tip-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff9bdc" stop-opacity="1"/>
+                  <stop offset="45%" stop-color="#d500f9" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#d500f9" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="0" cy="0" r="68" fill="url(#sun-halo)"/>
+              <circle cx="0" cy="0" r="26.8" fill="url(#sun-fill)" mask="url(#sun-stripes)"/>
+              <g id="clock-ticks" stroke="#c4b2ff" stroke-linecap="round"></g>
+              <g id="clock-hour">
+                <line x1="0" y1="2" x2="0" y2="-22" stroke="#7c4dff" stroke-width="5.5" stroke-opacity="0.32" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-22" stroke="#d9c9ff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g id="clock-min">
+                <line x1="0" y1="2" x2="0" y2="-37" stroke="#b57bff" stroke-width="4.5" stroke-opacity="0.32" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-37" stroke="#f6efff" stroke-width="1.3" stroke-linecap="round"/>
+              </g>
+              <g id="clock-date">
+                <line x1="0" y1="2" x2="0" y2="-74" stroke="#d500f9" stroke-width="5" stroke-opacity="0.35" stroke-linecap="round"/>
+                <line x1="0" y1="2" x2="0" y2="-74" stroke="#ff7ad9" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="0" cy="-74" r="6.5" fill="url(#tip-glow)"/>
+                <circle cx="0" cy="-74" r="1.8" fill="#ffe6fa"/>
+              </g>
+              <circle cx="0" cy="0" r="6" fill="url(#tip-glow)" opacity="0.65"/>
+              <circle cx="0" cy="0" r="2.2" fill="#ffffff"/>
+            </svg>
             <div class="days" id="days"></div>
           </div>
+          <div class="dial-ctrl">
+            <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
+            <span>Drag the ring to spin &middot; click a date to aim the hand</span>
+            <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
+          </div>
+        </div>
+        <div class="cal-head">
+          <h2 class="title-3d--nebula" id="cal-heading">Fest Calendar</h2>
+          <div class="tabs" id="tabs" role="tablist" aria-label="Months"><span class="tab-glow" id="tab-glow" aria-hidden="true"></span></div>
+        </div>
+        <div class="cal-details">
+          <button type="button" class="cal-count" id="cal-count" aria-live="polite" aria-label="View events for this month"></button>
           <div class="hud" id="hud">
             <p class="hud-tag" id="hud-tag"></p>
             <p class="hud-date" id="hud-date"></p>
             <p class="hud-name" id="hud-name"></p>
             <p class="hud-meta" id="hud-meta"></p>
           </div>
-          <div class="dial-ctrl">
-            <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
-            <span>Drag the ring to spin &middot; click a date to aim the hand</span>
-            <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
+          <div class="cal-legend" aria-hidden="true">
+            <span class="cal-key"><i class="dot event"></i>Glowing dates have events</span>
+            <span class="cal-key"><i class="dot active"></i>Selected by clock hand</span>
           </div>
         </div>
       </div>
@@ -379,6 +429,17 @@
 
   <div class="lightbox" id="lightbox" hidden>
     <figure><img alt=""><figcaption></figcaption></figure>
+  </div>
+
+  <div class="cal-float-backdrop" id="cal-float-backdrop" hidden>
+    <div class="cal-float" id="cal-float" role="dialog" aria-modal="true" aria-labelledby="cal-float-date">
+      <div class="cal-float-top">
+        <span class="cal-float-tag" id="cal-float-tag"></span>
+        <button class="cal-float-close" id="cal-float-close" type="button" aria-label="Close events">&times;</button>
+      </div>
+      <p class="cal-float-date" id="cal-float-date"></p>
+      <div class="cal-float-list" id="cal-float-list"></div>
+    </div>
   </div>
 
   <!-- FOOTER -->
@@ -417,7 +478,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="src/js/app.js"></script>
-  <script src="src/js/hero_kairos.js"></script>
+  <script src="src/js/hero_kairos.js?v=2.3"></script>
   <script src="script.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="src/js/campus-data/places.js"></script>

@@ -3055,14 +3055,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-    // Multiverse Live Countdown Timer Engine (Target Date: Oct 15, 2026)
+    // Multiverse Live Countdown Timer Engine (Target Date: Feb 5, 2027, 12:00 AM IST)
     const daysEl = document.getElementById('cnt-days');
     const hoursEl = document.getElementById('cnt-hours');
     const minsEl = document.getElementById('cnt-mins');
     const secsEl = document.getElementById('cnt-secs');
 
     if (daysEl && hoursEl && minsEl && secsEl) {
-        const targetDate = new Date('2026-10-15T09:00:00+05:30').getTime();
+        const targetDate = new Date('2027-02-05T00:00:00+05:30').getTime();
 
         function updateCountdown() {
             const now = new Date().getTime();

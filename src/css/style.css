@@ -17586,17 +17586,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         transform: scale(0.92);
     }
 
-    .mobile-top-menu-btn.has-active-subpage .top-menu-active-dot {
-        position: absolute;
-        top: 7px;
-        right: 7px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #ff007f;
-        box-shadow: 0 0 8px #ff007f;
-    }
-
     /* 1. MOBILE BOTTOM NAVIGATION BAR (PHONES ONLY) */
     .mobile-bottom-nav {
         position: fixed !important;

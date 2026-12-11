@@ -28,7 +28,6 @@
     ['Marcatus.JPG', 'Marcatus']
   ];
   var openPhoto = function () {};
-  var dateHandDeg = 0;   // angle (deg, clockwise from 12 o'clock) the clock's long hand points at; set by the calendar ring
 
   initNav();
   initCalendar();
@@ -62,8 +61,6 @@
         var ny = e.clientY / window.innerHeight * 2 - 1;
         title.style.setProperty('--ry', (nx * 9).toFixed(2) + 'deg');
         title.style.setProperty('--rx', (-ny * 6).toFixed(2) + 'deg');
-        title.style.setProperty('--dx', (-nx * 3.5).toFixed(2));
-        title.style.setProperty('--dy', (3 - ny * 2.5).toFixed(2));
       });
     }
 
@@ -123,6 +120,45 @@
     var hudDate = document.getElementById('hud-date');
     var hudName = document.getElementById('hud-name');
     var hudMeta = document.getElementById('hud-meta');
+    var calCountEl = document.getElementById('cal-count');
+    var floatBackdrop = document.getElementById('cal-float-backdrop');
+    var floatCard = document.getElementById('cal-float');
+    var floatTag = document.getElementById('cal-float-tag');
+    var floatDate = document.getElementById('cal-float-date');
+    var floatList = document.getElementById('cal-float-list');
+    var floatClose = document.getElementById('cal-float-close');
+    var mobileCalMQ = window.matchMedia('(max-width: 900px)');
+    var clockTicksEl = document.getElementById('clock-ticks');
+    var clockHourEl = document.getElementById('clock-hour');
+    var clockMinEl = document.getElementById('clock-min');
+    var clockDateEl = document.getElementById('clock-date');
+
+    // Build 60 clock ticks inside the dial SVG and sync real local time hands
+    if (clockTicksEl) {
+      var svgNS = 'http://www.w3.org/2000/svg';
+      for (var tk = 0; tk < 60; tk++) {
+        var an = tk / 60 * Math.PI * 2;
+        var r1 = tk % 5 === 0 ? 40.2 : 43.5, r2 = 46.9;
+        var line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', (Math.sin(an) * r1).toFixed(2));
+        line.setAttribute('y1', (-Math.cos(an) * r1).toFixed(2));
+        line.setAttribute('x2', (Math.sin(an) * r2).toFixed(2));
+        line.setAttribute('y2', (-Math.cos(an) * r2).toFixed(2));
+        line.setAttribute('stroke-width', tk % 5 === 0 ? '1.1' : '0.65');
+        line.setAttribute('stroke-opacity', tk % 5 === 0 ? '0.9' : '0.55');
+        clockTicksEl.appendChild(line);
+      }
+    }
+    function syncRealClock() {
+      if (!clockHourEl || !clockMinEl) return;
+      var now = new Date();
+      var m = now.getMinutes() + now.getSeconds() / 60;
+      var h = (now.getHours() % 12) + m / 60;
+      clockMinEl.setAttribute('transform', 'rotate(' + (m / 60 * 360).toFixed(2) + ')');
+      clockHourEl.setAttribute('transform', 'rotate(' + (h / 12 * 360).toFixed(2) + ')');
+    }
+    syncRealClock();
+    setInterval(syncRealClock, 1000);
 
     /* Two angles drive everything (degrees, clockwise from 12 o'clock):
        rot  = how far the ring of dates has been spun
@@ -134,9 +170,13 @@
     var down = false, dragging = false, moved = false, startX = 0, startY = 0, lastA = 0;
 
     function pad(n) { return n < 10 ? '0' + n : String(n); }
-    function info(d) {
+    function eventsOn(d) {
       var v = EVENTS[CAL_YEAR + '-' + pad(monthIdx + 1) + '-' + pad(d)];
-      return v ? (typeof v === 'string' ? { name: v } : v) : null;
+      if (!v) return [];
+      var arr = Array.isArray(v) ? v : [v];
+      return arr.map(function (item) {
+        return typeof item === 'string' ? { name: item } : item;
+      });
     }
     function dayAt(angle) {      // which date sits at this angle of the ring
       var i = Math.round((angle - rot) / step);
@@ -146,13 +186,16 @@
     function nearest(t, ref) { return t + Math.round((ref - t) / 360) * 360; }   // same angle, closest turn to ref
 
     function showHud(d, animate) {
-      var ev = info(d);
+      var list = eventsOn(d);
+      var ev = list.length ? list[0] : null;
       hud.classList.toggle('event', !!ev);
-      hudTag.textContent = ev ? 'Target locked' : 'Scanning';
+      hudTag.textContent = ev ? (list.length > 1 ? list.length + ' Events' : 'Target locked') : 'Scanning';
       hudDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
       if (ev) {
-        hudName.textContent = ev.name;
-        hudMeta.textContent = [ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon';
+        hudName.textContent = list.map(function (item) { return item.name; }).join('  \u00B7  ');
+        hudMeta.textContent = list.length === 1
+          ? ([ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon')
+          : '';
       } else {
         hudName.textContent = hasEvents ? 'No event on this date' : 'No events announced for this month yet.';
         hudMeta.textContent = hasEvents ? 'Spin the ring to find the glowing dates.' : '';
@@ -164,6 +207,106 @@
       }
     }
 
+    function updateMobileCount(total) {
+      if (!calCountEl) return;
+      calCountEl.classList.toggle('has-events', total > 0);
+      calCountEl.innerHTML = '<strong>' + total + '</strong><span>' + (total === 1 ? 'Event' : 'Events') + '</span>';
+    }
+
+    function closeMobileFloat() {
+      if (floatBackdrop) floatBackdrop.hidden = true;
+    }
+
+    function openMobileFloat(d) {
+      if (!floatBackdrop || !mobileCalMQ.matches) return;
+      var list = eventsOn(d);
+      floatCard.classList.toggle('event', list.length > 0);
+      floatTag.textContent = list.length ? (list.length + (list.length === 1 ? ' Event' : ' Events')) : 'No Events';
+      floatDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
+      floatList.innerHTML = '';
+      if (list.length) {
+        list.forEach(function (ev) {
+          var item = document.createElement('div');
+          item.className = 'cal-float-item';
+          var name = document.createElement('p');
+          name.className = 'cal-float-name';
+          name.textContent = ev.name;
+          item.appendChild(name);
+          var metaText = [ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon';
+          var meta = document.createElement('p');
+          meta.className = 'cal-float-meta';
+          meta.textContent = metaText;
+          item.appendChild(meta);
+          floatList.appendChild(item);
+        });
+      } else {
+        var empty = document.createElement('p');
+        empty.className = 'cal-float-empty';
+        empty.textContent = 'No events scheduled on this date.';
+        floatList.appendChild(empty);
+      }
+      floatBackdrop.hidden = false;
+    }
+
+    function openMobileMonthFloat() {
+      if (!floatBackdrop || !mobileCalMQ.matches) return;
+      var all = [];
+      for (var d = 1; d <= count; d++) {
+        eventsOn(d).forEach(function (ev) {
+          all.push({ day: d, ev: ev });
+        });
+      }
+      floatCard.classList.toggle('event', all.length > 0);
+      floatTag.textContent = all.length + (all.length === 1 ? ' Event' : ' Events');
+      floatDate.textContent = FULL[monthIdx].toUpperCase() + ' ' + CAL_YEAR;
+      floatList.innerHTML = '';
+      if (all.length) {
+        all.forEach(function (entry) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-float-item cal-float-item--link';
+          var dayTag = document.createElement('span');
+          dayTag.className = 'cal-float-item-day';
+          dayTag.textContent = entry.day + ' ' + MONTHS[monthIdx];
+          btn.appendChild(dayTag);
+          var name = document.createElement('p');
+          name.className = 'cal-float-name';
+          name.textContent = entry.ev.name;
+          btn.appendChild(name);
+          var metaText = [entry.ev.time, entry.ev.venue].filter(Boolean).join('  \u00B7  ') || entry.ev.about || 'Details coming soon';
+          var meta = document.createElement('p');
+          meta.className = 'cal-float-meta';
+          meta.textContent = metaText;
+          btn.appendChild(meta);
+          btn.addEventListener('click', function () {
+            closeMobileFloat();
+            selectDay(entry.day);
+          });
+          floatList.appendChild(btn);
+        });
+      } else {
+        var empty = document.createElement('p');
+        empty.className = 'cal-float-empty';
+        empty.textContent = 'No events announced for this month yet.';
+        floatList.appendChild(empty);
+      }
+      floatBackdrop.hidden = false;
+    }
+
+    if (calCountEl) calCountEl.addEventListener('click', openMobileMonthFloat);
+    if (floatClose) floatClose.addEventListener('click', closeMobileFloat);
+    if (floatBackdrop) {
+      floatBackdrop.addEventListener('click', function (e) {
+        if (e.target === floatBackdrop) closeMobileFloat();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && floatBackdrop && !floatBackdrop.hidden) closeMobileFloat();
+    });
+    window.addEventListener('resize', function () {
+      if (!mobileCalMQ.matches) closeMobileFloat();
+    });
+
     // lay the dates out on the ring, aim the 3D hand, and update the selection
     function place() {
       for (var i = 0; i < nodes.length; i++) {
@@ -171,7 +314,7 @@
         nodes[i].el.style.left = (50 + 41 * Math.sin(th)).toFixed(2) + '%';
         nodes[i].el.style.top = (50 - 41 * Math.cos(th)).toFixed(2) + '%';
       }
-      dateHandDeg = hand;
+      if (clockDateEl) clockDateEl.setAttribute('transform', 'rotate(' + hand.toFixed(2) + ')');
       var sel = dayAt(hand);
       if (sel !== lastSel) {
         if (lastSel && nodes[lastSel - 1]) nodes[lastSel - 1].el.classList.remove('on');
@@ -280,13 +423,17 @@
       });
       moveGlow();
 
+      closeMobileFloat();
       daysEl.innerHTML = '';
       nodes = [];
       lastSel = 0;
       preview = null;
       var firstEvent = 0;
+      var monthEventCount = 0;
       for (var d = 1; d <= count; d++) {
-        var ev = info(d);
+        var evList = eventsOn(d);
+        var ev = evList.length ? evList[0] : null;
+        monthEventCount += evList.length;
         var el = document.createElement('button');
         el.type = 'button';
         el.className = 'node' + (ev ? ' event' : '');
@@ -305,12 +452,19 @@
             el.addEventListener('mouseleave', leave);
             el.addEventListener('blur', leave);
           }
-          el.addEventListener('click', function () { if (!moved) { preview = null; selectDay(day); } });
+          el.addEventListener('click', function () {
+            if (!moved) {
+              preview = null;
+              selectDay(day);
+              if (mobileCalMQ.matches) openMobileFloat(day);
+            }
+          });
         })(d, !!ev);
         daysEl.appendChild(el);
         nodes.push({ d: d, el: el });
       }
       hasEvents = firstEvent > 0;
+      updateMobileCount(monthEventCount);
 
       rot = 0; rotTarget = null; hand = 0; handTarget = null;
       place();
@@ -408,7 +562,7 @@
     var TOTAL = 300;
     var TAU = Math.PI * 2;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
     renderer.setClearColor(0x05030f, 1);
 
     var scene = new THREE.Scene();
@@ -446,7 +600,7 @@
     /* ---------- tunnel ---------- */
     var tunnel = new THREE.Group();
     scene.add(tunnel);
-    var RINGS = 74, GAP = 4.5, rings = [];
+    var RINGS = 56, GAP = 5.9, rings = [];
     for (var i = 0; i < RINGS; i++) {
       var hex = i % 3 === 0;
       var ring = new THREE.Mesh(
@@ -476,7 +630,7 @@
     }
 
     /* ---------- particles ---------- */
-    var N = mobile ? 1400 : 3200;
+    var N = mobile ? 700 : 1800;
     var pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
     var white = new THREE.Color(1, 1, 1);
     for (var n = 0; n < N; n++) {
@@ -497,7 +651,7 @@
       depthWrite: false, blending: THREE.AdditiveBlending
     })));
 
-    var BG = mobile ? 700 : 1500, bgPos = new Float32Array(BG * 3);
+    var BG = mobile ? 400 : 900, bgPos = new Float32Array(BG * 3);
     for (var b = 0; b < BG; b++) {
       var u = Math.random() * 2 - 1, th = Math.random() * TAU, rr = Math.sqrt(1 - u * u);
       bgPos[b * 3] = Math.cos(th) * rr * 400;
@@ -560,7 +714,8 @@
     /* Photo cards stand in a ring around the globe, facing outward (like a carousel).
        The card at the front is enlarged and glows; its name sits under it. */
     var CARD_W = 5.6, CARD_H = 4.0, CARD_ASPECT = CARD_W / CARD_H;
-    var RING_R = 18, N = PHOTOS.length, STEP = TAU / N, AUTO = 0.12;
+    var RING_R = 18, RING_Y = 2.5, RING_TILT = 0.2, MAX_CARD_SCALE = 1.60;
+    var N = PHOTOS.length, STEP = TAU / N, AUTO = 0.12;
 
     function placeholderTex(label) {
       var c = document.createElement('canvas');
@@ -592,8 +747,8 @@
     }
 
     var ring = new THREE.Group();
-    ring.position.y = 1.0;           // lift the ring a little so the big front card clears the hint bar
-    ring.rotation.x = 0.2;           // slight tilt so the far side rises behind the globe
+    ring.position.y = RING_Y;        // lift the ring so the enlarged front card clears the title and controls below
+    ring.rotation.x = RING_TILT;     // slight tilt so the far side rises behind the globe
     orbit.add(ring);
 
     // faint guide circle the cards travel on
@@ -627,6 +782,7 @@
     });
 
     var nameEl = document.getElementById('hl-name');
+    var capEl = document.getElementById('hl-cap');
     var prevBtn = document.getElementById('hl-prev');
     var nextBtn = document.getElementById('hl-next');
 
@@ -799,7 +955,7 @@
         var ns = near * near * (3 - 2 * near);                             // smooth 0..1
         m.position.set(Math.sin(th) * (RING_R + 1.4 * ns), 0, c * (RING_R + 1.4 * ns));
         m.rotation.y = th;
-        var ts = 0.92 + 0.6 * ns + (i === hoverCube ? 0.06 : 0);          // centre card is clearly the biggest
+        var ts = 0.88 + (MAX_CARD_SCALE - 0.88) * ns;                     // centre card is at maximum size
         d.s += (ts - d.s) * ease;
         m.scale.setScalar(d.s);
         var b = 0.28 + 0.72 * Math.pow((c + 1) / 2, 1.6);                  // far side is dimmer
@@ -810,8 +966,10 @@
       }
     }
 
-    // Name label sits under the front (focused) card only
+    // Name label and drag/arrow controls sit spaced cleanly below the centered front card at all times
     var tmpV = new THREE.Vector3();
+    var Y_ORBIT_MAX = RING_Y - (RING_R + 1.4) * Math.sin(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.cos(RING_TILT);
+    var Z_ORBIT_MAX = (RING_R + 1.4) * Math.cos(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.sin(RING_TILT);
     function updateLabel(travel) {
       var i = frontIndex();
       var m = cards[i];
@@ -821,121 +979,43 @@
       var sr = stageEl.getBoundingClientRect();
       var x = (tmpV.x + 1) / 2 * window.innerWidth;
       var y = (1 - tmpV.y) / 2 * window.innerHeight - excess - sr.top;
+
+      var s = orbit.scale.y;
+      var ndcYMax = (Y_ORBIT_MAX * s) / ((D - Z_ORBIT_MAX * s) * Math.tan(60 * Math.PI / 360));
+      var yMax = (1 - ndcYMax) / 2 * window.innerHeight - excess - sr.top;
+      var baseBottom = Math.max(y, yMax);
+
       if (nameEl.textContent !== PHOTOS[i][1]) nameEl.textContent = PHOTOS[i][1];
-      nameEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + 8).toFixed(1) + 'px) translateX(-50%)';
-      nameEl.style.opacity = Math.max(0, Math.min(1, (travel - 0.9) / 0.08)).toFixed(2);
-    }
+      var nameTop = baseBottom + 10;
+      var vis = Math.max(0, Math.min(1, (travel - 0.88) / 0.1));
+      nameEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + nameTop.toFixed(1) + 'px) translateX(-50%)';
+      nameEl.style.opacity = vis.toFixed(2);
 
-    /* ---------- the clock: a retro sun that tells your real local time ---------- */
-    var clock3d = new THREE.Group();
-    var sunMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
-      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader:
-        'varying vec3 vP; uniform float uTime;' +
-        'void main(){' +
-        '  float y = (vP.y / 4.0) * 0.5 + 0.5;' +
-        '  vec3 c = mix(vec3(1.0, 0.27, 0.66), vec3(0.58, 0.4, 1.0), y);' +
-        '  if (y < 0.55 && fract(vP.y * 1.6 - uTime * 0.15) < (0.55 - y) * 1.2) discard;' +
-        '  gl_FragColor = vec4(c, 1.0);' +
-        '}'
-    });
-    clock3d.add(new THREE.Mesh(new THREE.SphereGeometry(4, 48, 32), sunMat));
-    clock3d.add(glowSprite(0xb04dff, 22, 0.55));
-
-    var tp = [];
-    for (var t = 0; t < 60; t++) {
-      var an = t / 60 * TAU, r1 = t % 5 === 0 ? 6.0 : 6.5, r2 = 7.0;
-      tp.push(Math.sin(an) * r1, Math.cos(an) * r1, 0, Math.sin(an) * r2, Math.cos(an) * r2, 0);
-    }
-    var tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
-    var ticks = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0xc4b2ff, transparent: true, opacity: 1 }));
-    clock3d.add(ticks);
-
-    // Hands sit in front of the sun's surface. Every hand gets a soft additive halo so it
-    // glows against the dark tunnel: lavender hour hand, pale-violet minute hand, magenta date hand (Nebula Violet).
-    var hands = new THREE.Group();
-    hands.position.z = 4.15;
-    clock3d.add(hands);
-    function halo(mesh, color, widen, opacity) {
-      var g = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({
-        color: color, transparent: true, opacity: opacity, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      g.scale.x = widen;
-      mesh.add(g);
-    }
-    function makeHand(len, wid, color, glow) {
-      var geo = new THREE.BoxGeometry(wid, len, 0.03);
-      geo.translate(0, len / 2 - 0.3, 0);
-      var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: color }));
-      halo(m, glow, 3.2, 0.34);
-      halo(m, glow, 7, 0.14);
-      var tip = glowSprite(glow, Math.max(1.4, wid * 11), 0.9);
-      tip.position.set(0, len - 0.3, 0.05);
-      m.add(tip);
-      hands.add(m);
-      return m;
-    }
-    var hourHand = makeHand(3.4, 0.28, 0xd9c9ff, 0x7c4dff);
-    var minHand = makeHand(5.6, 0.16, 0xf6efff, 0xb57bff);
-    // the long "date hand": reaches out to the ring of dates and points at the selected one
-    var DATE_HAND = 11;
-    var secHand = makeHand(DATE_HAND, 0.14, 0xff7ad9, 0xd500f9);
-    // centre pivot
-    hands.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })));
-    var pivotGlow = glowSprite(0xb57bff, 2.6, 0.85);
-    pivotGlow.position.z = 0.05;
-    hands.add(pivotGlow);
-    scene.add(clock3d);
-
-    // The sun is locked to the centre of the calendar ring: each frame its 3D position and size
-    // are recomputed from where the ring sits on screen, so the two always line up.
-    var dialEl = document.getElementById('dial'), sunV = new THREE.Vector3();
-    var SUN_DIST = 22;
-    function placeSun() {
-      var r = dialEl.getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight;
-      var vis = r.width > 0 && r.bottom > -60 && r.top < h + 60;
-      clock3d.visible = vis;
-      if (!vis) return;
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2 + excess;
-      var halfH = Math.tan(camera.fov * Math.PI / 360) * SUN_DIST;
-      sunV.set((cx / w * 2 - 1) * halfH * camera.aspect, -(cy / h * 2 - 1) * halfH, -SUN_DIST);
-      clock3d.position.copy(camera.localToWorld(sunV));
-      clock3d.quaternion.copy(camera.quaternion);
-      // sun radius (4 units) should span 13.4% of the ring's width on screen
-      clock3d.scale.setScalar((r.width * 0.134 / 4) / (h / (2 * halfH)));
-    }
-
-    function updateClock(t) {
-      var now = new Date();
-      var s = now.getSeconds() + now.getMilliseconds() / 1000;
-      var m = now.getMinutes() + s / 60;
-      var h = (now.getHours() % 12) + m / 60;
-      secHand.rotation.z = -dateHandDeg * Math.PI / 180;
-      minHand.rotation.z = -m / 60 * TAU;
-      hourHand.rotation.z = -h / 12 * TAU;
-      sunMat.uniforms.uTime.value = t;
+      if (capEl) {
+        var nameH = nameEl.offsetHeight || 22;
+        capEl.style.top = (nameTop + nameH + 12).toFixed(1) + 'px';
+        capEl.style.bottom = 'auto';
+        capEl.style.opacity = vis.toFixed(2);
+      }
     }
 
     /* ---------- layout ----------
        Camera travel (0 to 1) ends when the highlights stage is centred on screen, so the globe
-       and its orbiting photos are parked right there. The clock sits beside the calendar on the way. */
-    var calEl = document.getElementById('calendar');
+       and its orbiting photos are parked right there. */
     function layout() {
       var w = window.innerWidth, h = window.innerHeight, aspect = w / h;
       var sr = stageEl.getBoundingClientRect();
       var sc = Math.max(1, sr.top + window.scrollY + sr.height / 2 - h / 2);
-      var p = Math.min(0.95, (calEl.offsetTop + calEl.offsetHeight / 2 - h / 2) / sc);
-      var narrow = aspect < 0.95;
-
+      var sW = aspect < 1.05 ? Math.max(0.42, Math.min(0.85, aspect * 0.88)) : 1;
+      var sH = Math.max(0.42, Math.min(1, h / 720));
+      var s = Math.min(sW, sH);
 
       orbit.position.set(0, 0, -TOTAL - D);
-      orbit.scale.setScalar(narrow ? 0.6 : 1);
+      orbit.scale.setScalar(s);
       return sc;
     }
 
-    var docRange = 1, target = 0, cur = 0, mx = 0, my = 0, tmx = 0, tmy = 0, fov = 60;
+    var docRange = 1, target = 0, cur = 0, mx = 0, my = 0, tmx = 0, tmy = 0, fov = 60, lastDocH = 0;
     function readScroll() { target = Math.min(1, Math.max(0, window.scrollY / docRange)); }
     function resize() {
       var w = window.innerWidth, h = window.innerHeight;
@@ -943,12 +1023,21 @@
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       docRange = layout();
+      lastDocH = document.body.scrollHeight;
       readScroll();
     }
     window.addEventListener('scroll', readScroll, { passive: true });
     window.addEventListener('resize', resize);
     window.addEventListener('load', resize);
-    if (window.ResizeObserver) new ResizeObserver(function () { docRange = layout(); readScroll(); }).observe(document.body);
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var h = document.body.scrollHeight;
+        if (h === lastDocH) return;
+        lastDocH = h;
+        docRange = layout();
+        readScroll();
+      }).observe(document.body);
+    }
     if (!reduceMotion) {
       window.addEventListener('pointermove', function (e) {
         tmx = e.clientX / window.innerWidth * 2 - 1;
@@ -986,12 +1075,9 @@
       canvas.style.transform = excess > 0 ? 'translate3d(0,' + (-excess).toFixed(1) + 'px,0)' : '';
       bgStars.position.z = camera.position.z;
       bgStars.rotation.y = t * 0.005;
-      ticks.rotation.z = 0;
 
       camera.updateMatrixWorld();
-      placeSun();
       placeOrbit();
-      updateClock(t);
       updateOrbit(dt, ease);
       renderer.render(scene, camera);
       updateLabel(cur);
