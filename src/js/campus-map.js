@@ -1,0 +1,319 @@
+/* PRAVAAH campus map: home page section (#campus-map) and event popup (window.CampusMapPopup).
+   Needs Leaflet, then campus-data/places.js, campus.js, event-locations.js, loaded before this file. */
+(function () {
+  "use strict";
+  if (typeof L === "undefined" || typeof PLACES === "undefined") return;
+
+  const OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const STYLES = ["holo", "neon", "solar"];
+  const LOC = typeof EVENT_LOCATIONS !== "undefined" ? EVENT_LOCATIONS : {};
+  const HAS_CAMPUS = typeof CAMPUS !== "undefined";
+  // Testing helper: add ?cmlive=tech-1,cult-1 to the page address to force those events to show as live.
+  const demo = (new URLSearchParams(location.search).get("cmlive") || "").split(",");
+
+  const place = (id) => PLACES.find((p) => p.id === id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const getStyle = () => { try { const s = localStorage.getItem("cm-style"); if (STYLES.includes(s)) return s; } catch (e) {} return "holo"; };
+
+  function isLive(id) {
+    if (demo.includes(id)) return true;
+    const l = LOC[id];
+    if (!l || !l.start || !l.end) return false;
+    const now = Date.now();
+    return new Date(l.start) <= now && now < new Date(l.end);
+  }
+  const liveAt = (venue) => Object.keys(LOC).filter((id) => LOC[id].venue === venue && isLive(id)).map((id) => LOC[id].name || id);
+
+  function haversine(a, b) {
+    const R = 6371000, r = Math.PI / 180;
+    const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function pinIcon(p, selected, live) {
+    return L.divIcon({
+      className: "", iconSize: [34, 34], iconAnchor: [17, 34],
+      html: `<div class="pinwrap"><div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}</div>`
+    });
+  }
+
+  /* ---------- Base map: campus drawn from campus.js (plain OSM tiles if campus.js is missing) ---------- */
+  const STY = {
+    area:  (c) => ({ color: c, weight: 1, opacity: 0.4, fillColor: c, fillOpacity: 0.1 }),
+    glow:  (c) => ({ color: c, weight: 9, opacity: 0.12, lineCap: "round" }),
+    minor: (c) => ({ color: c, weight: 1, opacity: 0.4 }),
+    major: (c) => ({ color: c, weight: 3, opacity: 0.95, lineCap: "round" }),
+    bld:   (c) => ({ color: c, weight: 1, opacity: 0.85, fillColor: c, fillOpacity: 0.22 }),
+    bound: (c) => ({ color: c, weight: 2, opacity: 0.8, dashArray: "8 6", fill: false })
+  };
+
+  function drawBase(map, root) {
+    let apply = () => {};
+    if (!HAS_CAMPUS) {
+      L.tileLayer(OSM, { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
+    } else {
+      const opt = { renderer: L.canvas({ padding: 0.5 }), interactive: false };
+      const g = {};
+      Object.keys(STY).forEach((k) => (g[k] = L.featureGroup().addTo(map)));
+      CAMPUS.areas.forEach((p) => g.area.addLayer(L.polygon(p, opt)));
+      CAMPUS.roads.forEach(({ m, p }) => {
+        if (m) { g.glow.addLayer(L.polyline(p, opt)); g.major.addLayer(L.polyline(p, opt)); }
+        else g.minor.addLayer(L.polyline(p, opt));
+      });
+      CAMPUS.buildings.forEach((p) => g.bld.addLayer(L.polygon(p, opt)));
+      CAMPUS.boundary.forEach((p) => g.bound.addLayer(L.polygon(p, opt)));
+      map.attributionControl.addAttribution("Campus data © OpenStreetMap contributors");
+      map.options.maxBoundsViscosity = 1;
+      map.setMaxBounds(L.latLngBounds(CAMPUS.bounds).pad(0.2));
+      apply = () => {
+        const scan = getComputedStyle(root).getPropertyValue("--scan").trim() || "0,210,255";
+        Object.keys(STY).forEach((k) => g[k].setStyle(STY[k]("rgb(" + scan + ")")));
+      };
+    }
+    apply();
+    return apply;
+  }
+  const campusBounds = () => L.latLngBounds(HAS_CAMPUS ? CAMPUS.bounds : PLACES.map((p) => [p.lat, p.lng])).pad(HAS_CAMPUS ? 0 : 0.3);
+
+  /* ---------- Home page section ---------- */
+  function initHome(root) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
+    root.classList.add("cm", "cm-home");
+    root.dataset.style = getStyle();
+    root.innerHTML = `
+      <div class="cm-map"></div><div class="cm-grid"></div><div class="cm-radar"></div>
+      <div class="cm-top"><h2>Campus Map</h2><p>IIT Bhubaneswar · Argul</p>
+        <input class="cm-search" type="search" placeholder="Search hostels, schools, food..." aria-label="Search places">
+        <div class="cm-chips"></div></div>
+      <button type="button" class="cm-fab cm-stylebtn" aria-label="Change map colour style">◐</button>
+      <button type="button" class="cm-fab cm-locatebtn" aria-label="Show my location">➤</button>
+      <div class="cm-card"><button type="button" class="cm-close" aria-label="Close">✕</button>
+        <small class="cm-cat"></small><h3 class="cm-name"></h3><p class="cm-desc"></p><p class="cm-where"></p><p class="cm-live" hidden></p>
+        <div class="cm-actions"><a class="cm-btn dark cm-dir" target="_blank" rel="noopener">Directions</a><button type="button" class="cm-btn cm-share">Share</button></div></div>`;
+    const q = (s) => root.querySelector(s);
+
+    const map = L.map(q(".cm-map"), { minZoom: 14, maxZoom: 19, scrollWheelZoom: false });
+    const apply = drawBase(map, root);
+    map.fitBounds(campusBounds(), { paddingTopLeft: [10, 230], paddingBottomRight: [10, 10] });
+    map.once("click", () => map.scrollWheelZoom.enable());
+
+    const markers = {}, zones = L.layerGroup().addTo(map);
+    let cat = "all", sel = null;
+
+    PLACES.forEach((p) => {
+      markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p, false, false), title: p.name }).addTo(map).on("click", () => select(p.id));
+    });
+
+    function showLive(id) {
+      const n = liveAt(id), el = q(".cm-live");
+      el.hidden = !n.length;
+      el.textContent = "⚡ Live now: " + n.join(", ");
+    }
+    function paint() {
+      zones.clearLayers();
+      PLACES.forEach((p) => {
+        const live = liveAt(p.id).length > 0;
+        markers[p.id].setIcon(pinIcon(p, p.id === sel, live));
+        if (live) L.circle([p.lat, p.lng], { radius: 45, className: "live-zone", interactive: false }).addTo(zones);
+      });
+      if (sel) showLive(sel);
+    }
+
+    const chips = q(".cm-chips"), search = q(".cm-search");
+    [["all", "All"]].concat(Object.keys(CATEGORIES).map((k) => [k, CATEGORIES[k].label])).forEach(([k, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "cm-chip" + (k === "all" ? " on" : ""); b.textContent = label;
+      b.onclick = () => { cat = k; chips.querySelectorAll(".cm-chip").forEach((x) => x.classList.toggle("on", x === b)); filter(); };
+      chips.appendChild(b);
+    });
+    const matches = (p) => {
+      const t = search.value.trim().toLowerCase();
+      return (cat === "all" || p.category === cat) && (!t || (p.name + " " + p.desc + " " + CATEGORIES[p.category].label).toLowerCase().includes(t));
+    };
+    function filter() {
+      PLACES.forEach((p) => {
+        const m = markers[p.id], on = matches(p);
+        if (on && !map.hasLayer(m)) m.addTo(map);
+        if (!on && map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+    search.addEventListener("input", filter);
+    search.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = PLACES.find(matches); if (f) select(f.id); } });
+
+    function select(id, fly = true) {
+      const p = place(id);
+      if (!p) return;
+      sel = id; paint();
+      if (fly) map.flyTo([p.lat - 0.0004, p.lng], 18, { duration: 0.6 });
+      q(".cm-cat").textContent = CATEGORIES[p.category].label.toUpperCase();
+      q(".cm-name").textContent = p.name;
+      q(".cm-desc").textContent = "ℹ️ " + p.desc;
+      q(".cm-where").textContent = "📍 " + p.where;
+      q(".cm-dir").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
+      showLive(id);
+      q(".cm-card").classList.add("open");
+    }
+    const closeCard = () => { sel = null; paint(); q(".cm-card").classList.remove("open"); };
+    q(".cm-close").onclick = closeCard;
+    map.on("click", closeCard);
+
+    q(".cm-share").onclick = async () => {
+      const btn = q(".cm-share"), url = `${location.origin}${location.pathname}?place=${sel}#campus`;
+      try {
+        if (navigator.share) await navigator.share({ title: q(".cm-name").textContent, url });
+        else { await navigator.clipboard.writeText(url); btn.textContent = "Link copied"; }
+      } catch (e) {}
+      setTimeout(() => (btn.textContent = "Share"), 1800);
+    };
+
+    let me = null;
+    q(".cm-locatebtn").onclick = () => map.locate({ setView: true, maxZoom: 18 });
+    map.on("locationfound", (e) => {
+      if (me) map.removeLayer(me);
+      me = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 }).addTo(map);
+    });
+    map.on("locationerror", () => alert("Couldn't get your location. Check that location access is allowed."));
+
+    q(".cm-stylebtn").onclick = () => {
+      const n = STYLES[(STYLES.indexOf(root.dataset.style) + 1) % STYLES.length];
+      root.dataset.style = n;
+      try { localStorage.setItem("cm-style", n); } catch (e) {}
+      apply();
+    };
+
+    paint();
+    setInterval(paint, 60000);                       // re-check live events every minute
+    const pid = new URLSearchParams(location.search).get("place");
+    if (pid) select(pid);
+    setTimeout(() => map.invalidateSize(), 300);
+  }
+
+  /* ---------- Event popup ---------- */
+  let modal, mmap, base, layers, cur, seq = 0;
+  const mq = (s) => modal.querySelector(s);
+
+  function ensureModal() {
+    if (modal) return;
+    modal = document.createElement("div");
+    modal.className = "cm cm-modal";
+    modal.innerHTML = `
+      <div class="cm-dialog" role="dialog" aria-modal="true" aria-labelledby="cm-pop-title">
+        <button type="button" class="cm-close" aria-label="Close">✕</button>
+        <small class="cm-cat"></small><h3 class="cm-name" id="cm-pop-title"></h3>
+        <p class="cm-live" hidden>⚡ Live now</p><p class="cm-meta"></p>
+        <div class="cm-nomap" hidden>This event has no fixed spot on the campus map (online or campus-wide).</div>
+        <div class="cm-route-ui">
+          <div class="cm-fields">
+            <label>From<select class="cm-from"></select></label>
+            <label>To<input class="cm-to" readonly></label>
+          </div>
+          <div class="cm-map cm-mini"></div>
+          <div class="cm-stats"><span class="cm-dist"></span><span class="cm-time"></span><span class="cm-note"></span></div>
+          <div class="cm-actions"><a class="cm-btn dark cm-dir" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="cm-btn cm-closebtn">Close</button></div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    mq(".cm-close").onclick = closeModal;
+    mq(".cm-closebtn").onclick = closeModal;
+    mq(".cm-from").onchange = route;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+  }
+  function closeModal() { modal.classList.remove("open"); document.documentElement.style.overflow = ""; }
+
+  const locate = () => new Promise((res, rej) =>
+    navigator.geolocation
+      ? navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }), rej, { enableHighAccuracy: true, timeout: 8000 })
+      : rej());
+
+  function fillFrom(destId) {
+    const rank = (p) => (p.id === "main-gate" ? 0 : p.category === "hostels" ? 1 : 2);
+    const others = PLACES.filter((p) => p.id !== destId).sort((a, b) => rank(a) - rank(b));
+    mq(".cm-from").innerHTML = '<option value="me">📍 My location</option>' + others.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+    mq(".cm-from").value = others.some((p) => p.id === "main-gate") ? "main-gate" : others[0].id;
+  }
+
+  async function route() {
+    const { ev, dest } = cur, n = ++seq, from = mq(".cm-from").value;
+    const setStats = (d, t, note) => { mq(".cm-dist").textContent = d; mq(".cm-time").textContent = t; mq(".cm-note").textContent = note || ""; };
+    layers.clearLayers();
+    setStats("", "", "");
+    const dir = mq(".cm-dir");
+    let a;
+    if (from === "me") {
+      try { a = await locate(); } catch (e) { setStats("", "", "Couldn't get your location. Pick a starting point instead."); return; }
+      if (n !== seq) return;
+      dir.href = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${dest.lat},${dest.lng}&travelmode=walking`;
+      if (haversine(a, dest) > 3000) { setStats("", "", "You seem to be away from campus. Pick a starting point instead."); return; }
+    } else {
+      a = place(from);
+      dir.href = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${dest.lat},${dest.lng}&travelmode=walking`;
+    }
+    L.circleMarker([a.lat, a.lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#00d2ff", fillOpacity: 1 }).addTo(layers);
+    L.marker([dest.lat, dest.lng], { icon: pinIcon(dest, true, isLive(ev.id)) }).addTo(layers);
+
+    let pts = null, meters = 0, estimated = false;
+    try {
+      const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lng},${a.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`);
+      const j = await r.json();
+      if (j.routes && j.routes[0]) { pts = j.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]); meters = j.routes[0].distance; }
+    } catch (e) {}
+    if (n !== seq) return;
+    if (!pts) { pts = [[a.lat, a.lng], [dest.lat, dest.lng]]; meters = haversine(a, dest); estimated = true; }
+    L.polyline(pts, { color: "#ffb21a", weight: 10, opacity: 0.25 }).addTo(layers);
+    L.polyline(pts, { color: "#ffb21a", weight: 4, dashArray: estimated ? "6 8" : null }).addTo(layers);
+    mmap.fitBounds(L.latLngBounds(pts).pad(0.3));
+    setStats(meters >= 1000 ? (meters / 1000).toFixed(1) + " km" : Math.round(meters) + " m",
+      "🚶 " + Math.max(1, Math.round(meters / 80)) + " min walk",
+      estimated ? "Straight-line estimate (route service unavailable)." : "");
+  }
+
+  function openEvent(ev) {
+    ensureModal();
+    const loc = LOC[ev.id], dest = loc && loc.venue ? place(loc.venue) : null;
+    cur = { ev, dest };
+    modal.dataset.style = getStyle();
+    mq(".cm-cat").textContent = ev.verseName || String(ev.verse || "event").toUpperCase();
+    mq(".cm-name").textContent = ev.name;
+    mq(".cm-live").hidden = !isLive(ev.id);
+    mq(".cm-meta").textContent = [ev.date, ev.venue].filter(Boolean).join(" · ");
+    mq(".cm-nomap").hidden = !!dest;
+    mq(".cm-nomap").textContent = (ev.venue ? "Venue: " + ev.venue + ". " : "") + "This event has no fixed spot on the campus map (online or campus-wide).";
+    mq(".cm-route-ui").hidden = !dest;
+    modal.classList.add("open");
+    document.documentElement.style.overflow = "hidden";
+    if (!dest) return;
+    mq(".cm-to").value = dest.name;
+    fillFrom(dest.id);
+    if (!mmap) {
+      mmap = L.map(mq(".cm-mini"), { minZoom: 14, maxZoom: 19 });
+      base = drawBase(mmap, modal);
+      layers = L.layerGroup().addTo(mmap);
+    }
+    base();
+    mmap.invalidateSize();
+    mmap.setView([dest.lat, dest.lng], 17);
+    route();
+  }
+
+  window.CampusMapPopup = {
+    open: openEvent,
+    isLive,
+    hasVenue: (id) => !!(LOC[id] && LOC[id].venue && place(LOC[id].venue))
+  };
+
+  /* ---------- Start ---------- */
+  function boot() {
+    const root = document.getElementById("campus-map");
+    if (!root) return;
+    const go = () => initHome(root);
+    if (new URLSearchParams(location.search).get("place")) { go(); setTimeout(() => root.scrollIntoView({ behavior: "smooth" }), 400); }
+    else if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: "400px" });
+      io.observe(root);
+    } else go();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();

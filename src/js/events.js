@@ -1654,6 +1654,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
 
                         </div>
+                        ${window.CampusMapPopup && window.CampusMapPopup.hasVenue(event.id) ? `<button type="button" class="cm-venue-btn" data-event-id="${event.id}" aria-label="Show venue on campus map">📍</button>` : ''}
 
                     </article>
 
@@ -1709,6 +1710,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 }
             );
+            verseEventList.querySelectorAll('.cm-venue-btn').forEach(btn => {
+               btn.addEventListener('click', e => {
+                   e.preventDefault(); e.stopPropagation();
+                   const ev = eventsData.find(i => i.id === btn.dataset.eventId);
+                   if (ev && window.CampusMapPopup) window.CampusMapPopup.open(ev);
+                });
+            });     
 
     }
 

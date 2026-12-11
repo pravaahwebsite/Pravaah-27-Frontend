@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="src/css/hero_kairos.css">
   <link rel="stylesheet" href="portal_intro.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="src/css/campus-map.css">
   <script>
     try {
       const isReplay = new URLSearchParams(window.location.search).get('replay') === 'true' || 
@@ -372,6 +374,7 @@
         </div>
       </div>
     </section>
+    <div class="cm-section" id="campus"><div id="campus-map"></div></div>
   </main>
 
   <div class="lightbox" id="lightbox" hidden>
@@ -416,6 +419,11 @@
   <script src="src/js/app.js"></script>
   <script src="src/js/hero_kairos.js"></script>
   <script src="script.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="src/js/campus-data/places.js"></script>
+  <script src="src/js/campus-data/campus.js"></script>
+  <script src="src/js/campus-data/event-locations.js"></script>
+  <script src="src/js/campus-map.js"></script>
   <script src="src/js/glitch-nav.js"></script>
   <script>
     // Ensure Three.js scene dynamically recalculates its layout and camera range when portal entrance completes

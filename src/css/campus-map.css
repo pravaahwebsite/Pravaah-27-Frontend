@@ -1,0 +1,82 @@
+/* PRAVAAH campus map. Everything is scoped under .cm or prefixed cm-, so it cannot affect the rest of the site.
+   Colours follow your site variables (--tech-color, --cult-color, --ent-color) with fallbacks. */
+.cm{--bg:#050510;--panel:rgba(8,14,34,.9);--line:rgba(0,210,255,.28);--cyan:var(--tech-color,#00d2ff);--magenta:var(--cult-color,#cf3ad6);--violet:#8a3cff;--gold:var(--ent-color,#ff9e00);--text:#e8f4ff;--muted:#8aa0c0;--scan:0,210,255;--grad:linear-gradient(90deg,var(--magenta),var(--violet));color:var(--text);font-family:'Inter','Space Grotesk',sans-serif;line-height:1.4;text-align:left}
+.cm[data-style="neon"]{--scan:207,58,214}
+.cm[data-style="solar"]{--scan:255,158,0}
+.cm *,.cm *::before,.cm *::after{box-sizing:border-box}
+.cm [hidden]{display:none!important}
+
+/* ---------- Home section ---------- */
+.cm-section{position:relative;width:100%;max-width:1240px;margin:0 auto;padding:56px 16px 72px}
+.cm-section #campus-map{min-height:520px}
+.cm-home{position:relative;height:min(78vh,720px);min-height:520px;border-radius:24px;overflow:hidden;background:var(--bg);border:1px solid var(--line);box-shadow:0 0 40px rgba(var(--scan),.14)}
+.cm-home .cm-map{position:absolute;inset:0;background:var(--bg)}
+.cm .leaflet-control-zoom a{background:var(--panel);color:var(--cyan);border-color:var(--line)}
+.cm .leaflet-control-attribution{background:rgba(5,5,16,.7)!important;color:var(--muted)!important}
+.cm .leaflet-control-attribution a{color:var(--cyan)!important}
+.cm-grid{position:absolute;inset:0;z-index:450;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,5,16,.7) 100%),linear-gradient(rgba(var(--scan),.07) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(var(--scan),.07) 1px,transparent 1px) 0 0/44px 44px}
+.cm-radar{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;z-index:450;pointer-events:none;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg 310deg,rgba(var(--scan),.22) 359deg,transparent 360deg);animation:cm-sweep 9s linear infinite}
+.cm-top{position:absolute;z-index:1000;top:0;left:0;right:0;padding:14px 14px 12px;background:var(--panel);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;box-shadow:0 0 26px rgba(var(--scan),.14)}
+.cm-top h2{margin:0;font:900 1.3rem 'Orbitron',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 16px rgba(var(--scan),.55)}
+.cm-top p{margin:3px 0 10px;font-size:.85rem;color:var(--muted)}
+.cm .cm-search{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);color:var(--text);font:1rem 'Inter',sans-serif;outline:none}
+.cm .cm-search::placeholder{color:var(--muted)}
+.cm button:focus-visible,.cm select:focus-visible,.cm a:focus-visible,.cm .cm-search:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.cm-chips{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cm-chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:transparent;color:var(--muted);font:700 .72rem 'Orbitron',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.cm-chip.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 0 14px rgba(207,58,214,.5)}
+.cm-fab{position:absolute;z-index:1000;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--cyan);background:var(--panel);color:var(--cyan);font-size:1.25rem;cursor:pointer;box-shadow:0 0 16px rgba(var(--scan),.4)}
+.cm-stylebtn{bottom:275px}.cm-locatebtn{bottom:215px}
+
+/* ---------- Pins and live effect ---------- */
+.cm .cat-academic{--c:var(--cyan)}.cm .cat-hostels{--c:var(--violet)}.cm .cat-food{--c:var(--gold)}.cm .cat-venue{--c:var(--magenta)}.cm .cat-essential{--c:#ff4d6d}
+.cm .pinwrap{position:relative;width:34px;height:34px}
+.cm .pin{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;background:#0b1630;border:2px solid var(--c);box-shadow:0 0 12px var(--c)}
+.cm .pin span{transform:rotate(45deg);font-size:16px}
+.cm .pin.sel{background:var(--c)}
+.cm .bolt{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:22px;font-style:normal;filter:drop-shadow(0 0 7px var(--gold));animation:cm-flick 1.2s steps(1) infinite}
+.cm .pin.live{animation:cm-ring 1.4s ease-out infinite}
+.cm .live-zone{stroke:var(--gold);stroke-width:2;fill:var(--gold);animation:cm-zone 1.6s ease-in-out infinite}
+@keyframes cm-flick{0%,100%{opacity:1}8%{opacity:.15}14%{opacity:1}55%{opacity:1}60%{opacity:.25}66%{opacity:1}}
+@keyframes cm-ring{0%{box-shadow:0 0 0 0 rgba(255,158,0,.9)}100%{box-shadow:0 0 0 18px rgba(255,158,0,0)}}
+@keyframes cm-zone{0%,100%{fill-opacity:.12;stroke-opacity:.9}50%{fill-opacity:.38;stroke-opacity:.3}}
+@keyframes cm-sweep{to{transform:rotate(360deg)}}
+
+/* ---------- Info card (home) and shared pieces ---------- */
+.cm-card{position:absolute;z-index:1000;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--cyan);border-radius:22px;padding:18px 20px;box-shadow:0 0 28px rgba(var(--scan),.3);transform:translateY(130%);transition:transform .25s ease}
+.cm-card.open{transform:none}
+.cm .cm-cat{display:block;font:700 .7rem 'Orbitron',sans-serif;letter-spacing:.14em;color:var(--cyan)}
+.cm .cm-name{margin:4px 44px 8px 0;font:700 1.25rem 'Orbitron',sans-serif;letter-spacing:.05em;color:#fff}
+.cm p{margin:4px 0}
+.cm-live{display:inline-block;margin:6px 0 0;padding:6px 12px;border-radius:999px;border:1px solid var(--gold);background:rgba(255,158,0,.12);color:var(--gold);font:700 .75rem 'Orbitron',sans-serif;letter-spacing:.06em}
+.cm-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--cyan);font-size:1rem;cursor:pointer}
+.cm-actions{display:flex;gap:10px;margin-top:14px}
+.cm-btn{flex:1;padding:13px;border-radius:999px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font:700 .78rem 'Orbitron',sans-serif;letter-spacing:.1em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.cm-btn.dark{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(207,58,214,.45)}
+
+/* ---------- Event popup ---------- */
+.cm-modal{position:fixed;inset:0;z-index:200000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(3,2,10,.82);backdrop-filter:blur(10px)}
+.cm-modal.open{display:flex}
+.cm-dialog{position:relative;width:min(720px,100%);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--cyan);border-radius:22px;padding:20px;box-shadow:0 0 40px rgba(var(--scan),.3)}
+.cm-meta{color:var(--muted);font-size:.85rem;margin:2px 0 12px!important}
+.cm-nomap{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.cm-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.cm-fields label{display:flex;flex-direction:column;gap:6px;font:700 .68rem 'Orbitron',sans-serif;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase}
+.cm select,.cm .cm-to{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.06);color:var(--text);font:.9rem 'Inter',sans-serif}
+.cm select option{background:#0b1226;color:#fff}
+.cm-mini{position:relative;height:300px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.cm-stats{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font:700 .85rem 'Orbitron',sans-serif;color:#fff}
+.cm-note{font:.8rem 'Inter',sans-serif;font-weight:400;color:var(--gold)}
+
+/* ---------- Map button on each event card (events page) ---------- */
+.cm-venue-btn{position:absolute;top:16px;right:16px;z-index:6;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,210,255,.7);background:rgba(5,9,24,.88);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(0,210,255,.5);transition:transform .2s,background .2s}
+.cm-venue-btn:hover{background:#00d2ff;transform:scale(1.1)}
+
+@media (max-width:600px){
+  .cm-section{padding:36px 10px 84px}
+  .cm-home{height:min(72vh,600px)}
+  .cm-fields{grid-template-columns:1fr}
+  .cm-mini{height:260px}
+}
+@media (prefers-reduced-motion:reduce){.cm-radar,.cm .bolt,.cm .pin.live,.cm .live-zone{animation:none}.cm-card{transition:none}}
+.reference-event-card > .cm-venue-btn { top: 34px; right: 22px; }
