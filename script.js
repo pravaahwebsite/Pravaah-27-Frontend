@@ -9,7 +9,7 @@
 
 
   // Photos are loaded from your current site. Copy them into your project and change BASE to e.g. 'img/'.
-  var BASE = 'https://pravaahweb1.vercel.app/';
+  var BASE = 'assets/Events_images/lastyear/';
   var PHOTOS = [
     ['StarNight_gallery.jpg', 'Star Night'],
     ['fashionshow_gallery.jpg', 'Fashion Show'],
