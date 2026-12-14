@@ -1574,3 +1574,68 @@ body.register-fullscreen-body {
         font-size: 0.70rem !important;
     }
 }
+/* =========================================
+   MOBILE CHAMBER TABS FIX
+========================================= */
+
+@media screen and (max-width: 600px) {
+
+    .chamber-tabs-nav {
+        width: calc(100% - 24px) !important;
+        max-width: 360px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 3px !important;
+        padding: 5px !important;
+        margin: 0 auto !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    .chamber-tab-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 9px 2px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        font-size: 0.58rem !important;
+        white-space: nowrap !important;
+    }
+
+    .chamber-tab-btn .tab-index {
+        font-size: 0.58rem !important;
+    }
+
+    .chamber-tab-btn .tab-name {
+        display: block !important;
+        font-size: 0.48rem !important;
+        letter-spacing: 0.2px !important;
+    }
+}
+/* MOBILE: Prevent hamburger and tabs from overlapping */
+@media screen and (max-width: 600px) {
+
+    .chamber-tabs-nav {
+        width: calc(100% - 72px) !important;
+        max-width: none !important;
+
+        margin-left: 62px !important;
+        margin-right: 10px !important;
+
+        box-sizing: border-box !important;
+
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+    }
+
+    .chamber-tab-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 8px 2px !important;
+    }
+}
