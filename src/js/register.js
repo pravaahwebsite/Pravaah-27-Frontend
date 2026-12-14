@@ -126,8 +126,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // Rotate strictly to specific wall (0: Front, 1: Right, 2: Back, 3: Left)
     function rotateToWall(index, withZoom = true) {
         if (!box) return;
-        index = (index + walls.length) % walls.length;
+        index = Math.max(0, Math.min(index, walls.length - 1));
         currentWallIndex = index;
+// Disable navigation at the two boundaries
+if (prevBtn) prevBtn.disabled = index === 0;
+if (nextBtn) nextBtn.disabled = index === walls.length - 1;
 
         const targetRotY = -90 * index;
         box.style.setProperty("--room-rot-y", `${targetRotY}deg`);

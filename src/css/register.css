@@ -1639,3 +1639,28 @@ body.register-fullscreen-body {
         padding: 8px 2px !important;
     }
 }
+/* =========================================
+   LINEAR NAVIGATION - FINAL OVERRIDES
+   ========================================= */
+
+/* Remove unnecessary bottom navigation dots */
+.hud-wall-indicators {
+    display: none !important;
+}
+
+/* Disabled navigation buttons */
+.room-3d-arrow:disabled {
+    opacity: 0.25 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+    filter: grayscale(0.5);
+}
+
+/* Prevent hover effects on disabled buttons */
+.room-3d-arrow:disabled:hover {
+    background: transparent !important;
+    color: inherit !important;
+    border-color: inherit !important;
+    transform: translateY(-50%) !important;
+}
