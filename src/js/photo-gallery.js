@@ -277,8 +277,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentCameraZ = 0;
     let cameraVelocity = 0;
     let targetVelocity = 0;
-    let maxCameraZ = filteredCollection.length * zStep;
-    let endSceneZ = -(filteredCollection.length * zStep);
+    let lastCardIdx = Math.max(0, filteredCollection.length - 1);
+    let maxCameraZ = lastCardIdx * zStep;
     let isReturningToEntrance = false;
     let mobileTargetCameraZ = null;
     let lastTimestamp = 0;
@@ -289,7 +289,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pre-cached card references for zero-allocation RAF loop
     let cachedCards = [];
-    let cachedFinalFrame = null;
+    let cachedLastCard = null;
+    let isFinalPageActive = false;
     let cachedScrollHintEl = null;
 
     // Responsive Wall Corridor Geometry Metrics
@@ -339,24 +340,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentGeom = getResponsiveWallGeometry(window.innerWidth);
 
-    // Build 3D Stage (Photo Cards on alternating Left/Right walls + THE FINAL FRAME End Scene)
+    // Build 3D Stage (Photo Cards on alternating Left/Right walls; last card is THE FINAL FRAME)
     function buildCorridorStage() {
         if (!corridorStage) return;
 
         corridorStage.innerHTML = '';
         cachedCards = [];
-        endSceneZ = -(filteredCollection.length * zStep);
-        maxCameraZ = filteredCollection.length * zStep;
+        cachedLastCard = null;
+        isFinalPageActive = false;
+        if (corridorViewport) corridorViewport.classList.remove('is-final-page');
+
+        lastCardIdx = Math.max(0, filteredCollection.length - 1);
+        maxCameraZ = lastCardIdx * zStep;
 
         filteredCollection.forEach((photo, idx) => {
             const card = document.createElement('article');
-            card.className = 'orbit-corridor-card';
+            const isLast = idx === lastCardIdx;
+            card.className = 'orbit-corridor-card' + (isLast ? ' is-last-card' : '');
             card.setAttribute('data-id', photo.id);
             card.setAttribute('data-index', idx);
 
             const thumbSrc = photo.thumb || photo.image;
 
             card.innerHTML = `
+                ${isLast ? '<div class="card-final-heading" aria-hidden="true">THE FINAL FRAME</div>' : ''}
                 <div class="corridor-card-img-box">
                     <img src="${thumbSrc}" alt="${photo.title}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = '${photo.image}'; }" />
                     <div class="card-img-overlay"></div>
@@ -370,12 +377,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 <button class="card-action-btn" type="button">
                     <span>✦ INSPECT DOSSIER</span>
                 </button>
+                ${isLast ? '<button class="final-return-btn card-final-return-btn" id="final-return-btn" type="button"><span>✦ RETURN TO ENTRANCE ✦</span></button>' : ''}
             `;
 
-            card.addEventListener('click', () => {
+            card.addEventListener('click', (e) => {
                 if (wasTouchDragging) return;
+                if (e.target.closest('.card-final-return-btn')) return;
                 openDossierModal(photo);
             });
+
+            if (isLast) {
+                const returnBtn = card.querySelector('#final-return-btn');
+                if (returnBtn) {
+                    returnBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (isReturningToEntrance) return;
+                        mobileTargetCameraZ = null;
+                        isReturningToEntrance = true;
+                        targetVelocity = 0;
+                        cameraVelocity = 0;
+                    });
+                }
+                cachedLastCard = card;
+            }
 
             corridorStage.appendChild(card);
 
@@ -384,45 +408,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 idx: idx,
                 cardZ: -idx * zStep,
                 isLeft: (idx % 2 === 0),
+                isLast: isLast,
                 state: 'unknown',
                 isNearest: false,
                 canPointer: false
             });
         });
-
-        // Append "THE FINAL FRAME" End-of-Corridor Portal Scene
-        const finalFrame = document.createElement('div');
-        finalFrame.className = 'corridor-final-frame';
-        finalFrame.id = 'corridor-final-frame';
-        finalFrame.style.setProperty('--fz', `${endSceneZ}px`);
-
-        finalFrame.innerHTML = `
-            <div class="final-frame-content">
-                <span class="final-badge">✦ ARCHIVE DESTINATION ✦</span>
-                <h2 class="final-heading">THE FINAL FRAME</h2>
-                <p class="final-subtext">“Every moment leaves a light behind.”</p>
-                <div class="final-small-line">END OF ARCHIVE</div>
-            </div>
-
-            <button class="final-return-btn" id="final-return-btn" type="button">
-                <span>✦ RETURN TO ENTRANCE ✦</span>
-            </button>
-        `;
-
-        corridorStage.appendChild(finalFrame);
-        cachedFinalFrame = finalFrame;
-
-        const returnBtn = finalFrame.querySelector('#final-return-btn');
-        if (returnBtn) {
-            returnBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (isReturningToEntrance) return;
-                mobileTargetCameraZ = null;
-                isReturningToEntrance = true;
-                targetVelocity = 0;
-                cameraVelocity = 0;
-            });
-        }
 
         cachedScrollHintEl = document.getElementById('corridor-scroll-hint-text');
         lastProgressPct = -1;
@@ -570,8 +561,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (relZ > -currentGeom.centerBlendDist) {
                     const focalProgress = (relZ + currentGeom.centerBlendDist) / currentGeom.centerBlendDist;
                     const smoothEase = focalProgress * focalProgress * (3 - 2 * focalProgress);
-                    activeX = origX * (1 - smoothEase * (1 - currentGeom.centerOffsetRatio));
-                    activeRotateY = origRotateY * (1 - smoothEase * 0.85);
+                    if (cardData.isLast) {
+                        activeX = origX * (1 - smoothEase);
+                        activeRotateY = origRotateY * (1 - smoothEase);
+                    } else {
+                        activeX = origX * (1 - smoothEase * (1 - currentGeom.centerOffsetRatio));
+                        activeRotateY = origRotateY * (1 - smoothEase * 0.85);
+                    }
                 }
 
                 card.style.transform = `translate3d(${activeX.toFixed(1)}px, 0px, ${cardZ}px) rotateY(${activeRotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
@@ -609,30 +605,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Update Final Frame
-        if (cachedFinalFrame) {
-            const finalRelZ = endSceneZ + currentCameraZ;
-            if (finalRelZ > 450) {
-                cachedFinalFrame.style.opacity = '0';
-                cachedFinalFrame.style.pointerEvents = 'none';
-            } else if (finalRelZ > 0) {
-                const exitRatio = Math.min(1, finalRelZ / 450);
-                const scale = 1.0 + 0.2 * exitRatio;
-                const opacity = Math.max(0, 1 - exitRatio * 1.2);
-                cachedFinalFrame.style.transform = `translate3d(0px, 0px, ${endSceneZ}px) rotateY(0deg) scale(${scale.toFixed(3)})`;
-                cachedFinalFrame.style.opacity = opacity.toFixed(3);
-                cachedFinalFrame.style.pointerEvents = 'none';
-            } else if (finalRelZ >= -3600) {
-                const depthRatio = (finalRelZ + 3600) / 3600;
-                const scale = 0.4 + 0.6 * depthRatio;
-                const opacity = Math.min(1, Math.max(0.08, depthRatio * 1.25));
-                cachedFinalFrame.style.transform = `translate3d(0px, 0px, ${endSceneZ}px) rotateY(0deg) scale(${scale.toFixed(3)})`;
-                cachedFinalFrame.style.opacity = opacity.toFixed(3);
-                cachedFinalFrame.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
-            } else {
-                cachedFinalFrame.style.opacity = '0';
-                cachedFinalFrame.style.pointerEvents = 'none';
-            }
+        // Toggle Final Frame heading & Return to Entrance button ONLY when at the last photo card
+        const atFinal = filteredCollection.length > 0 && currentCameraZ >= maxCameraZ - 140 && !isReturningToEntrance;
+        if (atFinal !== isFinalPageActive) {
+            isFinalPageActive = atFinal;
+            if (cachedLastCard) cachedLastCard.classList.toggle('is-final-active', atFinal);
+            if (corridorViewport) corridorViewport.classList.toggle('is-final-page', atFinal);
         }
 
         // Scroll Hint Fading
@@ -877,7 +855,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     // Gentle release: smoothly center nearest card
                     const currentIdx = Math.round(currentCameraZ / zStep);
-                    const targetIdx = Math.max(0, Math.min(filteredCollection.length, currentIdx));
+                    const targetIdx = Math.max(0, Math.min(lastCardIdx, currentIdx));
                     mobileTargetCameraZ = targetIdx * zStep;
                     targetVelocity = 0;
                     cameraVelocity = 0;
@@ -932,7 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 try { corridorViewport.releasePointerCapture(e.pointerId); } catch (err) {}
                 if (Math.abs(cameraVelocity) < 4 && Math.abs(targetVelocity) < 4) {
                     const currentIdx = Math.round(currentCameraZ / zStep);
-                    mobileTargetCameraZ = Math.max(0, Math.min(filteredCollection.length, currentIdx)) * zStep;
+                    mobileTargetCameraZ = Math.max(0, Math.min(lastCardIdx, currentIdx)) * zStep;
                     targetVelocity = 0;
                     cameraVelocity = 0;
                 }
@@ -962,7 +940,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             if (isReturningToEntrance) return;
             const currentIdx = Math.round(currentCameraZ / zStep);
-            const targetIdx = Math.min(filteredCollection.length, currentIdx + 1);
+            const targetIdx = Math.min(lastCardIdx, currentIdx + 1);
             mobileTargetCameraZ = targetIdx * zStep;
             targetVelocity = 0;
             cameraVelocity = 0;
@@ -1015,7 +993,7 @@ document.addEventListener('DOMContentLoaded', () => {
         wheelSnapTimeout = setTimeout(() => {
             if (!isTouching && !isDragging && !isReturningToEntrance && Math.abs(cameraVelocity) < 6) {
                 const currentIdx = Math.round(currentCameraZ / zStep);
-                mobileTargetCameraZ = Math.max(0, Math.min(filteredCollection.length, currentIdx)) * zStep;
+                mobileTargetCameraZ = Math.max(0, Math.min(lastCardIdx, currentIdx)) * zStep;
                 targetVelocity = 0;
             }
         }, 180);
@@ -1024,8 +1002,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Smooth Non-Destructive Responsive Resize Listener (zero DOM thrashing, zero image reloads)
     window.addEventListener('resize', () => {
         currentGeom = getResponsiveWallGeometry(window.innerWidth);
-        endSceneZ = -(filteredCollection.length * zStep);
-        maxCameraZ = filteredCollection.length * zStep;
+        lastCardIdx = Math.max(0, filteredCollection.length - 1);
+        maxCameraZ = lastCardIdx * zStep;
         if (currentCameraZ > maxCameraZ) {
             currentCameraZ = maxCameraZ;
         }
