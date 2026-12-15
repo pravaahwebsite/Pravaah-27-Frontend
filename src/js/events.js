@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
 
     /* =========================================================
        NAV
@@ -1319,15 +1319,15 @@
 
                 portal.addEventListener(
                     'touchend',
-                    event => {
-                        if (!nodeTouchMoved && !isTouchDraggingMove) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            activatePortalBranch(verse.key);
-                        } else if (!isTouchDragging) {
+                    () => {
+                        if ((nodeTouchMoved || isTouchDraggingMove) && !isTouchDragging) {
                             isOrbitPaused = false;
                         }
-                    }
+                        // Allow native click event to fire with full user activation
+                        // so history.pushState is honored by mobile back buttons, and let
+                        // handleOrbitTouchEnd clean up window touch listeners.
+                    },
+                    { passive: true }
                 );
 
                 portal.addEventListener(
@@ -1354,6 +1354,11 @@
 
                         event.stopPropagation();
 
+                        if (nodeTouchMoved || isTouchDraggingMove) {
+                            nodeTouchMoved = false;
+                            return;
+                        }
+
                         activatePortalBranch(
                             verse.key
                         );
@@ -1372,8 +1377,23 @@
         cachedUprightWrappers = Array.from(
             portalOrbitWrapper.querySelectorAll('.portal-upright-wrapper')
         );
+        syncPortalNodeSelection();
         updateOrbitTransform(orbitAngle);
 
+    }
+
+    function syncPortalNodeSelection() {
+        document
+            .querySelectorAll('.portal-node')
+            .forEach(node => {
+                if (!activeVerse) {
+                    node.classList.remove('active-portal', 'portal-dimmed');
+                    return;
+                }
+                const selected = node.dataset.verse === activeVerse;
+                node.classList.toggle('active-portal', selected);
+                node.classList.toggle('portal-dimmed', !selected);
+            });
     }
 
 
@@ -1462,29 +1482,7 @@
         );
 
 
-        document
-            .querySelectorAll(
-                '.portal-node'
-            )
-            .forEach(
-                node => {
-
-                    const selected =
-                        node.dataset.verse ===
-                        verseKey;
-
-                    node.classList.toggle(
-                        'active-portal',
-                        selected
-                    );
-
-                    node.classList.toggle(
-                        'portal-dimmed',
-                        !selected
-                    );
-
-                }
-            );
+        syncPortalNodeSelection();
 
 
         renderVerseEventList(
@@ -1492,8 +1490,22 @@
         );
 
 
+        eventsPortalHero?.classList.remove(
+            'event-explore-open'
+        );
+
         eventsPortalHero?.classList.add(
             'event-list-open'
+        );
+
+
+        explorerView?.classList.remove(
+            'visible'
+        );
+
+        explorerView?.setAttribute(
+            'aria-hidden',
+            'true'
         );
 
 
@@ -2281,13 +2293,11 @@
 
         pravaahCore.addEventListener(
             'touchend',
-            event => {
-                if (!coreTouchMoved) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    deployNetwork();
-                }
-            }
+            () => {
+                // Allow native click event to fire with full user activation
+                // so history.pushState in deployNetwork() is honored by mobile back buttons.
+            },
+            { passive: true }
         );
 
         pravaahCore.addEventListener(
@@ -2295,6 +2305,11 @@
             event => {
 
                 event.stopPropagation();
+
+                if (coreTouchMoved) {
+                    coreTouchMoved = false;
+                    return;
+                }
 
                 deployNetwork();
 
@@ -2336,15 +2351,10 @@
 
         corePrompt.addEventListener(
             'touchend',
-            event => {
-                if (!promptTouchMoved) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    if (!isNetworkDeployed) {
-                        deployNetwork();
-                    }
-                }
-            }
+            () => {
+                // Allow native click event to fire with full user activation.
+            },
+            { passive: true }
         );
 
         corePrompt.addEventListener(
@@ -2352,6 +2362,11 @@
             event => {
 
                 event.stopPropagation();
+
+                if (promptTouchMoved) {
+                    promptTouchMoved = false;
+                    return;
+                }
 
                 if (!isNetworkDeployed) {
                     deployNetwork();
@@ -2410,15 +2425,17 @@
 
     function applyHistoryState(state) {
         const hash = (window.location.hash || '').replace(/^#/, '');
-        const view = state?.view || (
+        const hashView =
             verses.some(v => v.key === hash) ? 'verse' :
             hash === 'verses' ? 'verses' :
             hash.startsWith('explorer-') ? 'explorer' :
-            'core'
-        );
+            null;
+        const view = hashView || state?.view || 'core';
 
         if (view === 'explorer') {
-            const targetId = state?.eventId || hash.replace(/^explorer-/, '');
+            const targetId = hashView === 'explorer'
+                ? hash.replace(/^explorer-/, '')
+                : (state?.eventId || hash.replace(/^explorer-/, ''));
             const targetEvent = eventsData.find(item => item.id === targetId);
             if (targetEvent) {
                 if (!isNetworkDeployed) showVersesView();
@@ -2429,14 +2446,17 @@
         }
 
         if (view === 'verse') {
-            const targetVerse = state?.verse || hash;
+            const targetVerse = hashView === 'verse' ? hash : (state?.verse || hash);
             if (activeEvent) {
                 closeExplorerToCards();
             }
             if (!isNetworkDeployed) {
                 showVersesView();
             }
-            if (activeVerse !== targetVerse && verses.some(v => v.key === targetVerse)) {
+            if (
+                verses.some(v => v.key === targetVerse) &&
+                (activeVerse !== targetVerse || !verseEventListView?.classList.contains('visible'))
+            ) {
                 openVerseView(targetVerse);
             }
             return;
@@ -2465,13 +2485,19 @@
         }
     }
 
-    /* Popstate & hashchange listeners for seamless phone back button navigation */
+    /* Popstate, hashchange & pageshow listeners for seamless phone back button navigation */
     window.addEventListener('popstate', event => {
         applyHistoryState(event.state);
     });
 
     window.addEventListener('hashchange', () => {
         applyHistoryState(history.state);
+    });
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            applyHistoryState(history.state);
+        }
     });
 
 
