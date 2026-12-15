@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '3712 x 4100',
             image: 'assets/images/gallery/Fashion_show.jpg',
-            thumb: 'assets/images/gallery/thumbs/Fashion_show.jpg',
+            thumb: 'assets/images/gallery/thumbs/Fashion_show.webp',
             description: 'A high-energy stage event where students showcase creativity, costume design, and runway presence. It blends design, music, choreography, and dramatic lighting.',
             highlights: [
                 'Captured during high-speed goal scoring sequence.',
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5472 x 3648 (RAW)',
             image: 'assets/images/gallery/Face_painting.JPG',
-            thumb: 'assets/images/gallery/thumbs/Face_painting.jpg',
+            thumb: 'assets/images/gallery/thumbs/Face_painting.webp',
             description: 'A vibrant, interactive art competition and stall activity commonly featured in college fests. It transforms the human face and neck into a live canvas to showcase creativity, storytelling, and technical skill.',
             highlights: [
                 'Wide-angle stadium capture from the central sound mixing tower.',
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/Informal_night.JPG',
-            thumb: 'assets/images/gallery/thumbs/Informal_night.jpg',
+            thumb: 'assets/images/gallery/thumbs/Informal_night.webp',
             description: 'A energetic, relaxed, and highly interactive singing and dancing and star-studded concert nights',
             highlights: [
                 'High-speed shutter capture at 1/4000s.',
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5760 x 3840 (RAW)',
             image: 'assets/images/gallery/Group_dance.JPG',
-            thumb: 'assets/images/gallery/thumbs/Group_dance.jpg',
+            thumb: 'assets/images/gallery/thumbs/Group_dance.webp',
             description: 'One of the most exciting and high-energy competitive events at a college cultural fest, bringing together synchronization, storytelling, and crowd appeal.',
             highlights: [
                 'Stage lighting synced to team color scheme.',
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/CN.jpg',
-            thumb: 'assets/images/gallery/thumbs/CN.jpg',
+            thumb: 'assets/images/gallery/thumbs/CN.webp',
             description: ' Professional, well-known comedians are booked to perform a marquee set, often drawing the largest ticketed or open-air campus crowds.',
             highlights: [
                 'Dramatic low-angle runway perspective.',
@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5184 x 3456 (RAW)',
             image: 'assets/images/gallery/Robo_League.JPG',
-            thumb: 'assets/images/gallery/thumbs/Robo_League.jpg',
+            thumb: 'assets/images/gallery/thumbs/Robo_League.webp',
             description: 'One of the most popular and high-energy robotics competitions hosted during college technical festivals. In this event, student teams design, build, and control robots that compete in a fast-paced, soccer-style match inside a structured arena.',
             highlights: [
                 'Stage fog diffusion with atmospheric backlighting.',
@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/Blast_off.jpg',
-            thumb: 'assets/images/gallery/thumbs/Blast_off.jpg',
+            thumb: 'assets/images/gallery/thumbs/Blast_off.webp',
             description: ' Teams build custom aerodynamic rockets using plastic bottles. The propulsion system relies entirely on a mix of pressurized air and water.',
             highlights: [
                 'Interactive pitch deck capture under neon showcase illumination.',
@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5760 x 3840 (RAW)',
             image: 'assets/images/gallery/Startup_Expo.JPG',
-            thumb: 'assets/images/gallery/thumbs/Startup_Expo.jpg',
+            thumb: 'assets/images/gallery/thumbs/Startup_Expo.webp',
             description: 'A platform for emerging student ventures, early-stage startups, and innovative tech products to pitch their ideas to investors, industry experts, and thousands of attendees.',
             highlights: [
                 'Overhead arena rig framing the 360-degree LED stage.',
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/Street_Battle.JPG',
-            thumb: 'assets/images/gallery/thumbs/Street_Battle.jpg',
+            thumb: 'assets/images/gallery/thumbs/Street_Battle.webp',
             description: ' An underground, raw, and high-adrenaline dance competition featuring popping, locking, breaking, and krumping inside a tight circle.',
             highlights: [
                 'High-contrast spotlight isolating the soloist on dark stage.',
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/IPL_auction.JPG',
-            thumb: 'assets/images/gallery/thumbs/IPL_auction.jpg',
+            thumb: 'assets/images/gallery/thumbs/IPL_auction.webp',
             description: ' A high-stakes mock sports management simulation where participants step into the shoes of IPL franchise owners to bid on players.',
             highlights: [
                 '36-hour non-stop development marathon capture.',
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5472 x 3648 (RAW)',
             image: 'assets/images/gallery/Food_stall.JPG',
-            thumb: 'assets/images/gallery/thumbs/Food_stall.jpg',
+            thumb: 'assets/images/gallery/thumbs/Food_stall.webp',
             description: ' The bustling culinary heartbeat of the festival ground, offering vibrant street food, creative treats, and community hangouts.',
             highlights: [
                 'Low-light lens performance highlighting instrument brass reflections.',
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/Innovatio_Expo.JPG',
-            thumb: 'assets/images/gallery/thumbs/Innovatio_Expo.jpg',
+            thumb: 'assets/images/gallery/thumbs/Innovatio_Expo.webp',
             description: ' A cutting-edge technology exhibition where student inventors and engineers display revolutionary engineering projects.',
             highlights: [
                 'LED gate tracking drone trajectory through obstacle hoops.',
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '5184 x 3456 (RAW)',
             image: 'assets/images/gallery/General_quiz.JPG',
-            thumb: 'assets/images/gallery/thumbs/General_quiz.jpg',
+            thumb: 'assets/images/gallery/thumbs/General_quiz.webp',
             description: ' A battle of wits, trivia, and rapid deduction covering pop culture, history, science, cinema, and current affairs.',
             highlights: [
                 'Chiaroscuro side-lighting creating intense theatrical mood.',
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
             edition: 'PRAVAAH 2026',
             resolution: '6000 x 4000 (RAW)',
             image: 'assets/images/gallery/Data_science_hackathon.JPG',
-            thumb: 'assets/images/gallery/thumbs/Data_science_hackathon.jpg',
+            thumb: 'assets/images/gallery/thumbs/Data_science_hackathon.webp',
             description: ' An intense analytical coding sprint where competitors train predictive models, analyze complex datasets, and build AI solutions.',
             highlights: [
                 'Projection mapping dynamic graphics over historic quadrangle.',
@@ -234,14 +234,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     ];
 
-    // Preload & pre-decode all 14 thumbnails into GPU cache immediately
-    photoCollection.forEach(photo => {
-        const img = new Image();
-        img.src = photo.thumb || photo.image;
-        if (img.decode) {
-            img.decode().catch(() => {});
+    // Decode initial visible thumbnails immediately and stagger remaining offscreen cards in small batches
+    const preloadBatch = (startIdx) => {
+        const batchEnd = Math.min(startIdx + 2, photoCollection.length);
+        for (let i = startIdx; i < batchEnd; i++) {
+            const img = new Image();
+            img.src = photoCollection[i].thumb || photoCollection[i].image;
+            if (img.decode) img.decode().catch(() => {});
         }
-    });
+        if (batchEnd < photoCollection.length) {
+            const scheduleNext = window.requestIdleCallback || ((fn) => setTimeout(fn, 180));
+            scheduleNext(() => preloadBatch(batchEnd));
+        }
+    };
+    preloadBatch(0);
 
     // Corridor Stage Configuration
     const zStep = 900; // Spacing between consecutive photo cards along the Z-axis
@@ -352,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             card.innerHTML = `
                 <div class="corridor-card-img-box">
-                    <img src="${thumbSrc}" alt="${photo.title}" loading="eager" decoding="async" onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = '${photo.image}'; }" />
+                    <img src="${thumbSrc}" alt="${photo.title}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async" onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = '${photo.image}'; }" />
                     <div class="card-img-overlay"></div>
                 </div>
                 

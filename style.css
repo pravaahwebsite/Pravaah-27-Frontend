@@ -15,7 +15,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background: radial-gradient(ellipse at 50% 30%, #14093a 0%, var(--void) 70%) fixed;
+  background: radial-gradient(ellipse at 50% 30%, #14093a 0%, var(--void) 70%);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.6;
@@ -62,9 +62,7 @@ main { position: relative; z-index: 2; }
   display: flex;
   align-items: center;
   padding: 6px;
-  background: rgba(8, 6, 28, 0.62);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(8, 6, 28, 0.86);
   border: 1px solid rgba(120, 160, 255, 0.18);
   border-radius: 999px;
 }
@@ -130,7 +128,7 @@ main { position: relative; z-index: 2; }
 }
 
 .t-wide {
-  font-family: "Syncopate", sans-serif;
+  font-family: 'Orbitron', 'Unbounded', sans-serif;
   font-weight: 700;
   letter-spacing: 0.35em;
   color: rgb(230, 233, 245);
@@ -164,7 +162,7 @@ main { position: relative; z-index: 2; }
 /* Gold subtitle */
 .subtitle {
   margin-top: 1.6rem;
-  font-family: 'Cinzel', serif;
+  font-family: 'Orbitron', 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: clamp(1rem, 2.6vw, 1.6rem);
   letter-spacing: 0.3em;
@@ -178,9 +176,7 @@ main { position: relative; z-index: 2; }
   padding: 0.75rem 1.35rem;
   border-radius: 16px;
   border: 1px solid rgba(170, 177, 216, 0.14);
-  background: rgba(5, 3, 15, 0.62);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(5, 3, 15, 0.85);
   box-shadow: 0 8px 32px rgba(3, 2, 10, 0.7);
   font-size: clamp(1rem, 1.6vw, 1.15rem);
   font-weight: 600;
@@ -262,7 +258,7 @@ html.scroll-cue-hidden .scroll-cue {
   text-align: left;
 }
 .cal-wrap h2 {
-  font-family: 'Michroma', 'Unbounded', 'Orbitron', sans-serif;
+  font-family: 'Unbounded', 'Orbitron', sans-serif;
   font-weight: 800;
   font-size: clamp(1.6rem, 3.4vw, 2.5rem);
   letter-spacing: 0.04em;
@@ -275,9 +271,7 @@ html.scroll-cue-hidden .scroll-cue {
   gap: 2px;
   margin: 14px 0 0;
   padding: 6px;
-  background: rgba(8, 6, 28, 0.52);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(8, 6, 28, 0.86);
   border: 1px solid rgba(181, 123, 255, 0.35);
   border-radius: 999px;
   box-shadow: 0 0 24px rgba(124, 77, 255, 0.16);
@@ -398,12 +392,21 @@ html.scroll-cue-hidden .scroll-cue {
   border: 2px solid var(--past);
   background: radial-gradient(circle at 35% 30%, rgba(255, 79, 154, 0.8), rgba(255, 179, 71, 0.38));
   text-shadow: 0 0 8px rgba(255, 179, 71, 0.9);
-  box-shadow: 0 0 14px rgba(255, 179, 71, 0.8), 0 0 28px rgba(255, 79, 154, 0.4);
+  box-shadow: 0 0 12px rgba(255, 179, 71, 0.72), 0 0 24px rgba(255, 79, 154, 0.35);
+}
+.node.event::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgba(255, 179, 71, 1), 0 0 46px rgba(255, 79, 154, 0.75);
+  pointer-events: none;
+  will-change: opacity, transform;
   animation: node-pulse 1.8s ease-in-out infinite;
 }
 @keyframes node-pulse {
-  0%, 100% { box-shadow: 0 0 12px rgba(255, 179, 71, 0.7), 0 0 24px rgba(255, 79, 154, 0.3); }
-  50%      { box-shadow: 0 0 24px rgba(255, 179, 71, 1),   0 0 48px rgba(255, 79, 154, 0.75); }
+  0%, 100% { opacity: 0.25; transform: scale(0.95); }
+  50%      { opacity: 1;    transform: scale(1.08); }
 }
 /* the date the clock hand is pointing at */
 .node.on {
@@ -411,9 +414,9 @@ html.scroll-cue-hidden .scroll-cue {
   border-color: #fff;
   box-shadow: 0 0 16px var(--present), 0 0 34px rgba(34, 211, 238, 0.7);
   transform: translate(-50%, -50%) scale(1.3);
-  animation: none;
   z-index: 2;
 }
+.node.event.on::after { animation: none; opacity: 0; }
 .node.event.on { box-shadow: 0 0 22px var(--past), 0 0 46px rgba(255, 79, 154, 0.85), 0 0 0 3px rgba(34, 211, 238, 0.65); }
 
 .dial-ctrl {
@@ -458,9 +461,7 @@ html.scroll-cue-hidden .scroll-cue {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 2, 10, 0.72);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(3, 2, 10, 0.86);
 }
 .cal-float-backdrop[hidden] { display: none; }
 .cal-float {
@@ -473,9 +474,7 @@ html.scroll-cue-hidden .scroll-cue {
   text-align: left;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 36%),
-    linear-gradient(135deg, rgba(124, 77, 255, 0.36), rgba(18, 10, 54, 0.94) 55%, rgba(213, 0, 249, 0.24));
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
-  backdrop-filter: blur(18px) saturate(1.3);
+    linear-gradient(135deg, rgba(84, 52, 190, 0.92), rgba(14, 8, 42, 0.97) 55%, rgba(140, 12, 170, 0.86));
   box-shadow: 0 18px 50px rgba(3, 2, 10, 0.85), 0 0 32px rgba(124, 77, 255, 0.5), 0 0 70px rgba(213, 0, 249, 0.25);
   animation: cal-float-in 0.24s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
@@ -592,9 +591,7 @@ html.scroll-cue-hidden .scroll-cue {
   border-radius: 16px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 38%),
-    linear-gradient(135deg, rgba(124, 77, 255, 0.3), rgba(26, 14, 74, 0.72) 50%, rgba(213, 0, 249, 0.2));
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
+    linear-gradient(135deg, rgba(68, 42, 165, 0.88), rgba(18, 10, 56, 0.94) 50%, rgba(128, 12, 160, 0.82));
   box-shadow: 0 0 26px rgba(124, 77, 255, 0.5), 0 0 64px rgba(213, 0, 249, 0.28), inset 0 0 30px rgba(124, 77, 255, 0.16);
 }
 /* bright violet-to-magenta gradient border */
