@@ -67,8 +67,7 @@ body.photo-gallery-body {
     left: 50%;
     transform: translateX(-50%);
     z-index: 150;
-    background: rgba(8, 8, 20, 0.55);
-    backdrop-filter: blur(18px);
+    background: rgba(8, 8, 20, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 40px;
     padding: 0 16px;
@@ -164,7 +163,6 @@ body.photo-gallery-body {
     background: linear-gradient(135deg, rgba(255, 45, 149, 0.22) 0%, rgba(168, 85, 247, 0.28) 60%, rgba(255, 140, 0, 0.18) 100%);
     border: 1.5px solid #ff2d95;
     box-shadow: 0 0 18px rgba(255, 45, 149, 0.65), 0 0 32px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(255, 45, 149, 0.3);
-    backdrop-filter: blur(8px);
     overflow: hidden;
     transition:
         left 0.38s cubic-bezier(0.34, 1.45, 0.7, 1),
@@ -326,8 +324,8 @@ body.photo-gallery-body {
 .corridor-viewport {
     position: relative;
     width: 100%;
-    min-height: 520px;
-    height: clamp(520px, 64vh, 600px);
+    min-height: 560px;
+    height: clamp(560px, 68vh, 640px);
     margin-top: 0.35rem;
     scroll-margin-top: 4.5rem;
     perspective: 1000px;
@@ -429,7 +427,6 @@ body.photo-gallery-body {
     border: 1px solid rgba(0, 242, 254, 0.35);
     color: var(--cyan-primary);
     font-family: var(--font-orbitron);
-    backdrop-filter: blur(12px);
     box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
     text-align: center;
     transition: opacity 0.5s ease;
@@ -473,7 +470,6 @@ body.photo-gallery-body {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    backdrop-filter: blur(12px);
     box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
     transition: all 0.25s ease;
 }
@@ -502,8 +498,6 @@ body.photo-gallery-body {
     justify-content: center;
     cursor: pointer;
     z-index: 240;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     box-shadow: 0 0 18px rgba(0, 242, 254, 0.25);
     transition: all 0.25s ease;
     touch-action: manipulation;
@@ -634,7 +628,6 @@ body.photo-gallery-body {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    backdrop-filter: blur(8px);
 }
 
 .card-badge-right {
@@ -652,7 +645,6 @@ body.photo-gallery-body {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    backdrop-filter: blur(8px);
 }
 
 /* Card Text Content */
@@ -757,111 +749,91 @@ body.photo-gallery-body {
 }
 
 /* ==========================================================================
-   THE FINAL FRAME — END OF CORRIDOR DESTINATION PORTAL
+   THE FINAL FRAME — ATTACHED ABOVE & BELOW THE LAST PHOTO CARD ONLY
    ========================================================================== */
 
-.corridor-final-frame {
+.card-final-heading {
     position: absolute;
-    top: 50%;
+    bottom: calc(100% + 14px);
     left: 50%;
-    width: 380px;
-    height: 410px;
-    margin-left: -190px;
-    margin-top: -205px;
-    border-radius: 28px;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(2, 6, 23, 0.98) 100%);
-    border: 2px solid var(--cyan-primary);
-    box-shadow: 0 0 60px rgba(0, 242, 254, 0.5), 0 0 100px rgba(243, 85, 218, 0.25);
-    padding: 1.6rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    text-align: center;
-    transform-style: preserve-3d;
-    will-change: transform, opacity;
-    z-index: 1000;
-    animation: floatPortal 4s infinite ease-in-out;
-}
-
-@keyframes floatPortal {
-    0%, 100% { transform: translate3d(var(--fx, 0px), 0px, var(--fz, -12600px)) rotateY(0deg) translateY(0px); }
-    50% { transform: translate3d(var(--fx, 0px), 0px, var(--fz, -12600px)) rotateY(0deg) translateY(-10px); }
-}
-
-.final-frame-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-}
-
-.final-badge {
-    padding: 0.35rem 1rem;
-    border-radius: 9999px;
-    background: rgba(2, 6, 23, 0.9);
-    border: 1px solid rgba(0, 242, 254, 0.6);
-    color: var(--cyan-primary);
+    transform: translateX(-50%) translateY(6px);
+    width: max-content;
+    max-width: 92vw;
     font-family: var(--font-orbitron);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-}
-
-.final-heading {
-    font-family: var(--font-orbitron);
-    font-size: 1.85rem;
+    font-size: 1.45rem;
     font-weight: 900;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
     background: linear-gradient(135deg, #ffffff 0%, var(--cyan-primary) 50%, var(--magenta-primary) 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.5));
+    filter: drop-shadow(0 0 18px rgba(0, 242, 254, 0.55));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s ease;
 }
 
-.final-subtext {
-    color: #cbd5e1;
-    font-size: 0.95rem;
-    font-style: italic;
-    line-height: 1.5;
+.orbit-corridor-card.is-final-active .card-final-heading {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
 }
 
-.final-small-line {
-    font-family: var(--font-orbitron);
-    font-size: 0.68rem;
-    color: var(--cyan-primary);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-top: 0.75rem;
-    border-top: 1px solid rgba(0, 242, 254, 0.25);
-    padding-top: 0.85rem;
-    width: 100%;
-}
-
-.final-return-btn {
-    width: 100%;
-    padding: 0.85rem 1.5rem;
+.final-return-btn,
+.card-final-return-btn {
+    padding: 0.72rem 1.5rem;
     border-radius: 14px;
     background: linear-gradient(135deg, var(--cyan-primary) 0%, var(--magenta-primary) 100%);
-    border: none;
+    border: 1.5px solid rgba(0, 242, 254, 0.75);
     color: #020617;
     font-family: var(--font-orbitron);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
-    box-shadow: 0 0 25px rgba(0, 242, 254, 0.5);
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 25px rgba(0, 242, 254, 0.55);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, color 0.3s ease, visibility 0.35s ease;
 }
 
-.final-return-btn:hover {
-    transform: scale(1.04);
-    box-shadow: 0 0 45px rgba(0, 242, 254, 0.85);
+.card-final-return-btn {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    width: 100%;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.orbit-corridor-card.is-final-active .card-final-return-btn {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.card-final-return-btn:hover {
+    transform: translateX(-50%) scale(1.04);
+    box-shadow: 0 0 42px rgba(0, 242, 254, 0.85);
     color: #ffffff;
+}
+
+/* On the final card page, clear bottom/top HUD clutter so outside heading & button sit cleanly */
+.corridor-viewport.is-final-page .return-entrance-btn,
+.corridor-viewport.is-final-page .corridor-scroll-hint {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.corridor-viewport.is-final-page .hud-progress-container {
+    bottom: 14px;
 }
 
 /* Compact Photo Progress / Seek Line (Positioned directly above scroll hint text with clear 18px gap) */
@@ -917,7 +889,6 @@ body.photo-gallery-body {
     inset: 0;
     z-index: 9999;
     background: rgba(2, 6, 23, 0.92);
-    backdrop-filter: blur(20px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1208,8 +1179,8 @@ body.photo-gallery-body {
     }
 
     .corridor-viewport {
-        min-height: 450px;
-        height: clamp(450px, 58vh, 500px);
+        min-height: 480px;
+        height: clamp(480px, 60vh, 540px);
         margin-top: 0.25rem;
         touch-action: pan-y;
     }
@@ -1266,25 +1237,15 @@ body.photo-gallery-body {
         right: 0.45rem;
     }
 
-    .corridor-final-frame {
-        width: 320px;
-        height: 400px;
-        margin-left: -160px;
-        margin-top: -200px;
-        padding: 1.4rem;
+    .card-final-heading {
+        font-size: 1.15rem;
+        bottom: calc(100% + 10px);
     }
 
-    .final-heading {
-        font-size: 1.4rem;
-    }
-
-    .final-subtext {
-        font-size: 0.8rem;
-    }
-
-    .final-return-btn {
-        font-size: 0.68rem;
-        padding: 0.6rem 1rem;
+    .card-final-return-btn {
+        font-size: 0.66rem;
+        padding: 0.58rem 1rem;
+        top: calc(100% + 10px);
     }
 
     .hud-progress-container {
@@ -1390,8 +1351,8 @@ body.photo-gallery-body {
     }
 
     .corridor-viewport {
-        min-height: 410px;
-        height: clamp(410px, 55vh, 450px);
+        min-height: 440px;
+        height: clamp(440px, 58vh, 490px);
         touch-action: pan-y;
     }
 
@@ -1450,35 +1411,15 @@ body.photo-gallery-body {
         right: 0.35rem;
     }
 
-    .corridor-final-frame {
-        width: 270px;
-        height: 360px;
-        margin-left: -135px;
-        margin-top: -180px;
-        padding: 1.2rem;
-        border-radius: 22px;
+    .card-final-heading {
+        font-size: 1.02rem;
+        bottom: calc(100% + 9px);
     }
 
-    .final-heading {
-        font-size: 1.25rem;
-    }
-
-    .final-badge {
+    .card-final-return-btn {
         font-size: 0.6rem;
-        padding: 0.25rem 0.75rem;
-    }
-
-    .final-subtext {
-        font-size: 0.75rem;
-    }
-
-    .final-small-line {
-        font-size: 0.58rem;
-    }
-
-    .final-return-btn {
-        font-size: 0.64rem;
-        padding: 0.55rem 0.85rem;
+        padding: 0.5rem 0.8rem;
+        top: calc(100% + 9px);
     }
 
     .hud-progress-container {
@@ -1508,8 +1449,8 @@ body.photo-gallery-body {
 /* Extra Small Mobile Devices (max-width: 360px) */
 @media (max-width: 360px) {
     .corridor-viewport {
-        min-height: 380px;
-        height: 390px;
+        min-height: 415px;
+        height: 425px;
         touch-action: pan-y;
     }
 
@@ -1551,20 +1492,13 @@ body.photo-gallery-body {
         display: none;
     }
 
-    .corridor-final-frame {
-        width: 235px;
-        height: 330px;
-        margin-left: -117px;
-        margin-top: -165px;
-        padding: 1rem;
+    .card-final-heading {
+        font-size: 0.92rem;
     }
 
-    .final-heading {
-        font-size: 1.15rem;
-    }
-
-    .final-badge {
-        font-size: 0.55rem;
+    .card-final-return-btn {
+        font-size: 0.56rem;
+        padding: 0.45rem 0.7rem;
     }
 }
 
@@ -1574,7 +1508,6 @@ body.photo-gallery-body {
 .pravaah-full-footer {
     width: 100%;
     background: rgba(6, 4, 16, 0.88);
-    backdrop-filter: blur(20px);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px 20px 0 0;
     padding: 20px 40px 14px 40px;

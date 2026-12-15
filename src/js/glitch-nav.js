@@ -59,48 +59,31 @@
                 <div class="loader-content">
                     <div class="circular-dotted-loader-container">
                         <svg class="circular-dotted-svg" viewBox="0 0 160 160" width="160" height="160">
-                            <defs>
-                                <filter id="dot-glow" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feGaussianBlur stdDeviation="2.5" result="blur" />
-                                    <feMerge>
-                                        <feMergeNode in="blur" />
-                                        <feMergeNode in="SourceGraphic" />
-                                    </feMerge>
-                                </filter>
-                                <filter id="dot-glow-intense" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feGaussianBlur stdDeviation="4" result="blur" />
-                                    <feMerge>
-                                        <feMergeNode in="blur" />
-                                        <feMergeNode in="blur" />
-                                        <feMergeNode in="SourceGraphic" />
-                                    </feMerge>
-                                </filter>
-                            </defs>
                             <g class="dotted-ring-group">
-                                <circle cx="140.00" cy="80.00" r="1.40" fill="#00d8ff" opacity="0.15" filter="url(#dot-glow)" class="loader-dot dot-0" />
-                                <circle cx="137.96" cy="95.53" r="1.63" fill="#00d8ff" opacity="0.19" filter="url(#dot-glow)" class="loader-dot dot-1" />
-                                <circle cx="131.96" cy="110.00" r="1.85" fill="#00d8ff" opacity="0.22" filter="url(#dot-glow)" class="loader-dot dot-2" />
-                                <circle cx="122.43" cy="122.43" r="2.08" fill="#00d8ff" opacity="0.26" filter="url(#dot-glow)" class="loader-dot dot-3" />
-                                <circle cx="110.00" cy="131.96" r="2.30" fill="#00c0ff" opacity="0.30" filter="url(#dot-glow)" class="loader-dot dot-4" />
-                                <circle cx="95.53" cy="137.96" r="2.53" fill="#00c0ff" opacity="0.33" filter="url(#dot-glow)" class="loader-dot dot-5" />
-                                <circle cx="80.00" cy="140.00" r="2.76" fill="#00c0ff" opacity="0.37" filter="url(#dot-glow)" class="loader-dot dot-6" />
-                                <circle cx="64.47" cy="137.96" r="2.98" fill="#00a8ff" opacity="0.41" filter="url(#dot-glow)" class="loader-dot dot-7" />
-                                <circle cx="50.00" cy="131.96" r="3.21" fill="#00a8ff" opacity="0.45" filter="url(#dot-glow)" class="loader-dot dot-8" />
-                                <circle cx="37.57" cy="122.43" r="3.43" fill="#0090ff" opacity="0.48" filter="url(#dot-glow)" class="loader-dot dot-9" />
-                                <circle cx="28.04" cy="110.00" r="3.66" fill="#0090ff" opacity="0.52" filter="url(#dot-glow)" class="loader-dot dot-10" />
-                                <circle cx="22.04" cy="95.53" r="3.89" fill="#0090ff" opacity="0.56" filter="url(#dot-glow)" class="loader-dot dot-11" />
-                                <circle cx="20.00" cy="80.00" r="4.11" fill="#0077ff" opacity="0.59" filter="url(#dot-glow)" class="loader-dot dot-12" />
-                                <circle cx="22.04" cy="64.47" r="4.34" fill="#0077ff" opacity="0.63" filter="url(#dot-glow)" class="loader-dot dot-13" />
-                                <circle cx="28.04" cy="50.00" r="4.57" fill="#0077ff" opacity="0.67" filter="url(#dot-glow-intense)" class="loader-dot dot-14" />
-                                <circle cx="37.57" cy="37.57" r="4.79" fill="#0066ff" opacity="0.70" filter="url(#dot-glow-intense)" class="loader-dot dot-15" />
-                                <circle cx="50.00" cy="28.04" r="5.02" fill="#0066ff" opacity="0.74" filter="url(#dot-glow-intense)" class="loader-dot dot-16" />
-                                <circle cx="64.47" cy="22.04" r="5.24" fill="#0066ff" opacity="0.78" filter="url(#dot-glow-intense)" class="loader-dot dot-17" />
-                                <circle cx="80.00" cy="20.00" r="5.47" fill="#0055ff" opacity="0.82" filter="url(#dot-glow-intense)" class="loader-dot dot-18" />
-                                <circle cx="95.53" cy="22.04" r="5.70" fill="#0055ff" opacity="0.85" filter="url(#dot-glow-intense)" class="loader-dot dot-19" />
-                                <circle cx="110.00" cy="28.04" r="5.92" fill="#0055ff" opacity="0.89" filter="url(#dot-glow-intense)" class="loader-dot dot-20" />
-                                <circle cx="122.43" cy="37.57" r="6.15" fill="#0044ff" opacity="0.93" filter="url(#dot-glow-intense)" class="loader-dot dot-21" />
-                                <circle cx="131.96" cy="50.00" r="6.37" fill="#0044ff" opacity="0.96" filter="url(#dot-glow-intense)" class="loader-dot dot-22" />
-                                <circle cx="137.96" cy="64.47" r="6.60" fill="#0044ff" opacity="1.00" filter="url(#dot-glow-intense)" class="loader-dot dot-23" />
+                                <circle cx="140.00" cy="80.00" r="1.40" fill="#00d8ff" opacity="0.15" class="loader-dot dot-0" />
+                                <circle cx="137.96" cy="95.53" r="1.63" fill="#00d8ff" opacity="0.19" class="loader-dot dot-1" />
+                                <circle cx="131.96" cy="110.00" r="1.85" fill="#00d8ff" opacity="0.22" class="loader-dot dot-2" />
+                                <circle cx="122.43" cy="122.43" r="2.08" fill="#00d8ff" opacity="0.26" class="loader-dot dot-3" />
+                                <circle cx="110.00" cy="131.96" r="2.30" fill="#00c0ff" opacity="0.30" class="loader-dot dot-4" />
+                                <circle cx="95.53" cy="137.96" r="2.53" fill="#00c0ff" opacity="0.33" class="loader-dot dot-5" />
+                                <circle cx="80.00" cy="140.00" r="2.76" fill="#00c0ff" opacity="0.37" class="loader-dot dot-6" />
+                                <circle cx="64.47" cy="137.96" r="2.98" fill="#00a8ff" opacity="0.41" class="loader-dot dot-7" />
+                                <circle cx="50.00" cy="131.96" r="3.21" fill="#00a8ff" opacity="0.45" class="loader-dot dot-8" />
+                                <circle cx="37.57" cy="122.43" r="3.43" fill="#0090ff" opacity="0.48" class="loader-dot dot-9" />
+                                <circle cx="28.04" cy="110.00" r="3.66" fill="#0090ff" opacity="0.52" class="loader-dot dot-10" />
+                                <circle cx="22.04" cy="95.53" r="3.89" fill="#0090ff" opacity="0.56" class="loader-dot dot-11" />
+                                <circle cx="20.00" cy="80.00" r="4.11" fill="#0077ff" opacity="0.59" class="loader-dot dot-12" />
+                                <circle cx="22.04" cy="64.47" r="4.34" fill="#0077ff" opacity="0.63" class="loader-dot dot-13" />
+                                <circle cx="28.04" cy="50.00" r="4.57" fill="#0077ff" opacity="0.67" class="loader-dot dot-14" />
+                                <circle cx="37.57" cy="37.57" r="4.79" fill="#0066ff" opacity="0.70" class="loader-dot dot-15" />
+                                <circle cx="50.00" cy="28.04" r="5.02" fill="#0066ff" opacity="0.74" class="loader-dot dot-16" />
+                                <circle cx="64.47" cy="22.04" r="5.24" fill="#0066ff" opacity="0.78" class="loader-dot dot-17" />
+                                <circle cx="80.00" cy="20.00" r="5.47" fill="#0055ff" opacity="0.82" class="loader-dot dot-18" />
+                                <circle cx="95.53" cy="22.04" r="5.70" fill="#0055ff" opacity="0.85" class="loader-dot dot-19" />
+                                <circle cx="110.00" cy="28.04" r="5.92" fill="#0055ff" opacity="0.89" class="loader-dot dot-20" />
+                                <circle cx="122.43" cy="37.57" r="6.15" fill="#0044ff" opacity="0.93" class="loader-dot dot-21" />
+                                <circle cx="131.96" cy="50.00" r="6.37" fill="#0044ff" opacity="0.96" class="loader-dot dot-22" />
+                                <circle cx="137.96" cy="64.47" r="6.60" fill="#0044ff" opacity="1.00" class="loader-dot dot-23" />
                             </g>
                         </svg>
                     </div>
@@ -121,151 +104,66 @@
     let glitchOverlay = null;
     let isNavigating = false;
     let loaderFaded = false;
-    const REQUIRED_LOADER_DURATION = 1500;
-    const TRANSIT_FADE_IN_MS = 260;
+    const REQUIRED_LOADER_DURATION = 0;
+    const TRANSIT_FADE_IN_MS = 0;
 
     function triggerGlitch() {
-        if (!glitchOverlay || isHomePage) return;
-        glitchOverlay.classList.remove('glitch-active');
-        void glitchOverlay.offsetWidth;
-        glitchOverlay.classList.add('glitch-active');
-
+        // Lightweight title glitch without injecting 24 DOM shards
+        if (isHomePage) return;
         const titles = document.querySelectorAll('.spider-title, .logo-title, .calendar-page-heading, .universe-page-heading, .events-hero-title, .pass-title, .contact-name, .agent-name, [data-text]');
         titles.forEach(t => {
             t.classList.remove('spider-glitch-active');
-            void t.offsetWidth;
             t.classList.add('spider-glitch-active');
         });
-
         setTimeout(() => {
-            glitchOverlay.classList.remove('glitch-active');
             titles.forEach(t => t.classList.remove('spider-glitch-active'));
-        }, 220);
+        }, 180);
     }
 
     function revealDestination() {
         if (loaderFaded) return;
+        loaderFaded = true;
 
-        const elapsedTime = Date.now() - startTime;
-        const remainingTime = isTransitArrival ? Math.max(0, REQUIRED_LOADER_DURATION - elapsedTime) : 0;
+        try {
+            sessionStorage.removeItem('pravaahPortalTransit');
+            sessionStorage.removeItem('pravaahTransitStartTime');
+        } catch (e) {}
 
-        setTimeout(() => {
-            if (loaderFaded) return;
-            loaderFaded = true;
-
-            try {
-                sessionStorage.removeItem('pravaahPortalTransit');
-                sessionStorage.removeItem('pravaahTransitStartTime');
-            } catch (e) {}
-
-            document.documentElement.classList.remove('pravaah-transit-active');
-
-            const wasLoaderActive = pageLoader && pageLoader.classList.contains('loader-active');
-            if (pageLoader) {
-                pageLoader.classList.remove('loader-instant', 'loader-active');
-            }
-
-            if (!isHomePage) {
-                if (wasLoaderActive) {
-                    setTimeout(() => {
-                        triggerGlitch();
-                    }, 100);
-                } else {
-                    triggerGlitch();
-                }
-            }
-        }, remainingTime);
+        document.documentElement.classList.remove('pravaah-transit-active');
+        if (pageLoader) {
+            pageLoader.classList.remove('loader-instant', 'loader-active');
+        }
+        if (!isHomePage) {
+            triggerGlitch();
+        }
     }
 
     function navigateTo(href) {
         if (!href || isNavigating) return;
         isNavigating = true;
 
-        if (!pageLoader && document.body) {
-            pageLoader = ensurePageLoader();
-        }
-
-        if (pageLoader) {
-            const ringGroup = pageLoader.querySelector('.dotted-ring-group');
-            const dotContainer = pageLoader.querySelector('.circular-dotted-loader-container');
-            if (ringGroup) ringGroup.style.animationDelay = '';
-            if (dotContainer) dotContainer.style.animationDelay = '';
-
-            pageLoader.classList.remove('loader-instant');
-            void pageLoader.offsetWidth;
-            pageLoader.classList.add('loader-active');
-        }
-
         try {
             sessionStorage.setItem('portalEntered', 'true');
-            sessionStorage.setItem('pravaahPortalTransit', 'true');
-            sessionStorage.setItem('pravaahTransitStartTime', Date.now().toString());
+            sessionStorage.removeItem('pravaahPortalTransit');
+            sessionStorage.removeItem('pravaahTransitStartTime');
         } catch (err) {}
 
-        setTimeout(() => {
-            window.location.href = href;
-        }, TRANSIT_FADE_IN_MS);
+        window.location.href = href;
     }
 
     window.pravaahNavigateTo = navigateTo;
 
-    // Mount loader immediately when body is ready so transit arrival has zero flash
     runWhenBodyReady(() => {
-        pageLoader = ensurePageLoader();
-
         if (isHomePage) {
             document.body.classList.add('pravaah-home');
         } else {
             document.body.classList.add('pravaah-subpage');
         }
-
-        if (isTransitArrival && pageLoader) {
-            const elapsed = Math.max(0, Date.now() - startTime);
-            const ringGroup = pageLoader.querySelector('.dotted-ring-group');
-            const dotContainer = pageLoader.querySelector('.circular-dotted-loader-container');
-            if (ringGroup) ringGroup.style.animationDelay = `-${elapsed % 1500}ms`;
-            if (dotContainer) dotContainer.style.animationDelay = `-${elapsed % 3000}ms`;
-
-            pageLoader.classList.add('loader-instant', 'loader-active');
-            requestAnimationFrame(() => {
-                pageLoader.classList.remove('loader-instant');
-                document.documentElement.classList.remove('pravaah-transit-active');
-            });
-        } else {
-            document.documentElement.classList.remove('pravaah-transit-active');
-        }
+        document.documentElement.classList.remove('pravaah-transit-active');
     });
 
     runWhenDomReady(() => {
-        if (!pageLoader) pageLoader = ensurePageLoader();
-
-        // Ensure Screen Glitch Overlay exists in DOM on subpages
-        if (!isHomePage) {
-            glitchOverlay = document.getElementById('screen-glitch-overlay');
-            if (!glitchOverlay) {
-                glitchOverlay = document.createElement('div');
-                glitchOverlay.id = 'screen-glitch-overlay';
-                glitchOverlay.className = 'screen-glitch-overlay';
-                document.body.appendChild(glitchOverlay);
-            }
-            const existingShards = glitchOverlay.querySelectorAll('.glitch-shard');
-            if (existingShards.length < 24) {
-                let shardsHtml = '<div class="glitch-halftone"></div>\n';
-                for (let i = 1; i <= 24; i++) {
-                    shardsHtml += `            <div class="glitch-shard shard-${i}"></div>\n`;
-                }
-                shardsHtml += '            <div class="glitch-noise"></div>';
-                glitchOverlay.innerHTML = shardsHtml;
-            }
-        }
-
-        // Connect fade out to page load readiness + 1.5s total minimum duration
-        if (document.readyState === 'complete') {
-            revealDestination();
-        } else {
-            window.addEventListener('load', revealDestination, { once: true });
-            setTimeout(revealDestination, 2500);
-        }
+        revealDestination();
 
         // Attach single delegated navigation handler for all internal links
         function processLinkClick(link, e) {
