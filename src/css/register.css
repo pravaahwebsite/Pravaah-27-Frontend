@@ -1664,3 +1664,7 @@ body.register-fullscreen-body {
     border-color: inherit !important;
     transform: translateY(-50%) !important;
 }
+/* Hide the registration chamber navigation bar */
+.chamber-tabs-nav {
+    display: none !important;
+}
