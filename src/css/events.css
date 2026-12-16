@@ -359,6 +359,27 @@ body {
         height: 68px !important;
     }
 
+    .events-page-body .portal-label {
+        bottom: -20px;
+        font-size: 0.56rem;
+    }
+
+    .events-page-body .events-portal-hero.network-deployed .pravaah-core-btn {
+        width: 84px;
+        height: 84px;
+        min-width: 84px;
+        min-height: 84px;
+    }
+
+    .events-page-body .events-portal-hero.network-deployed .pravaah-core-btn .core-text {
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+    }
+
+    .events-page-body .events-portal-hero.network-deployed .pravaah-core-btn .core-glow-ring {
+        inset: -10px;
+    }
+
     .events-page-body .events-portal-hero.network-undeployed .pravaah-core-btn {
         width: clamp(112px, 34vw, 132px) !important;
         height: clamp(112px, 34vw, 132px) !important;

@@ -1053,7 +1053,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const radius =
             isMobile
-                ? minDimension * 0.32
+                ? Math.min(
+                    minDimension * 0.37,
+                    rect.width / 2 - 42
+                )
                 : minDimension * 0.38;
 
 
