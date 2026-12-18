@@ -57,13 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Trekkon',
-            icon: '⚡',
-            image: 'assets/Events_images/lastyear/Trekkon_events.JPG',
+            icon: 'âš¡',
+            image: 'assets/Events_images/thumbs/Trekkon_events.jpg',
             desc: 'Autonomous line-following robot challenge where precision bots race along complex tracks at maximum velocity.',
             date: 'Feb 6, 2026',
             day: '1',
             venue: 'Robotics Arena, IIT Bhubaneswar',
-            prize: '₹20,000',
+            prize: '\u20B920,000',
             team: '1 - 4 Members',
             rulebookPage: 4,
             rules: [
@@ -79,13 +79,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Robo Soccer',
-            icon: '🤖',
-            image: 'assets/Events_images/Robo Soccer.jpeg',
+            icon: 'ðŸ¤–',
+            image: 'assets/Events_images/thumbs/Robo Soccer.jpg',
             desc: 'High-intensity robotic football tournament where teams maneuver custom bots to outscore opponents in qualifiers and knockouts.',
             date: 'Feb 6, 10:00 AM',
             day: '1',
             venue: 'Robotics Bay, IIT Bhubaneswar',
-            prize: '₹20,000',
+            prize: '\u20B920,000',
             team: 'Up to 5 Members',
             rulebookPage: 6,
             rules: [
@@ -101,13 +101,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Data Science Hackathon',
-            icon: '📊',
-            image: 'assets/Events_images/lastyear/data sceince event.jpg',
+            icon: 'ðŸ“Š',
+            image: 'assets/Events_images/thumbs/data sceince event.jpg',
             desc: 'A grueling 24-hour offline hackathon challenging developers to engineer predictive models, pipelines, and machine learning solutions.',
             date: 'Feb 6, 9:00 AM',
             day: '1-2',
             venue: 'UHL, IIT Bhubaneswar',
-            prize: '₹25,000',
+            prize: 'â‚¹25,000',
             team: '1 - 4 Members',
             rulebookPage: 9,
             rules: [
@@ -123,13 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Web Hackathon',
-            icon: '💻',
-            image: 'assets/Events_images/lastyear/WEB HACKTHON.jpg',
+            icon: 'ðŸ’»',
+            image: 'assets/Events_images/thumbs/WEB HACKTHON.jpg',
             desc: 'Sprint through a 24-hour offline build to architect functional, highly responsive, and innovative web applications.',
             date: 'Feb 7, 10:00 AM',
             day: '2-3',
             venue: 'UHL, IIT Bhubaneswar',
-            prize: '₹20,000',
+            prize: '\u20B920,000',
             team: '1 - 4 Members',
             rulebookPage: 12,
             rules: [
@@ -145,13 +145,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Blast off',
-            icon: '🚀',
-            image: 'assets/images/gallery/Blast_off.jpg',
+            icon: 'ðŸš€',
+            image: 'assets/Events_images/thumbs/Blast_off.jpg',
             desc: 'Water bottle rocketry showdown where teams design pressurized aerodynamic vessels for maximum distance and trajectory.',
             date: 'Feb 7, 10:00 AM',
             day: '2',
             venue: 'Hockey Ground, IIT Bhubaneswar',
-            prize: '₹10,000',
+            prize: 'â‚¹10,000',
             team: 'Up to 4 Members',
             rulebookPage: 15,
             rules: [
@@ -167,8 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Robo Race',
-            icon: '🏎️',
-            image: 'assets/Events_images/Robo race.jpeg',
+            icon: 'ðŸŽï¸',
+            image: 'assets/Events_images/thumbs/Robo race.jpg',
             desc: 'Tear through custom treacherous courses packed with active and passive obstacles in a high-speed knockout race.',
             date: 'Feb 7 - 8, 2026',
             day: '2-3',
@@ -189,13 +189,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Free Fire Fury',
-            icon: '🔥',
-            image: 'assets/Events_images/lastyear/free fire.jpg',
+            icon: 'ðŸ”¥',
+            image: 'assets/Events_images/thumbs/free fire.jpg',
             desc: 'Four-member squad battle royale tournament battling across Bermuda and Purgatory through qualifiers, playoffs, and Clash Squad finals.',
             date: 'Jan 26, 2026',
             day: 'Pre-Fest',
             venue: 'Online Gaming Arena',
-            prize: '₹6,500',
+            prize: 'â‚¹6,500',
             team: 'Squad (4 Members)',
             rulebookPage: 53,
             rules: [
@@ -211,13 +211,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'BGMI',
-            icon: '🎯',
-            image: 'assets/Events_images/BGMI.jpeg',
+            icon: 'ðŸŽ¯',
+            image: 'assets/Events_images/thumbs/BGMI.jpg',
             desc: 'Epic Battlegrounds Mobile India showdown featuring 3 classic matches across Erangel, Sanhok, and Miramar for the chicken dinner.',
             date: 'Jan 25, 2026',
             day: 'Pre-Fest',
             venue: 'Online Gaming Arena',
-            prize: '₹6,500',
+            prize: 'â‚¹6,500',
             team: '2 - 4 Players (Squad)',
             rulebookPage: 57,
             rules: [
@@ -233,8 +233,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Valorant',
-            icon: '🎮',
-            image: 'assets/Events_images/Valorant.jpeg',
+            icon: 'ðŸŽ®',
+            image: 'assets/Events_images/thumbs/Valorant.jpg',
             desc: 'Tactical 5v5 FPS tournament pitting sharpshooting collegiate teams in strategic map vetoes, plant/defuse rounds, and overtime duels.',
             date: 'Online Tournament',
             day: 'Pre-Fest',
@@ -255,13 +255,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Clash Royal',
-            icon: '👑',
-            image: 'assets/Events_images/lastyear/clash royale.jpg',
+            icon: 'ðŸ‘‘',
+            image: 'assets/Events_images/thumbs/clash royale.jpg',
             desc: 'Head-to-head tactical mobile card strategy tournament where players craft custom decks, counter elixir pushes, and take crowns.',
             date: 'Online Tournament',
             day: 'Pre-Fest',
             venue: 'Online Gaming Arena',
-            prize: '₹6,500',
+            prize: 'â‚¹6,500',
             team: 'Solo (Individual)',
             rulebookPage: 63,
             rules: [
@@ -277,13 +277,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'Sci and tech quiz',
-            icon: '🔬',
-            image: 'assets/Events_images/lastyear/general quiz.JPG',
+            icon: 'ðŸ”¬',
+            image: 'assets/Events_images/thumbs/general quiz.jpg',
             desc: 'High-stakes battle of scientific minds testing knowledge across astronomy, modern physics, engineering, and tech innovations.',
             date: 'Feb 7, 2026',
             day: '2',
             venue: 'Lecture Hall Complex, IIT Bhubaneswar',
-            prize: '₹8,000',
+            prize: 'â‚¹8,000',
             team: 'Up to 2 Members or Lone Wolves',
             rulebookPage: 26,
             rules: [
@@ -299,8 +299,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'tech',
             verseName: 'TECH EVENT',
             name: 'IPL Auction',
-            icon: '🏏',
-            image: 'assets/Events_images/ipl-auction.webp',
+            icon: 'ðŸ',
+            image: 'assets/Events_images/thumbs/ipl-auction.jpg',
             desc: 'High-stakes mock cricket auction where franchise teams strategize budgets, analyze player stats, and outbid rivals to build the ultimate squad.',
             date: 'Feb 7, 2026',
             day: '2',
@@ -323,8 +323,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Group Dance',
-            icon: '💃',
-            image: 'assets/Events_images/lastyear/group Dance_events.JPG',
+            icon: 'ðŸ’ƒ',
+            image: 'assets/Events_images/thumbs/group Dance_events.jpg',
             desc: 'Showcase coordination, creativity, and collective stage expression in the premier collegiate group dance championship.',
             date: 'Feb 8, 2026',
             day: '3',
@@ -345,13 +345,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Fashion Show',
-            icon: '✨',
-            image: 'assets/Events_images/lastyear/fashionshow_gallery.jpg',
+            icon: 'âœ¨',
+            image: 'assets/Events_images/thumbs/fashionshow_gallery.jpg',
             desc: 'Step onto the runway and express your creativity, embracing grace, theme-driven elegance, and haute couture.',
             date: 'Feb 7, 2026',
             day: '2',
             venue: 'Auditorium, IIT Bhubaneswar',
-            prize: '₹10,000',
+            prize: 'â‚¹10,000',
             team: '6 - 20 Models + 3 Crew',
             rulebookPage: 43,
             rules: [
@@ -367,13 +367,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Street Battle',
-            icon: '🔥',
-            image: 'assets/Events_images/lastyear/StreetDanceBattle_events.jpg',
+            icon: 'ðŸ”¥',
+            image: 'assets/Events_images/thumbs/StreetDanceBattle_events.jpg',
             desc: 'Head-to-head knockout dance battles where dancers showcase high-energy freestyle skills, popping, and breaking.',
             date: 'Feb 7, 2026',
             day: '2',
             venue: 'SAC Open Arena',
-            prize: '₹6,000',
+            prize: 'â‚¹6,000',
             team: 'Solo (Individual)',
             rulebookPage: 35,
             rules: [
@@ -391,13 +391,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Tamasha',
-            icon: '📢',
-            image: 'assets/Events_images/lastyear/Tamasha_events.JPG',
+            icon: 'ðŸ“¢',
+            image: 'assets/Events_images/thumbs/Tamasha_events.jpg',
             desc: 'Thunderous Nukkad Natak (street play) in a 30x30ft arena delivering sharp social messages with booming choruses.',
             date: 'Feb 6, 2026',
             day: '1',
             venue: 'BB Court',
-            prize: '₹10,000',
+            prize: 'â‚¹10,000',
             team: 'Up to 25 Members',
             rulebookPage: 41,
             rules: [
@@ -413,13 +413,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Spotlight',
-            icon: '🎬',
-            image: 'assets/Events_images/Spotlight.jpeg',
+            icon: 'ðŸŽ¬',
+            image: 'assets/Events_images/thumbs/Spotlight.jpg',
             desc: 'Commanding monoact theatrical competition celebrating solo dramatic range, character conviction, and stage delivery.',
             date: 'Feb 7, 2026',
             day: '2',
             venue: 'Community Centre, IIT Bhubaneswar',
-            prize: '₹6,500',
+            prize: 'â‚¹6,500',
             team: 'Solo (Individual)',
             rulebookPage: 37,
             rules: [
@@ -435,13 +435,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Face Painting',
-            icon: '🎨',
-            image: 'assets/Events_images/lastyear/fpainting (1).jpg',
+            icon: 'ðŸŽ¨',
+            image: 'assets/Events_images/thumbs/fpainting (1).jpg',
             desc: 'Transform human canvas with colors, brush strokes, and visionary imagination in this nocturnal creative contest.',
             date: 'Feb 6, Night',
             day: '1',
             venue: 'Campus Arena',
-            prize: '₹3,000',
+            prize: 'â‚¹3,000',
             team: 'Individual / Duo',
             rulebookPage: 45,
             rules: [
@@ -457,13 +457,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'View Finder',
-            icon: '📷',
-            image: 'assets/Events_images/View Finder.jpeg',
+            icon: 'ðŸ“·',
+            image: 'assets/Events_images/thumbs/View Finder.jpg',
             desc: 'Creative photography competition spanning Infra Pulse architecture, Motion and Emotion storytelling, and Altered Reality.',
             date: 'Feb 5 - 8, 2026',
             day: '1-3',
             venue: 'Campus Wide',
-            prize: '₹3,000 Per Theme',
+            prize: 'â‚¹3,000 Per Theme',
             team: 'Solo (Open to All)',
             rulebookPage: 46,
             rules: [
@@ -479,8 +479,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: '51hr Film Making',
-            icon: '🎥',
-            image: 'assets/Events_images/51hr Film Making.jpeg',
+            icon: 'ðŸŽ¥',
+            image: 'assets/Events_images/thumbs/51hr Film Making.jpg',
             desc: 'Conceive, shoot, edit, and score an original cinematic short film within a thrilling 51-hour creative countdown.',
             date: 'Feb 6, 2026',
             day: '1',
@@ -503,13 +503,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'General Quiz',
-            icon: '🧠',
-            image: 'assets/Events_images/lastyear/Marcatus.JPG',
+            icon: 'ðŸ§ ',
+            image: 'assets/Events_images/thumbs/Marcatus.jpg',
             desc: 'Battle of sharpest collegiate minds navigating general trivia, science, history, cinema, pop culture, and business.',
             date: 'Feb 7, 2026',
             day: '2',
             venue: 'Lecture Hall Complex',
-            prize: '₹10,000',
+            prize: 'â‚¹10,000',
             team: 'Up to 3 Members',
             rulebookPage: 24,
             rules: [
@@ -525,8 +525,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'Solo Dance',
-            icon: '🕺',
-            image: 'assets/Events_images/lastyear/solo dance (1).jpg',
+            icon: 'ðŸ•º',
+            image: 'assets/Events_images/thumbs/solo dance (1).jpg',
             desc: 'Command the central stage alone and mesmerize the crowd with technique, rhythm, expressive grace, and storytelling.',
             date: 'Feb 8, 09:30 AM',
             day: '3',
@@ -547,13 +547,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'cult',
             verseName: 'CULT EVENT',
             name: 'meme mania',
-            icon: '🤣',
-            image: 'assets/Events_images/meme mania.jpeg',
+            icon: 'ðŸ¤£',
+            image: 'assets/Events_images/thumbs/meme mania.jpg',
             desc: 'Invoke the memer inside you and be the reason for laughter in this ultimate creative meme-making showdown.',
             date: 'Feb 5 - 8, 2026',
             day: '1-3',
             venue: 'Online / Instagram @iitbbs.pravaah',
-            prize: '₹5,000 + Instagram Feature',
+            prize: 'â‚¹5,000 + Instagram Feature',
             team: 'Solo / Creator',
             rulebookPage: 65,
             rules: [
@@ -571,8 +571,8 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'ent',
             verseName: 'ENT EVENT',
             name: 'Startup Expo',
-            icon: '🚀',
-            image: 'assets/Events_images/Startup Expo.jpeg',
+            icon: 'ðŸš€',
+            image: 'assets/Events_images/thumbs/Startup Expo.jpg',
             desc: 'Flagship exhibition stall showcase connecting early-stage startups with thousands of students, investors, and industry mentors.',
             date: 'Feb 6, 10:00 AM',
             day: '1',
@@ -593,13 +593,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'ent',
             verseName: 'ENT EVENT',
             name: 'Innovation Expo',
-            icon: '💡',
-            image: 'assets/Events_images/Innovation Expo.jpeg',
+            icon: 'ðŸ’¡',
+            image: 'assets/Events_images/thumbs/Innovation Expo.jpg',
             desc: 'Two-round prototype exposition where student innovators present working hardware/table-top models to esteemed faculty and juries.',
             date: 'Feb 7, 10:00 AM',
             day: '2',
             venue: 'IIT Bhubaneswar Campus',
-            prize: '₹10,000',
+            prize: 'â‚¹10,000',
             team: 'Up to 5 Members',
             rulebookPage: 18,
             rules: [
@@ -615,13 +615,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'ent',
             verseName: 'ENT EVENT',
             name: 'B-Plan',
-            icon: '📈',
-            image: 'assets/Events_images/B-Plan.jpeg',
+            icon: 'ðŸ“ˆ',
+            image: 'assets/Events_images/thumbs/B-Plan.jpg',
             desc: 'Pitch dynamic business models, unit economics, and go-to-market strategies to expert venture judges within 8 minutes.',
             date: 'Feb 7, 02:00 PM',
             day: '2',
             venue: 'LHL, IIT Bhubaneswar',
-            prize: '₹10,000 + Goodies',
+            prize: 'â‚¹10,000 + Goodies',
             team: 'Up to 3 Members',
             rulebookPage: 20,
             rules: [
@@ -637,13 +637,13 @@ document.addEventListener('DOMContentLoaded', () => {
             verse: 'ent',
             verseName: 'ENT EVENT',
             name: 'Enigma',
-            icon: '🧩',
-            image: 'assets/Events_images/lastyear/Enigma_events.JPG',
+            icon: 'ðŸ§©',
+            image: 'assets/Events_images/thumbs/Enigma_events.jpg',
             desc: 'High-pressure case competition challenging analytical duos to crack complex real-time business and industry scenarios.',
             date: 'Feb 7, 10:00 AM',
             day: '2',
             venue: 'Seminar Hall, IIT Bhubaneswar',
-            prize: '₹10,000 + Goodies',
+            prize: 'â‚¹10,000 + Goodies',
             team: 'Up to 2 Participants',
             rulebookPage: 22,
             rules: [
@@ -1053,7 +1053,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const radius =
             isMobile
-                ? minDimension * 0.32
+                ? Math.min(
+                    minDimension * 0.37,
+                    rect.width / 2 - 42
+                )
                 : minDimension * 0.38;
 
 
@@ -1319,15 +1322,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 portal.addEventListener(
                     'touchend',
-                    event => {
-                        if (!nodeTouchMoved && !isTouchDraggingMove) {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            activatePortalBranch(verse.key);
-                        } else if (!isTouchDragging) {
+                    () => {
+                        if ((nodeTouchMoved || isTouchDraggingMove) && !isTouchDragging) {
                             isOrbitPaused = false;
                         }
-                    }
+                        // Allow native click event to fire with full user activation
+                        // so history.pushState is honored by mobile back buttons, and let
+                        // handleOrbitTouchEnd clean up window touch listeners.
+                    },
+                    { passive: true }
                 );
 
                 portal.addEventListener(
@@ -1354,6 +1357,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         event.stopPropagation();
 
+                        if (nodeTouchMoved || isTouchDraggingMove) {
+                            nodeTouchMoved = false;
+                            return;
+                        }
+
                         activatePortalBranch(
                             verse.key
                         );
@@ -1372,8 +1380,23 @@ document.addEventListener('DOMContentLoaded', () => {
         cachedUprightWrappers = Array.from(
             portalOrbitWrapper.querySelectorAll('.portal-upright-wrapper')
         );
+        syncPortalNodeSelection();
         updateOrbitTransform(orbitAngle);
 
+    }
+
+    function syncPortalNodeSelection() {
+        document
+            .querySelectorAll('.portal-node')
+            .forEach(node => {
+                if (!activeVerse) {
+                    node.classList.remove('active-portal', 'portal-dimmed');
+                    return;
+                }
+                const selected = node.dataset.verse === activeVerse;
+                node.classList.toggle('active-portal', selected);
+                node.classList.toggle('portal-dimmed', !selected);
+            });
     }
 
 
@@ -1462,29 +1485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
 
-        document
-            .querySelectorAll(
-                '.portal-node'
-            )
-            .forEach(
-                node => {
-
-                    const selected =
-                        node.dataset.verse ===
-                        verseKey;
-
-                    node.classList.toggle(
-                        'active-portal',
-                        selected
-                    );
-
-                    node.classList.toggle(
-                        'portal-dimmed',
-                        !selected
-                    );
-
-                }
-            );
+        syncPortalNodeSelection();
 
 
         renderVerseEventList(
@@ -1492,8 +1493,22 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
 
+        eventsPortalHero?.classList.remove(
+            'event-explore-open'
+        );
+
         eventsPortalHero?.classList.add(
             'event-list-open'
+        );
+
+
+        explorerView?.classList.remove(
+            'visible'
+        );
+
+        explorerView?.setAttribute(
+            'aria-hidden',
+            'true'
         );
 
 
@@ -1606,10 +1621,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="reference-card-image-wrap">
 
                                 <img
-                                    src="${event.image ? encodeURI(event.image) : 'assets/images/page5_gallery.jpg'}"
+                                    src="${event.image ? encodeURI(event.image) : 'assets/images/page5_gallery.webp'}"
                                     alt="${event.name}"
                                     loading="lazy"
-                                    onerror="this.onerror=null;this.src='assets/images/page5_gallery.jpg';"
+                                    onerror="this.onerror=null;this.src='assets/images/page5_gallery.webp';"
                                 >
 
                             </div>
@@ -1813,7 +1828,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
         explorerImage.src =
-            event.image ? encodeURI(event.image) : 'assets/images/page5_gallery.jpg';
+            event.image ? encodeURI(event.image) : 'assets/images/page5_gallery.webp';
 
 
         explorerImage.alt =
@@ -1859,7 +1874,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (event.rulebookPage) {
                 explorerRulebook.style.display = 'flex';
                 explorerRulebook.href = rulebookHref(event);
-                explorerRulebook.textContent = `RULEBOOK (PAGE ${event.rulebookPage}) ↗`;
+                explorerRulebook.textContent = `RULEBOOK (PAGE ${event.rulebookPage}) â†—`;
             } else {
                 explorerRulebook.style.display = 'none';
             }
@@ -1988,6 +2003,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function showVersesView() {
         if (!portalNetworkContainer) {
             return;
+        }
+
+        if (portalOrbitWrapper && !portalOrbitWrapper.querySelector('.portal-node')) {
+            renderPortalNetwork();
         }
 
         isNetworkDeployed = true;
@@ -2281,13 +2300,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         pravaahCore.addEventListener(
             'touchend',
-            event => {
-                if (!coreTouchMoved) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    deployNetwork();
-                }
-            }
+            () => {
+                // Allow native click event to fire with full user activation
+                // so history.pushState in deployNetwork() is honored by mobile back buttons.
+            },
+            { passive: true }
         );
 
         pravaahCore.addEventListener(
@@ -2295,6 +2312,11 @@ document.addEventListener('DOMContentLoaded', () => {
             event => {
 
                 event.stopPropagation();
+
+                if (coreTouchMoved) {
+                    coreTouchMoved = false;
+                    return;
+                }
 
                 deployNetwork();
 
@@ -2336,15 +2358,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         corePrompt.addEventListener(
             'touchend',
-            event => {
-                if (!promptTouchMoved) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    if (!isNetworkDeployed) {
-                        deployNetwork();
-                    }
-                }
-            }
+            () => {
+                // Allow native click event to fire with full user activation.
+            },
+            { passive: true }
         );
 
         corePrompt.addEventListener(
@@ -2352,6 +2369,11 @@ document.addEventListener('DOMContentLoaded', () => {
             event => {
 
                 event.stopPropagation();
+
+                if (promptTouchMoved) {
+                    promptTouchMoved = false;
+                    return;
+                }
 
                 if (!isNetworkDeployed) {
                     deployNetwork();
@@ -2410,15 +2432,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function applyHistoryState(state) {
         const hash = (window.location.hash || '').replace(/^#/, '');
-        const view = state?.view || (
+        const hashView =
             verses.some(v => v.key === hash) ? 'verse' :
             hash === 'verses' ? 'verses' :
             hash.startsWith('explorer-') ? 'explorer' :
-            'core'
-        );
+            null;
+        const view = hashView || state?.view || 'core';
 
         if (view === 'explorer') {
-            const targetId = state?.eventId || hash.replace(/^explorer-/, '');
+            const targetId = hashView === 'explorer'
+                ? hash.replace(/^explorer-/, '')
+                : (state?.eventId || hash.replace(/^explorer-/, ''));
             const targetEvent = eventsData.find(item => item.id === targetId);
             if (targetEvent) {
                 if (!isNetworkDeployed) showVersesView();
@@ -2429,14 +2453,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (view === 'verse') {
-            const targetVerse = state?.verse || hash;
+            const targetVerse = hashView === 'verse' ? hash : (state?.verse || hash);
             if (activeEvent) {
                 closeExplorerToCards();
             }
             if (!isNetworkDeployed) {
                 showVersesView();
             }
-            if (activeVerse !== targetVerse && verses.some(v => v.key === targetVerse)) {
+            if (
+                verses.some(v => v.key === targetVerse) &&
+                (activeVerse !== targetVerse || !verseEventListView?.classList.contains('visible'))
+            ) {
                 openVerseView(targetVerse);
             }
             return;
@@ -2465,13 +2492,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    /* Popstate & hashchange listeners for seamless phone back button navigation */
+    /* Popstate, hashchange & pageshow listeners for seamless phone back button navigation */
     window.addEventListener('popstate', event => {
         applyHistoryState(event.state);
     });
 
     window.addEventListener('hashchange', () => {
         applyHistoryState(history.state);
+    });
+
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) {
+            applyHistoryState(history.state);
+        }
     });
 
 
@@ -2641,6 +2674,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lastFrameTime = now;
 
         if (
+            !document.hidden &&
             !isOrbitPaused &&
             isNetworkDeployed &&
             portalOrbitWrapper

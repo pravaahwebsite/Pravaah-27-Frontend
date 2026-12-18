@@ -97,11 +97,10 @@ body.register-fullscreen-body {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    background: rgba(6, 14, 34, 0.65);
+    background: rgba(6, 14, 34, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.25);
     border-radius: 20px;
     padding: 4px 16px;
-    backdrop-filter: blur(14px);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 242, 254, 0.1);
 }
 
@@ -147,12 +146,11 @@ body.register-fullscreen-body {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(6, 14, 34, 0.72);
+    background: rgba(6, 14, 34, 0.86);
     padding: 5px;
     border-radius: 35px;
     border: 1px solid rgba(0, 242, 254, 0.25);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.1);
-    backdrop-filter: blur(16px);
     pointer-events: all;
 }
 
@@ -222,8 +220,6 @@ body.register-fullscreen-body {
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 0 0 25px rgba(0, 242, 254, 0.25);
     outline: none;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     user-select: none;
 }
 
@@ -542,9 +538,7 @@ body.register-fullscreen-body {
     flex: 1 1 0;
     min-width: 220px;
     max-width: 295px;
-    background: linear-gradient(180deg, rgba(14, 24, 52, 0.75) 0%, rgba(6, 12, 28, 0.88) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: linear-gradient(180deg, rgba(14, 24, 52, 0.86) 0%, rgba(6, 12, 28, 0.88) 100%);
     border: 2px solid rgba(0, 242, 254, 0.28);
     border-radius: 20px;
     padding: 26px 20px 22px;
@@ -820,7 +814,6 @@ body.register-fullscreen-body {
     border-left: 3.5px solid #00f2fe;
     border-radius: 14px;
     padding: 18px 24px;
-    backdrop-filter: blur(14px);
     transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
@@ -885,7 +878,6 @@ body.register-fullscreen-body {
     align-items: center;
     gap: 10px;
     position: relative;
-    backdrop-filter: blur(16px);
 }
 
 .ticket-beacon-light {
@@ -1162,7 +1154,6 @@ body.register-fullscreen-body {
     padding: 0 36px;
     background: rgba(3, 7, 18, 0.85);
     border-top: 1px solid rgba(0, 242, 254, 0.18);
-    backdrop-filter: blur(12px);
     box-sizing: border-box;
 }
 
@@ -1359,8 +1350,6 @@ body.register-fullscreen-body {
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
         box-shadow: none !important;
         z-index: 250 !important;
         pointer-events: none !important;
@@ -1380,8 +1369,6 @@ body.register-fullscreen-body {
         background: rgba(4, 8, 22, 0.88) !important;
         border: 1px solid rgba(0, 242, 254, 0.35) !important;
         border-radius: 20px !important;
-        backdrop-filter: blur(14px) !important;
-        -webkit-backdrop-filter: blur(14px) !important;
         box-shadow: 0 4px 18px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 242, 254, 0.2) !important;
         pointer-events: auto !important;
     }
@@ -1573,4 +1560,98 @@ body.register-fullscreen-body {
     .payment-live-note {
         font-size: 0.70rem !important;
     }
+}
+/* =========================================
+   MOBILE CHAMBER TABS FIX
+========================================= */
+
+@media screen and (max-width: 600px) {
+
+    .chamber-tabs-nav {
+        width: calc(100% - 24px) !important;
+        max-width: 360px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 3px !important;
+        padding: 5px !important;
+        margin: 0 auto !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }
+
+    .chamber-tab-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 9px 2px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        font-size: 0.58rem !important;
+        white-space: nowrap !important;
+    }
+
+    .chamber-tab-btn .tab-index {
+        font-size: 0.58rem !important;
+    }
+
+    .chamber-tab-btn .tab-name {
+        display: block !important;
+        font-size: 0.48rem !important;
+        letter-spacing: 0.2px !important;
+    }
+}
+/* MOBILE: Prevent hamburger and tabs from overlapping */
+@media screen and (max-width: 600px) {
+
+    .chamber-tabs-nav {
+        width: calc(100% - 72px) !important;
+        max-width: none !important;
+
+        margin-left: 62px !important;
+        margin-right: 10px !important;
+
+        box-sizing: border-box !important;
+
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+    }
+
+    .chamber-tab-btn {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        padding: 8px 2px !important;
+    }
+}
+/* =========================================
+   LINEAR NAVIGATION - FINAL OVERRIDES
+   ========================================= */
+
+/* Remove unnecessary bottom navigation dots */
+.hud-wall-indicators {
+    display: none !important;
+}
+
+/* Disabled navigation buttons */
+.room-3d-arrow:disabled {
+    opacity: 0.25 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+    filter: grayscale(0.5);
+}
+
+/* Prevent hover effects on disabled buttons */
+.room-3d-arrow:disabled:hover {
+    background: transparent !important;
+    color: inherit !important;
+    border-color: inherit !important;
+    transform: translateY(-50%) !important;
+}
+/* Hide the registration chamber navigation bar */
+.chamber-tabs-nav {
+    display: none !important;
 }

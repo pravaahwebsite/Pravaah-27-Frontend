@@ -61,7 +61,7 @@ body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-image: url('../../assets/images/space_star_bg.jpg');
+    background-image: url('../../assets/images/space_star_bg.webp');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -80,7 +80,7 @@ body {
 /* Before opening portal (pre-portal screen only): use page1_hero.jpg */
 html:not(.portal-entered-fast) body:not(.portal-entered) #global-bg-layer,
 body:not(.portal-entered) #global-bg-layer {
-    background-image: url('../../assets/images/space_star_bg.jpg') !important;
+    background-image: url('../../assets/images/space_star_bg.webp') !important;
     background-position: center center !important;
     background-size: cover !important;
 }
@@ -88,7 +88,7 @@ body:not(.portal-entered) #global-bg-layer {
 /* Home page (once portal is entered): keep original home_portal_bg.jpg background */
 html.portal-entered-fast #global-bg-layer,
 body.portal-entered #global-bg-layer {
-    background-image: url('../../assets/images/space_star_bg.jpg') !important;
+    background-image: url('../../assets/images/space_star_bg.webp') !important;
 }
 
 .global-bg-layer::after {
@@ -377,8 +377,7 @@ section {
 .splash-highlights-panel,
 .splash-status-panel {
     width: clamp(220px, 20vw, 260px);
-    background: rgba(10, 10, 25, 0.25);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 16px;
     padding: 18px;
@@ -582,7 +581,6 @@ section {
     color: #fff6c0 !important;
     text-shadow: 0 0 14px #ffd043, 0 0 28px rgba(255, 149, 0, 0.8) !important;
     box-shadow: 0 0 25px rgba(255, 208, 67, 0.35), inset 0 0 15px rgba(255, 208, 67, 0.2);
-    backdrop-filter: blur(8px);
 }
 
 @keyframes pravaahGlowPulse {
@@ -836,10 +834,9 @@ section {
 }
 
 .btn-intro-ctrl {
-    background: rgba(14, 8, 28, 0.75);
+    background: rgba(14, 8, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.35);
     color: #fff;
-    backdrop-filter: blur(10px);
     border-radius: 30px;
     padding: 6px 14px;
     font-family: 'Orbitron', sans-serif;
@@ -875,9 +872,8 @@ section {
     gap: 8px !important;
     padding: 9px 24px !important;
     border-radius: 30px !important;
-    background: rgba(6, 12, 28, 0.75) !important;
+    background: rgba(6, 12, 28, 0.86) !important;
     border: 1px solid rgba(0, 242, 254, 0.45) !important;
-    backdrop-filter: blur(12px) !important;
     color: #00f2fe !important;
     font-family: 'Orbitron', sans-serif !important;
     font-size: 0.68rem !important;
@@ -1469,10 +1465,9 @@ body.portal-entered #loader-screen:not(.active-screen) {
 .portal-skip-btn {
     pointer-events: auto;
     cursor: pointer;
-    background: rgba(14, 8, 28, 0.75);
+    background: rgba(14, 8, 28, 0.86);
     border: 1px solid rgba(0, 210, 255, 0.4);
     color: #fff;
-    backdrop-filter: blur(10px);
     border-radius: 30px;
     padding: 8px 18px;
     font-family: 'Orbitron', sans-serif;
@@ -1525,9 +1520,8 @@ body.portal-entered #loader-screen:not(.active-screen) {
     z-index: 100 !important;
     padding: 12px 28px;
     border-radius: 40px;
-    background: rgba(14, 8, 28, 0.65);
+    background: rgba(14, 8, 28, 0.86);
     border: 1.5px solid rgba(230, 38, 120, 0.4);
-    backdrop-filter: blur(14px);
     transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
@@ -1998,8 +1992,7 @@ body.portal-entered .home-swipe-prompt {
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: rgba(10, 10, 28, 0.75);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.35);
     color: var(--tech-color);
     display: flex;
@@ -2092,7 +2085,6 @@ body.portal-entered .home-swipe-prompt {
     align-items: center;
     gap: 6px;
     background: rgba(10, 10, 25, 0.8);
-    backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 5px 10px;
     border-radius: 30px;
@@ -2178,7 +2170,6 @@ body.portal-entered .home-swipe-prompt {
     gap: 10px;
     padding: 8px 18px;
     background: rgba(10, 12, 26, 0.92);
-    backdrop-filter: blur(14px);
     border: 1px solid rgba(0, 242, 254, 0.4);
     border-radius: 24px;
     pointer-events: none;
@@ -2260,7 +2251,6 @@ body.portal-entered .home-swipe-prompt {
     backface-visibility: hidden;
     background: rgba(10, 14, 28, 0.82);
     border: 2px solid rgba(0, 210, 255, 0.25);
-    backdrop-filter: blur(16px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 210, 255, 0.03);
     transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
 }
@@ -2433,7 +2423,6 @@ body.portal-entered .home-swipe-prompt {
     width: 100%;
     height: 100%;
     background: rgba(12, 12, 28, 0.95);
-    backdrop-filter: blur(16px);
     border: 2px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
     padding: 22px;
@@ -2539,8 +2528,7 @@ body.portal-entered .home-swipe-prompt {
 }
 
 .calendar-event-card {
-    background: rgba(10, 10, 25, 0.42);
-    backdrop-filter: blur(8px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 15px;
@@ -2917,8 +2905,7 @@ body.portal-entered .home-swipe-prompt {
 }
 
 .featured-event-card {
-    background: rgba(12, 10, 26, 0.72);
-    backdrop-filter: blur(18px);
+    background: rgba(12, 10, 26, 0.86);
     border: 1.5px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     overflow: hidden;
@@ -3028,7 +3015,6 @@ body.portal-entered .home-swipe-prompt {
     display: flex;
     align-items: center;
     gap: 6px;
-    backdrop-filter: blur(10px);
     z-index: 3;
 }
 
@@ -3076,7 +3062,6 @@ body.portal-entered .home-swipe-prompt {
     bottom: 10px;
     left: 12px;
     background: rgba(10, 10, 20, 0.85);
-    backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.15);
     padding: 4px 10px;
     border-radius: 20px;
@@ -3339,7 +3324,6 @@ body.portal-entered .home-swipe-prompt {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    backdrop-filter: blur(14px);
     transition: var(--transition-smooth);
     box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
 }
@@ -3378,8 +3362,7 @@ body.portal-entered .home-swipe-prompt {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(2, 2, 8, 0.7);
-    backdrop-filter: blur(15px);
+    background: rgba(2, 2, 8, 0.86);
     transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
         visibility 0.5s;
 }
@@ -3500,8 +3483,7 @@ body.portal-entered .home-swipe-prompt {
 }
 
 .event-card {
-    background: rgba(10, 10, 25, 0.45);
-    backdrop-filter: blur(10px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 25px;
@@ -3600,7 +3582,6 @@ body.portal-entered .home-swipe-prompt {
     border-radius: 12px;
     background: rgba(10, 25, 15, 0.85);
     border: 1px solid rgba(0, 229, 255, 0.3);
-    backdrop-filter: blur(10px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
         opacity 0.4s ease;
@@ -3898,8 +3879,6 @@ body.portal-entered .home-swipe-prompt {
     width: 100%;
     background: transparent !important;
     background-color: transparent !important;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(0, 242, 254, 0.35);
     border-radius: 20px;
     padding: 34px 38px;
@@ -4051,12 +4030,11 @@ body.portal-entered .home-swipe-prompt {
     position: relative;
     margin-top: 10px;
     padding: 12px 28px;
-    background: linear-gradient(135deg, rgba(16, 10, 36, 0.78), rgba(6, 4, 18, 0.88));
+    background: linear-gradient(135deg, rgba(16, 10, 36, 0.86), rgba(6, 4, 18, 0.88));
     border: 1px solid rgba(0, 242, 254, 0.35);
     border-radius: 30px;
     cursor: pointer;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.15);
-    backdrop-filter: blur(14px);
     opacity: 0;
     transform: translateY(30px) scale(0.92);
     filter: blur(6px);
@@ -4165,8 +4143,7 @@ body.portal-entered .home-swipe-prompt {
 
 /* Secondary Pravaah Card */
 .about-intro-card.pravaah-sub-card {
-    background: rgba(10, 10, 25, 0.4);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     padding: 22px 20px;
@@ -4228,8 +4205,7 @@ body.portal-entered .home-swipe-prompt {
 
 /* Highlighted / Hero Festival Theme Card */
 .about-intro-card.theme-highlight-card {
-    background: linear-gradient(135deg, rgba(22, 12, 45, 0.72) 0%, rgba(10, 10, 28, 0.85) 100%);
-    backdrop-filter: blur(20px);
+    background: linear-gradient(135deg, rgba(22, 12, 45, 0.86) 0%, rgba(10, 10, 28, 0.85) 100%);
     border: 1.5px solid rgba(255, 208, 67, 0.35);
     border-radius: 20px;
     padding: 24px 28px;
@@ -4414,8 +4390,7 @@ body.portal-entered .home-swipe-prompt {
 }
 
 .team-card {
-    background: rgba(10, 10, 25, 0.45);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 18px 12px;
@@ -4642,7 +4617,6 @@ body.portal-entered .home-swipe-prompt {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-decoration: none;
-    backdrop-filter: blur(10px);
     transition: all 0.3s ease;
 }
 
@@ -4676,7 +4650,6 @@ body.portal-entered .home-swipe-prompt {
 .pravaah-full-footer {
     width: 100%;
     background: rgba(7, 10, 18, 0.95);
-    backdrop-filter: blur(20px);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px 20px 0 0;
     padding: 34px 40px 16px 40px;
@@ -5048,8 +5021,7 @@ body.portal-entered .home-swipe-prompt {
     left: 50%;
     transform: translateX(-50%);
     z-index: 150;
-    background: rgba(8, 8, 20, 0.55);
-    backdrop-filter: blur(18px);
+    background: rgba(8, 8, 20, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 40px;
     padding: 0 16px;
@@ -5159,7 +5131,6 @@ body.portal-entered .home-swipe-prompt {
     background: linear-gradient(135deg, rgba(0, 242, 254, 0.22) 0%, rgba(207, 58, 214, 0.28) 100%);
     border: 1.5px solid #00f2fe;
     box-shadow: 0 0 16px rgba(0, 242, 254, 0.5), inset 0 0 10px rgba(0, 242, 254, 0.25);
-    backdrop-filter: blur(8px);
     transition:
         left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
         width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
@@ -5183,7 +5154,6 @@ body.portal-entered .home-swipe-prompt {
     background: linear-gradient(135deg, rgba(255, 45, 149, 0.22) 0%, rgba(168, 85, 247, 0.28) 60%, rgba(255, 140, 0, 0.18) 100%);
     border: 1.5px solid #ff2d95;
     box-shadow: 0 0 18px rgba(255, 45, 149, 0.65), 0 0 32px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(255, 45, 149, 0.3);
-    backdrop-filter: blur(8px);
     overflow: hidden;
     transition:
         left 0.38s cubic-bezier(0.34, 1.45, 0.7, 1),
@@ -5528,8 +5498,7 @@ body.portal-entered .home-swipe-prompt {
     align-items: center;
     gap: 8px;
     padding: 10px 18px;
-    background: rgba(10, 10, 25, 0.65);
-    backdrop-filter: blur(8px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 223, 122, 0.3);
     border-radius: 6px;
     pointer-events: none;
@@ -5718,8 +5687,7 @@ body.portal-entered .home-swipe-prompt {
     top: 110px;
     bottom: 40px;
     width: 240px;
-    background: rgba(10, 10, 25, 0.45);
-    backdrop-filter: blur(14px) saturate(120%);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 16px;
     padding: 14px;
@@ -5998,8 +5966,7 @@ body.portal-entered .home-swipe-prompt {
 }
 
 .filter-tab {
-    background: rgba(10, 10, 25, 0.4);
-    backdrop-filter: blur(8px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.6);
     font-family: 'Orbitron', sans-serif;
@@ -6258,7 +6225,6 @@ body.portal-entered .home-swipe-prompt {
     width: 100vw;
     height: 100vh;
     background: rgba(2, 2, 8, 0.94);
-    backdrop-filter: blur(15px);
     z-index: 500;
     display: flex;
     align-items: center;
@@ -6920,8 +6886,6 @@ html.pravaah-transit-active body > *:not(#cosmic-page-loader) {
     width: 100vw;
     height: 100vh;
     background: radial-gradient(circle at center, rgba(10, 3, 26, 0.92) 0%, rgba(3, 1, 12, 0.97) 100%);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     z-index: 1000000;
     display: flex;
     align-items: center;
@@ -7503,7 +7467,7 @@ html.pravaah-transit-active body > *:not(#cosmic-page-loader) {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-image: url('../../assets/images/subpage_bg.jpg');
+    background-image: url('../../assets/images/subpage_bg.webp');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -7609,8 +7573,7 @@ html.pravaah-transit-active body > *:not(#cosmic-page-loader) {
     margin: 0 auto;
     border: 1px solid rgba(0, 242, 254, 0.25);
     border-radius: 24px;
-    background: rgba(10, 10, 25, 0.55);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 10, 25, 0.86);
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), inset 0 0 35px rgba(0, 242, 254, 0.04);
     overflow: hidden;
     display: flex;
@@ -7629,8 +7592,7 @@ html.pravaah-transit-active body > *:not(#cosmic-page-loader) {
     letter-spacing: 0.1em;
     color: var(--tech-color);
     text-shadow: 0 0 8px var(--tech-glow);
-    background: rgba(8, 8, 20, 0.7);
-    backdrop-filter: blur(8px);
+    background: rgba(8, 8, 20, 0.86);
     padding: 8px 16px;
     border-radius: 8px;
     border: 1px solid rgba(0, 242, 254, 0.25);
@@ -8222,7 +8184,6 @@ body.verse-social-active .hud-bracket {
     position: absolute;
     top: -24px;
     background: rgba(5, 5, 12, 0.88);
-    backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #fff;
     font-family: 'Orbitron', sans-serif;
@@ -8262,8 +8223,7 @@ body.verse-social-active .hud-bracket {
     letter-spacing: 0.12em;
     color: #ffd043;
     text-shadow: 0 0 10px rgba(255, 208, 67, 0.5);
-    background: rgba(8, 8, 20, 0.75);
-    backdrop-filter: blur(8px);
+    background: rgba(8, 8, 20, 0.86);
     padding: 8px 18px;
     border-radius: 20px;
     border: 1px solid rgba(255, 208, 67, 0.3);
@@ -8292,7 +8252,6 @@ body.verse-social-active .hud-bracket {
     justify-content: center;
     padding: 20px;
     background: rgba(4, 4, 12, 0.85);
-    backdrop-filter: blur(16px);
     transition: opacity 0.35s ease, visibility 0.35s;
 }
 
@@ -8528,8 +8487,7 @@ body.verse-social-active .hud-bracket {
     margin: 0 auto 40px auto;
     border-radius: 20px;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(10, 10, 25, 0.4);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
 }
 
@@ -8589,8 +8547,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .verse-filter-btn {
-    background: rgba(10, 10, 25, 0.7);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.7);
     font-family: 'Orbitron', sans-serif;
@@ -8724,8 +8681,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .events-page-card {
-    background: rgba(10, 14, 28, 0.75);
-    backdrop-filter: blur(16px);
+    background: rgba(10, 14, 28, 0.86);
     border: 1.5px solid rgba(255, 255, 255, 0.08);
     border-radius: 20px;
     padding: 24px;
@@ -8992,8 +8948,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .passes-box {
-    background: rgba(8, 12, 26, 0.78);
-    backdrop-filter: blur(20px);
+    background: rgba(8, 12, 26, 0.86);
     border: 1.5px solid rgba(0, 242, 254, 0.35);
     border-radius: 22px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 242, 254, 0.15);
@@ -9057,11 +9012,10 @@ body.verse-social-active .hud-bracket {
 }
 
 .reg-configurator-card {
-    background: rgba(10, 9, 28, 0.65);
+    background: rgba(10, 9, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.22);
     border-radius: 24px;
     padding: 30px;
-    backdrop-filter: blur(18px);
     box-shadow: 0 14px 45px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(0, 242, 254, 0.03);
     display: flex;
     flex-direction: column;
@@ -9611,7 +9565,6 @@ body.verse-social-active .hud-bracket {
     position: relative;
     overflow: hidden;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 30px rgba(0, 242, 254, 0.18);
-    backdrop-filter: blur(18px);
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -9803,11 +9756,10 @@ body.verse-social-active .hud-bracket {
 }
 
 .pass-features-card {
-    background: rgba(10, 9, 28, 0.5);
+    background: rgba(10, 9, 28, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 18px;
-    backdrop-filter: blur(12px);
 }
 
 .features-title {
@@ -9922,7 +9874,6 @@ body.verse-social-active .hud-bracket {
     width: 100vw;
     height: 100vh;
     background: rgba(4, 4, 12, 0.85);
-    backdrop-filter: blur(16px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -10051,8 +10002,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .accom-card {
-    background: rgba(10, 10, 25, 0.6);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     padding: 26px;
@@ -10159,8 +10109,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .sponsor-brand-box {
-    background: rgba(10, 10, 25, 0.55);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 22px;
@@ -10213,8 +10162,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .contact-card {
-    background: rgba(10, 10, 25, 0.55);
-    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     padding: 22px;
@@ -10269,8 +10217,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .campus-map-box {
-    background: rgba(10, 10, 25, 0.65);
-    backdrop-filter: blur(16px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
     padding: 30px;
@@ -10328,7 +10275,6 @@ body.verse-social-active .hud-bracket {
 
 .passport-card {
     background: linear-gradient(135deg, rgba(16, 12, 34, 0.85) 0%, rgba(8, 10, 24, 0.95) 100%);
-    backdrop-filter: blur(20px);
     border: 2px solid var(--tech-color);
     border-radius: 24px;
     padding: 32px;
@@ -10470,8 +10416,7 @@ body.verse-social-active .hud-bracket {
 }
 
 .profile-card-panel {
-    background: rgba(10, 10, 25, 0.6);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 10, 25, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     padding: 24px;
@@ -10697,8 +10642,7 @@ body.subpage-body>.pravaah-full-footer {
 }
 
 .stat-card {
-    background: rgba(14, 10, 32, 0.7);
-    backdrop-filter: blur(16px);
+    background: rgba(14, 10, 32, 0.86);
 
     border: 1px solid rgba(0, 210, 255, 0.2);
     border-radius: 16px;
@@ -10812,7 +10756,6 @@ body.subpage-body>.pravaah-full-footer {
             rgba(16, 12, 36, 0.9) 0%,
             rgba(8, 10, 26, 0.95) 100%);
 
-    backdrop-filter: blur(20px);
 
     border: 2px solid var(--tech-color);
     border-radius: 20px;
@@ -11183,9 +11126,8 @@ body.subpage-body>.pravaah-full-footer {
    ========================================================== */
 
 .quick-actions-panel {
-    background: rgba(14, 10, 32, 0.7);
+    background: rgba(14, 10, 32, 0.86);
 
-    backdrop-filter: blur(16px);
 
     border: 1px solid rgba(255, 255, 255, 0.08);
 
@@ -11341,9 +11283,8 @@ body.subpage-body>.pravaah-full-footer {
 .tab-content-panel {
     display: none;
 
-    background: rgba(14, 10, 32, 0.75);
+    background: rgba(14, 10, 32, 0.86);
 
-    backdrop-filter: blur(18px);
 
     border: 1px solid rgba(255, 255, 255, 0.08);
 
@@ -11769,7 +11710,6 @@ body.subpage-body>.pravaah-full-footer {
 
     background: rgba(4, 2, 12, 0.85);
 
-    backdrop-filter: blur(12px);
 
     z-index: 9999;
 
@@ -12522,7 +12462,6 @@ body.subpage-body>.pravaah-full-footer {
     pointer-events: none;
     transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, box-shadow 0.3s ease;
     background: rgba(8, 12, 28, 0.92);
-    backdrop-filter: blur(10px);
     border: 1.5px solid currentColor;
     border-radius: 20px;
     padding: 6px 14px;
@@ -12593,7 +12532,6 @@ body.subpage-body>.pravaah-full-footer {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.84);
-    backdrop-filter: blur(14px);
     z-index: 99999;
     display: flex;
     align-items: center;
@@ -12932,11 +12870,10 @@ body.subpage-body>.pravaah-full-footer {
 }
 
 .accom-configurator-card {
-    background: rgba(10, 9, 28, 0.65);
+    background: rgba(10, 9, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.22);
     border-radius: 24px;
     padding: 30px;
-    backdrop-filter: blur(18px);
     box-shadow: 0 14px 45px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(0, 242, 254, 0.03);
     display: flex;
     flex-direction: column;
@@ -13277,7 +13214,6 @@ body.subpage-body>.pravaah-full-footer {
     position: relative;
     overflow: hidden;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.65), 0 0 35px rgba(0, 242, 254, 0.25);
-    backdrop-filter: blur(20px);
     display: flex;
     align-items: center;
     gap: 36px;
@@ -13485,11 +13421,10 @@ body.subpage-body>.pravaah-full-footer {
 }
 
 .proposal-card-container {
-    background: rgba(10, 9, 28, 0.65);
+    background: rgba(10, 9, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.22);
     border-radius: 24px;
     padding: 32px;
-    backdrop-filter: blur(18px);
     box-shadow: 0 14px 45px rgba(0, 0, 0, 0.55);
 }
 
@@ -13719,11 +13654,10 @@ body.subpage-body>.pravaah-full-footer {
 
 .dispatch-form-card,
 .campus-gps-card {
-    background: rgba(10, 9, 28, 0.65);
+    background: rgba(10, 9, 28, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.22);
     border-radius: 24px;
     padding: 28px;
-    backdrop-filter: blur(18px);
     box-shadow: 0 14px 45px rgba(0, 0, 0, 0.55);
     display: flex;
     flex-direction: column;
@@ -13882,8 +13816,7 @@ body.subpage-body>.pravaah-full-footer {
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    background: rgba(14, 10, 30, 0.55);
-    backdrop-filter: blur(14px);
+    background: rgba(14, 10, 30, 0.86);
     border: 1px dashed rgba(0, 210, 255, 0.4);
     box-shadow: 0 0 24px rgba(0, 210, 255, 0.2), inset 0 0 15px rgba(0, 210, 255, 0.08);
     border-radius: 16px;
@@ -16915,9 +16848,7 @@ body.subpage-body>.pravaah-full-footer {
     line-height: 1.55 !important;
     letter-spacing: 0.015em !important;
     color: #ffffff !important;
-    background: rgba(4, 9, 22, 0.65) !important;
-    backdrop-filter: blur(5px) !important;
-    -webkit-backdrop-filter: blur(5px) !important;
+    background: rgba(4, 9, 22, 0.86) !important;
     border: 1px solid rgba(82, 130, 255, 0.35) !important;
     border-radius: 8px !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(0, 210, 255, 0.08) !important;
@@ -17603,8 +17534,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         height: 42px;
         border-radius: 12px;
         background: rgba(6, 8, 22, 0.88);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
         border: 1.5px solid rgba(0, 242, 254, 0.4);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(0, 242, 254, 0.2);
         display: flex;
@@ -17655,8 +17584,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
         background: rgba(6, 7, 20, 0.95) !important;
-        backdrop-filter: blur(24px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
         border-top: 1px solid rgba(0, 242, 254, 0.3) !important;
         box-shadow: 
             0 -8px 32px rgba(0, 0, 0, 0.88),
@@ -17802,8 +17729,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         height: 100vh !important;
         height: 100dvh !important;
         background: rgba(4, 5, 14, 0.85) !important;
-        backdrop-filter: blur(14px) !important;
-        -webkit-backdrop-filter: blur(14px) !important;
         z-index: 99999 !important;
         opacity: 0 !important;
         visibility: hidden !important;
@@ -17830,8 +17755,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         max-height: 100vh !important;
         max-height: 100dvh !important;
         background: linear-gradient(180deg, rgba(8, 10, 26, 0.98) 0%, rgba(4, 5, 14, 0.99) 100%) !important;
-        backdrop-filter: blur(28px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
         border-top: none !important;
         border-left: none !important;
         border-right: 1.5px solid rgba(0, 242, 254, 0.4) !important;
@@ -19023,9 +18946,7 @@ body.time-bounded-scrolling .cosmic-nav-wheel {
     gap: 8px;
     padding: 0 20px;
     border-radius: 40px;
-    background: rgba(8, 8, 20, 0.55);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(8, 8, 20, 0.86);
     border: 1px solid rgba(0, 242, 254, 0.4);
     box-shadow: 0 0 25px rgba(0, 242, 254, 0.15), inset 0 0 10px rgba(0, 242, 254, 0.05);
     color: #ffffff;
@@ -19126,8 +19047,6 @@ html.portal-entered-fast .top-corner-signin-btn {
         gap: 6px;
         border-radius: 12px;
         background: rgba(6, 8, 22, 0.88);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
         border: 1.5px solid rgba(0, 242, 254, 0.4);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65), 0 0 12px rgba(0, 242, 254, 0.2);
     }

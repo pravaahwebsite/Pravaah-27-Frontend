@@ -25,11 +25,13 @@
     let px = 0, py = 0; // parallax target
     let sx = 0, sy = 0;
     let visible = true;
+    let warpRaf = 0;
 
-    const COUNT = () => Math.min(680, Math.floor((innerWidth * innerHeight) / 2400));
+    const isMobile = () => innerWidth < 800;
+    const COUNT = () => Math.min(isMobile() ? 160 : 260, Math.floor((innerWidth * innerHeight) / 5500));
 
     function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = Math.min(devicePixelRatio || 1, isMobile() ? 1 : 1.5);
       w = canvas.clientWidth || innerWidth;
       h = canvas.clientHeight || innerHeight;
       canvas.width = w * dpr;
@@ -47,15 +49,21 @@
         y: (Math.random() - 0.5) * h * 2.2,
         z: initial ? Math.random() * w : w,
         pz: 0,
-        c: colors[(Math.random() * colors.length) | 0],
+        ci: (Math.random() * colors.length) | 0,
       };
+    }
+
+    function isPortalClosed() {
+      return !document.body.classList.contains('portal-entered') &&
+             !document.documentElement.classList.contains('portal-entered-fast');
     }
 
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', (e) => {
+      if (!visible || !isPortalClosed()) return;
       px = (e.clientX / innerWidth - 0.5) * 1.8;
       py = (e.clientY / innerHeight - 0.5) * 1.8;
-    });
+    }, { passive: true });
 
     // Hold anywhere on the hero section to jump to hyperdrive warp speed
     const hero = document.getElementById('splash-screen');
@@ -70,66 +78,82 @@
       window.addEventListener('pointercancel', up);
 
       if (window.IntersectionObserver) {
-        new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+        new IntersectionObserver(([e]) => {
+          visible = e.isIntersecting;
+          if (visible && !warpRaf) startWarp();
+        }).observe(hero);
       }
     }
 
+    function startWarp() {
+      if (!warpRaf && visible && !document.hidden && isPortalClosed()) {
+        warpRaf = requestAnimationFrame(frame);
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) startWarp();
+    });
+
     function frame() {
-      requestAnimationFrame(frame);
-      if (!visible) return;
+      warpRaf = 0;
+      if (!visible || document.hidden || !isPortalClosed()) return;
+      warpRaf = requestAnimationFrame(frame);
+
       const target = (reduced ? 1.0 : 8.2) + boost;
       speed += (target - speed) * 0.08;
       sx += (px * 70 - sx) * 0.08;
       sy += (py * 45 - sy) * 0.08;
 
-      // Fade previous warp trails to transparent so cosmic galaxy backdrop shines through
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = `rgba(0, 0, 0, ${boost ? 0.16 : 0.24})`;
+      // Clear & darken slightly instead of expensive destination-out compositing
+      ctx.globalAlpha = boost ? 0.18 : 0.28;
+      ctx.fillStyle = '#07050f';
       ctx.fillRect(0, 0, w, h);
-      ctx.restore();
 
-      for (const s of stars) {
-        s.pz = s.z;
-        s.z -= speed;
-        if (s.z < 1) {
-          Object.assign(s, spawn(false));
-          s.pz = s.z;
-          continue;
-        }
-
-        // Extended laser tails for quick, vivid cosmic streaks
-        const tail = Math.max(3.2, speed * 2.8);
-        const pz = Math.min(w * 1.5, s.z + tail);
-        const k = 260 / s.z;
-        const pk = 260 / pz;
-        const x = cx + sx + s.x * k;
-        const y = cy + sy + s.y * k;
-        const ox = cx + sx + s.x * pk;
-        const oy = cy + sy + s.y * pk;
-
-        if (x < -80 || x > w + 80 || y < -80 || y > h + 80) {
-          Object.assign(s, spawn(false));
-          continue;
-        }
-
-        const size = Math.max(1.0, (1 - s.z / w) * 3.6);
-        ctx.strokeStyle = s.c;
-        ctx.globalAlpha = Math.min(1, (1 - s.z / (w * 1.1)) * 1.8 + 0.35);
-        ctx.lineWidth = size;
+      const tail = Math.max(3.2, speed * 2.8);
+      // Batch strokes by color bucket to drastically cut Canvas2D state/draw calls
+      for (let c = 0; c < colors.length; c++) {
+        ctx.strokeStyle = colors[c];
+        ctx.fillStyle = colors[c];
         ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.lineTo(x, y);
-        ctx.stroke();
+        let hasStrokes = false;
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = 1.6;
 
-        // Glowing core head for close stars
-        if (s.z < w * 0.38) {
-          ctx.fillStyle = s.c;
-          ctx.beginPath();
-          ctx.arc(x, y, size * 0.85, 0, Math.PI * 2);
-          ctx.fill();
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          if (s.ci !== c) continue;
+          s.pz = s.z;
+          s.z -= speed;
+          if (s.z < 1) {
+            Object.assign(s, spawn(false));
+            s.pz = s.z;
+            continue;
+          }
+
+          const pz = Math.min(w * 1.5, s.z + tail);
+          const k = 260 / s.z;
+          const pk = 260 / pz;
+          const x = cx + sx + s.x * k;
+          const y = cy + sy + s.y * k;
+          const ox = cx + sx + s.x * pk;
+          const oy = cy + sy + s.y * pk;
+
+          if (x < -80 || x > w + 80 || y < -80 || y > h + 80) {
+            Object.assign(s, spawn(false));
+            continue;
+          }
+
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(x, y);
+          hasStrokes = true;
+
+          // Lightweight rect head for close/distant stars instead of arc()
+          if (s.z < w * 0.38) {
+            const sz = Math.max(1.5, (1 - s.z / w) * 4.2);
+            ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
+          }
         }
+        if (hasStrokes) ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
@@ -137,24 +161,45 @@
     resize();
     ctx.fillStyle = '#07050f';
     ctx.fillRect(0, 0, w, h);
-    frame();
+    startWarp();
   })();
 
-  /* ---------- Hero title: interactive 3D magnetic pull on letters ---------- */
+  /* ---------- Hero title: interactive 3D magnetic pull on letters (cached centers + rAF) ---------- */
   (function titleParallax() {
     const title = document.getElementById('heroTitle');
     if (!title) return;
     const letters = title.querySelectorAll('.ltr');
 
     if (finePointer && !reduced && letters.length) {
-      title.addEventListener('mousemove', (e) => {
-        letters.forEach((l) => {
+      let centers = [];
+      let mx = 0, my = 0, rafPending = false;
+
+      function cacheCenters() {
+        centers = Array.from(letters).map((l) => {
           const r = l.getBoundingClientRect();
-          const dx = e.clientX - (r.left + r.width / 2);
-          const dy = e.clientY - (r.top + r.height / 2);
-          const d = Math.hypot(dx, dy);
-          const pull = Math.max(0, 1 - d / 320);
-          l.style.transform = `translate(${-dx * pull * 0.18}px, ${-dy * pull * 0.28}px) scale(${1 + pull * 0.15})`;
+          return { el: l, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+        });
+      }
+      window.addEventListener('resize', cacheCenters, { passive: true });
+      window.addEventListener('load', cacheCenters, { once: true });
+
+      title.addEventListener('mouseenter', cacheCenters);
+      title.addEventListener('mousemove', (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          if (!centers.length) cacheCenters();
+          for (let i = 0; i < centers.length; i++) {
+            const c = centers[i];
+            const dx = mx - c.cx;
+            const dy = my - c.cy;
+            const d = Math.hypot(dx, dy);
+            const pull = Math.max(0, 1 - d / 320);
+            c.el.style.transform = `translate(${-dx * pull * 0.18}px, ${-dy * pull * 0.28}px) scale(${1 + pull * 0.15})`;
+          }
         });
       });
       title.addEventListener('mouseleave', () => {

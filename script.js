@@ -8,8 +8,9 @@
   var finePointer = window.matchMedia('(pointer: fine)').matches;
 
 
-  // Photos are loaded from your current site. Copy them into your project and change BASE to e.g. 'img/'.
-  var BASE = 'https://pravaahweb1.vercel.app/';
+  // Photos are loaded from local compressed assets: 512px thumbnails for 3D textures, compressed 1400px for lightbox.
+  var BASE = 'assets/Events_images/lastyear/';
+  var THUMB_BASE = 'assets/Events_images/lastyear/thumbs/';
   var PHOTOS = [
     ['StarNight_gallery.jpg', 'Star Night'],
     ['fashionshow_gallery.jpg', 'Fashion Show'],
@@ -27,6 +28,9 @@
     ['Guest Talk.JPG', 'Guest Talk'],
     ['Marcatus.JPG', 'Marcatus']
   ];
+  function thumbSrcFor(filename) {
+    return THUMB_BASE + encodeURIComponent(filename.replace(/\.[^.]+$/, '.jpg'));
+  }
   var openPhoto = function () {};
 
   initNav();
@@ -537,9 +541,10 @@
       stage.classList.add('fallback');
       PHOTOS.forEach(function (p, i) {
         var img = document.createElement('img');
-        img.src = BASE + encodeURIComponent(p[0]);
+        img.src = thumbSrcFor(p[0]);
         img.alt = p[1];
         img.loading = 'lazy';
+        img.decoding = 'async';
         img.addEventListener('click', function () { openPhoto(i); });
         stage.appendChild(img);
       });
@@ -553,16 +558,21 @@
     if (!window.THREE) return;
 
     var canvas = document.getElementById('scene');
+    var mobile = window.innerWidth < 800;
+    var dpr = window.devicePixelRatio || 1;
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: !mobile && dpr <= 1.5,
+        powerPreference: 'high-performance'
+      });
     } catch (err) { return; }
 
-    var mobile = window.innerWidth < 800;
     var TOTAL = 300;
     var TAU = Math.PI * 2;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(dpr, mobile ? 1 : 1.5));
     renderer.setClearColor(0x05030f, 1);
 
     var scene = new THREE.Scene();
@@ -600,7 +610,7 @@
     /* ---------- tunnel ---------- */
     var tunnel = new THREE.Group();
     scene.add(tunnel);
-    var RINGS = 56, GAP = 5.9, rings = [];
+    var RINGS = mobile ? 36 : 56, GAP = TOTAL / RINGS * (56 * 5.9 / TOTAL), rings = [];
     for (var i = 0; i < RINGS; i++) {
       var hex = i % 3 === 0;
       var ring = new THREE.Mesh(
@@ -630,7 +640,7 @@
     }
 
     /* ---------- particles ---------- */
-    var N = mobile ? 700 : 1800;
+    var N = mobile ? 550 : 1400;
     var pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
     var white = new THREE.Color(1, 1, 1);
     for (var n = 0; n < N; n++) {
@@ -651,7 +661,7 @@
       depthWrite: false, blending: THREE.AdditiveBlending
     })));
 
-    var BG = mobile ? 400 : 900, bgPos = new Float32Array(BG * 3);
+    var BG = mobile ? 300 : 750, bgPos = new Float32Array(BG * 3);
     for (var b = 0; b < BG; b++) {
       var u = Math.random() * 2 - 1, th = Math.random() * TAU, rr = Math.sqrt(1 - u * u);
       bgPos[b * 3] = Math.cos(th) * rr * 400;
@@ -736,7 +746,7 @@
     var loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
     function loadPhoto(mesh, idx) {
-      loader.load(BASE + encodeURIComponent(PHOTOS[idx][0]), function (tex) {
+      loader.load(thumbSrcFor(PHOTOS[idx][0]), function (tex) {
         // cover-crop to the card shape so photos are never stretched
         var a = tex.image.width / tex.image.height;
         if (a > CARD_ASPECT) { tex.repeat.set(CARD_ASPECT / a, 1); tex.offset.set((1 - CARD_ASPECT / a) / 2, 0); }
@@ -820,6 +830,16 @@
       stageEl.classList.toggle('hot', i >= 0);
     }
 
+    var hoverPending = false;
+    function scheduleHoverPick() {
+      if (hoverPending || dragging || !overStage || cur < 0.8) return;
+      hoverPending = true;
+      requestAnimationFrame(function () {
+        hoverPending = false;
+        if (overStage && !dragging) setHover(pick(pcx, pcy));
+      });
+    }
+
     // Pointer: click a card to bring it round (click the front card to enlarge), horizontal drag to spin
     stageEl.addEventListener('pointermove', function (e) {
       pcx = e.clientX; pcy = e.clientY;
@@ -848,9 +868,11 @@
         var dts = Math.max((now - lastT) / 1000, 0.008);
         vel += (dx * 0.005 / dts - vel) * 0.4;
         lastX = e.clientX; lastT = now;
+      } else {
+        scheduleHoverPick();
       }
     });
-    stageEl.addEventListener('pointerleave', function () { overStage = false; });
+    stageEl.addEventListener('pointerleave', function () { overStage = false; setHover(-1); });
     stageEl.addEventListener('pointerdown', function (e) {
       if (e.target.closest && e.target.closest('.hl-arrow')) return;
       dragMoved = false; downX = lastX = e.clientX; downY = e.clientY; lastT = performance.now();
@@ -908,9 +930,6 @@
     function updateOrbit(dt, ease) {
       var ms = reduceMotion ? 0 : 1;
 
-      if (overStage && !dragging) setHover(pick(pcx, pcy));
-      else if (!overStage && hoverCube !== -1) setHover(-1);
-
       timeScale += ((hoverCube >= 0 ? 0.15 : 1) - timeScale) * ease;
       var k = dt * timeScale * ms;
 
@@ -967,48 +986,73 @@
     }
 
     // Name label and drag/arrow controls sit spaced cleanly below the centered front card at all times
+    // Cache stage offset and label height to avoid forced synchronous layout (reflow) every frame
     var tmpV = new THREE.Vector3();
     var Y_ORBIT_MAX = RING_Y - (RING_R + 1.4) * Math.sin(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.cos(RING_TILT);
     var Z_ORBIT_MAX = (RING_R + 1.4) * Math.cos(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.sin(RING_TILT);
+    var stageDocTop = 0, cachedNameH = 22, lastLabelIdx = -1;
+    var lastNameTransform = '', lastNameOpacity = '', lastCapTop = '', lastCapOpacity = '';
     function updateLabel(travel) {
       var i = frontIndex();
       var m = cards[i];
       tmpV.set(0, -CARD_H / 2, 0);
       m.localToWorld(tmpV);
       tmpV.project(camera);
-      var sr = stageEl.getBoundingClientRect();
-      var x = (tmpV.x + 1) / 2 * window.innerWidth;
-      var y = (1 - tmpV.y) / 2 * window.innerHeight - excess - sr.top;
+      var srTop = stageDocTop - scrollYCached;
+      var x = (tmpV.x + 1) / 2 * winW;
+      var y = (1 - tmpV.y) / 2 * winH - excess - srTop;
 
       var s = orbit.scale.y;
       var ndcYMax = (Y_ORBIT_MAX * s) / ((D - Z_ORBIT_MAX * s) * Math.tan(60 * Math.PI / 360));
-      var yMax = (1 - ndcYMax) / 2 * window.innerHeight - excess - sr.top;
+      var yMax = (1 - ndcYMax) / 2 * winH - excess - srTop;
       var baseBottom = Math.max(y, yMax);
 
-      if (nameEl.textContent !== PHOTOS[i][1]) nameEl.textContent = PHOTOS[i][1];
+      if (i !== lastLabelIdx) {
+        lastLabelIdx = i;
+        nameEl.textContent = PHOTOS[i][1];
+        cachedNameH = nameEl.offsetHeight || 22;
+      }
       var nameTop = baseBottom + 10;
       var vis = Math.max(0, Math.min(1, (travel - 0.88) / 0.1));
-      nameEl.style.transform = 'translate(' + x.toFixed(1) + 'px,' + nameTop.toFixed(1) + 'px) translateX(-50%)';
-      nameEl.style.opacity = vis.toFixed(2);
+      var visStr = vis.toFixed(2);
+      var tfStr = 'translate(' + x.toFixed(1) + 'px,' + nameTop.toFixed(1) + 'px) translateX(-50%)';
+      if (tfStr !== lastNameTransform) {
+        lastNameTransform = tfStr;
+        nameEl.style.transform = tfStr;
+      }
+      if (visStr !== lastNameOpacity) {
+        lastNameOpacity = visStr;
+        nameEl.style.opacity = visStr;
+      }
 
       if (capEl) {
-        var nameH = nameEl.offsetHeight || 22;
-        capEl.style.top = (nameTop + nameH + 12).toFixed(1) + 'px';
-        capEl.style.bottom = 'auto';
-        capEl.style.opacity = vis.toFixed(2);
+        var capTopStr = (nameTop + cachedNameH + 12).toFixed(1) + 'px';
+        if (capTopStr !== lastCapTop) {
+          lastCapTop = capTopStr;
+          capEl.style.top = capTopStr;
+          capEl.style.bottom = 'auto';
+        }
+        if (visStr !== lastCapOpacity) {
+          lastCapOpacity = visStr;
+          capEl.style.opacity = visStr;
+        }
       }
     }
 
     /* ---------- layout ----------
        Camera travel (0 to 1) ends when the highlights stage is centred on screen, so the globe
        and its orbiting photos are parked right there. */
+    var winW = window.innerWidth, winH = window.innerHeight, scrollYCached = window.scrollY;
     function layout() {
       var w = window.innerWidth, h = window.innerHeight, aspect = w / h;
+      winW = w; winH = h;
       var sr = stageEl.getBoundingClientRect();
-      var sc = Math.max(1, sr.top + window.scrollY + sr.height / 2 - h / 2);
+      stageDocTop = sr.top + window.scrollY;
+      var sc = Math.max(1, stageDocTop + sr.height / 2 - h / 2);
       var sW = aspect < 1.05 ? Math.max(0.42, Math.min(0.85, aspect * 0.88)) : 1;
       var sH = Math.max(0.42, Math.min(1, h / 720));
       var s = Math.min(sW, sH);
+      if (nameEl) cachedNameH = nameEl.offsetHeight || 22;
 
       orbit.position.set(0, 0, -TOTAL - D);
       orbit.scale.setScalar(s);
@@ -1016,7 +1060,10 @@
     }
 
     var docRange = 1, target = 0, cur = 0, mx = 0, my = 0, tmx = 0, tmy = 0, fov = 60, lastDocH = 0;
-    function readScroll() { target = Math.min(1, Math.max(0, window.scrollY / docRange)); }
+    function readScroll() {
+      scrollYCached = window.scrollY;
+      target = Math.min(1, Math.max(0, scrollYCached / docRange));
+    }
     function resize() {
       var w = window.innerWidth, h = window.innerHeight;
       renderer.setSize(w, h, false);
@@ -1040,17 +1087,67 @@
     }
     if (!reduceMotion) {
       window.addEventListener('pointermove', function (e) {
-        tmx = e.clientX / window.innerWidth * 2 - 1;
-        tmy = e.clientY / window.innerHeight * 2 - 1;
-      });
+        tmx = e.clientX / winW * 2 - 1;
+        tmy = e.clientY / winH * 2 - 1;
+      }, { passive: true });
     }
     resize();
     cur = target;
 
     var clock = new THREE.Clock();
+    var sceneRaf = 0, lastExcess = -1, slowFrames = 0, qualityReduced = false;
+    function isPortalActive() {
+      return document.body.classList.contains('portal-entered') ||
+             document.documentElement.classList.contains('portal-entered-fast');
+    }
+    function startSceneLoop() {
+      if (sceneRaf || document.hidden || !isPortalActive()) return;
+      clock.getDelta(); // reset delta so resuming after pause doesn't jump
+      sceneRaf = requestAnimationFrame(frame);
+    }
+    function stopSceneLoop() {
+      if (sceneRaf) {
+        cancelAnimationFrame(sceneRaf);
+        sceneRaf = 0;
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopSceneLoop();
+      else startSceneLoop();
+    });
+    if (!isPortalActive()) {
+      var portalObs = new MutationObserver(function () {
+        if (isPortalActive()) {
+          portalObs.disconnect();
+          resize();
+          startSceneLoop();
+        }
+      });
+      portalObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      portalObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
     function frame() {
-      requestAnimationFrame(frame);
+      sceneRaf = 0;
+      if (document.hidden || !isPortalActive()) return;
+      sceneRaf = requestAnimationFrame(frame);
+
       var dt = Math.min(clock.getDelta(), 0.05);
+      // Adaptive quality fallback if frame times stay sluggish
+      if (!qualityReduced) {
+        if (dt > 0.032) {
+          slowFrames++;
+          if (slowFrames >= 30) {
+            qualityReduced = true;
+            renderer.setPixelRatio(1);
+            pGeo.setDrawRange(0, Math.floor(N * 0.55));
+            bgGeo.setDrawRange(0, Math.floor(BG * 0.55));
+          }
+        } else {
+          slowFrames = 0;
+        }
+      }
+
       var t = reduceMotion ? 0 : clock.elapsedTime;
       var ease = reduceMotion ? 1 : 1 - Math.pow(0.02, dt);
 
@@ -1071,8 +1168,11 @@
         if (r.userData.hex) r.rotation.z = i * 0.21 + t * 0.15 * r.userData.dir;
       }
       // once the camera has arrived, scroll the whole scene up with the page so the footer sits below it
-      excess = Math.max(0, window.scrollY - docRange);
-      canvas.style.transform = excess > 0 ? 'translate3d(0,' + (-excess).toFixed(1) + 'px,0)' : '';
+      excess = Math.max(0, scrollYCached - docRange);
+      if (excess !== lastExcess) {
+        lastExcess = excess;
+        canvas.style.transform = excess > 0 ? 'translate3d(0,' + (-excess).toFixed(1) + 'px,0)' : '';
+      }
       bgStars.position.z = camera.position.z;
       bgStars.rotation.y = t * 0.005;
 
@@ -1082,6 +1182,6 @@
       renderer.render(scene, camera);
       updateLabel(cur);
     }
-    frame();
+    if (isPortalActive()) startSceneLoop();
   }
 })();

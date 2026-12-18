@@ -105,10 +105,22 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Fail-safe Pinning & Scroll Progress Synchronizer for 4 Walls
+    // Fail-safe Pinning & Scroll Progress Synchronizer for 4 Walls (cached layout + rAF throttled)
+    let cachedMaxScroll = 1;
+    let cachedWinH = window.innerHeight;
+    let currentPinMode = '';
+    let scrollRafPending = false;
+
+    function measureTrack() {
+        cachedWinH = window.innerHeight;
+        cachedMaxScroll = track ? Math.max(1, track.offsetHeight - cachedWinH) : 1;
+    }
+
     function updatePinningAndRotation() {
+        scrollRafPending = false;
         if (!isDesktop3D() || !track || !stage) {
-            if (stage) {
+            if (stage && currentPinMode !== 'reset') {
+                currentPinMode = 'reset';
                 stage.style.position = '';
                 stage.style.top = '';
                 stage.style.left = '';
@@ -122,45 +134,37 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+        const maxScroll = cachedMaxScroll;
 
         if (scrollY < maxScroll) {
-            // INSIDE ROOM: Pin room to viewport edge-to-edge
-            stage.style.position = 'fixed';
-            stage.style.top = '0px';
-            stage.style.left = '0px';
-            stage.style.width = '100%';
-            stage.style.height = `${window.innerHeight}px`;
-
-            // Calculate progress through room track [0, 1]
-            const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-
-            // 4 Wall Zones:
-            // Wall 1: 0.00 to 0.25
-            // Wall 2: 0.25 to 0.50
-            // Wall 3: 0.50 to 0.75
-            // Wall 4: 0.75 to 1.00
-            let targetWall = 1;
-            if (progress < 0.25) {
-                targetWall = 1;
-            } else if (progress < 0.50) {
-                targetWall = 2;
-            } else if (progress < 0.75) {
-                targetWall = 3;
-            } else {
-                targetWall = 4;
+            if (currentPinMode !== 'fixed') {
+                currentPinMode = 'fixed';
+                stage.style.position = 'fixed';
+                stage.style.top = '0px';
+                stage.style.left = '0px';
+                stage.style.width = '100%';
+                stage.style.height = `${cachedWinH}px`;
             }
+
+            const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+            let targetWall = 1;
+            if (progress < 0.25) targetWall = 1;
+            else if (progress < 0.50) targetWall = 2;
+            else if (progress < 0.75) targetWall = 3;
+            else targetWall = 4;
 
             if (!isGestureLocked && targetWall !== currentWallIndex) {
                 setWall(targetWall);
             }
         } else {
-            // PAST ROOM TRACK: Dock stage at the bottom of the track so footer seamlessly appears
-            stage.style.position = 'absolute';
-            stage.style.top = `${maxScroll}px`;
-            stage.style.left = '0px';
-            stage.style.width = '100%';
-            stage.style.height = `${window.innerHeight}px`;
+            if (currentPinMode !== 'absolute') {
+                currentPinMode = 'absolute';
+                stage.style.position = 'absolute';
+                stage.style.top = `${maxScroll}px`;
+                stage.style.left = '0px';
+                stage.style.width = '100%';
+                stage.style.height = `${cachedWinH}px`;
+            }
 
             if (!isGestureLocked && currentWallIndex !== 4) {
                 setWall(4);
@@ -168,87 +172,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Scroll listener (drives rotation and pin states)
-    window.addEventListener("scroll", updatePinningAndRotation, { passive: true });
+    function onAccomScroll() {
+        if (scrollRafPending) return;
+        scrollRafPending = true;
+        requestAnimationFrame(updatePinningAndRotation);
+    }
+
+    // Passive rAF-throttled scroll listener — native scrolling drives wall rotation without blocking wheel
+    window.addEventListener("scroll", onAccomScroll, { passive: true });
 
     // Initial setup
+    measureTrack();
     setWall(1);
     updatePinningAndRotation();
-    setTimeout(updatePinningAndRotation, 60);
+    setTimeout(() => { measureTrack(); updatePinningAndRotation(); }, 60);
 
     /* ==========================================================================
-       3. WHEEL INTERACTION: SMOOTH 4-WALL NAVIGATION WITH COOLDOWN
-       ========================================================================== */
-    window.addEventListener("wheel", (e) => {
-        if (!isDesktop3D() || !track) return;
-
-        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-
-        // If user is already past the room down in footer, allow normal downward scroll
-        if (scrollY >= maxScroll && e.deltaY > 0) {
-            return;
-        }
-
-        // Inside the 3D room experience:
-        if (scrollY < maxScroll) {
-            if (isGestureLocked) {
-                e.preventDefault();
-                return;
-            }
-
-            if (e.deltaY > 15) {
-                // SCROLL DOWN -> Advance Wall 1 -> 2 -> 3 -> 4 -> Footer
-                if (currentWallIndex === 1) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll * 0.35, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 2) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll * 0.62, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 3) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll * 0.88, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 4) {
-                    // On Wall 4, scrolling down moves to footer
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll + 180, () => { isGestureLocked = false; });
-                }
-            } else if (e.deltaY < -15) {
-                // SCROLL UP -> Reverse Wall 4 -> 3 -> 2 -> 1
-                if (currentWallIndex === 4) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll * 0.62, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 3) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll * 0.35, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 2) {
-                    e.preventDefault();
-                    isGestureLocked = true;
-                    smoothScrollTo(0, () => { isGestureLocked = false; });
-                } else if (currentWallIndex === 1) {
-                    if (scrollY > 0) {
-                        e.preventDefault();
-                        smoothScrollTo(0);
-                    }
-                }
-            }
-        } else if (scrollY >= maxScroll && e.deltaY < -15) {
-            // Scrolling UP while in footer near the bottom of room track -> smoothly re-enter Wall 4
-            if (scrollY <= maxScroll + 160) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.88, () => { isGestureLocked = false; });
-            }
-        }
-    }, { passive: false });
-
-    /* ==========================================================================
-       4. KEYBOARD CHAMBER NAVIGATION (4 Walls)
+       3. KEYBOARD CHAMBER NAVIGATION (4 Walls)
        ========================================================================== */
     window.addEventListener("keydown", (e) => {
         if (!isDesktop3D() || isGestureLocked || !track) return;
@@ -336,7 +276,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }, SWIPE_LOCK_DURATION);
     }
 
-    window.addEventListener("touchstart", (e) => {
+    const touchTarget = stage || window;
+    touchTarget.addEventListener("touchstart", (e) => {
         if (!isDesktop3D() || e.touches.length !== 1) return;
 
         // Never intercept touch on navigation drawers, dock, or headers
@@ -355,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
         touchInitiatedOnForm = !!(e.target && e.target.closest("input, select, textarea"));
     }, { passive: true });
 
-    window.addEventListener("touchmove", (e) => {
+    touchTarget.addEventListener("touchmove", (e) => {
         if (!isTrackingTouch || e.touches.length !== 1) return;
 
         touchCurrentX = e.touches[0].clientX;
@@ -367,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const absY = Math.abs(diffY);
 
         const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = track ? Math.max(1, track.offsetHeight - window.innerHeight) : 0;
+        const maxScroll = cachedMaxScroll;
 
         // When inside the 3D room, prevent background document scrolling once an intentional swipe begins
         if (scrollY < maxScroll && !touchInitiatedOnForm) {
@@ -395,7 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }, { passive: false });
 
-    window.addEventListener("touchend", (e) => {
+    touchTarget.addEventListener("touchend", (e) => {
         if (!isTrackingTouch) return;
         isTrackingTouch = false;
 
@@ -706,7 +647,9 @@ document.addEventListener("DOMContentLoaded", () => {
        8. WINDOW RESIZE HANDLER
        ========================================================================== */
     window.addEventListener("resize", () => {
+        measureTrack();
+        currentPinMode = '';
         updatePinningAndRotation();
-    });
+    }, { passive: true });
 
 });
