@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRAVAAH — Our Seniors</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=4">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=4">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="src/css/style.css?v=2.4">
+    <link rel="stylesheet" href="src/css/contactus.css">
+    <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+</head>
+<body class="subpage-body contact-page-body">
+
+    <!-- Global Cyber Background Layers -->
+    <div class="global-bg-layer subpage-bg"></div>
+    <div class="subpage-grid-overlay"></div>
+
+    <!-- =========================================================
+         COSMIC NAV WHEEL (Consistent across all pages)
+         ========================================================= -->
+    <nav class="cosmic-nav-wheel" id="cosmic-nav-wheel">
+        <div class="nav-wheel-track">
+            <div class="nav-indicator-pill" id="nav-indicator-pill"></div>
+            <div class="nav-hover-pill" id="nav-hover-pill"></div>
+
+            <a href="index.html" class="nav-item">HOME</a>
+            <div class="nav-divider"></div>
+            <a href="events.html" class="nav-item">EVENTS</a>
+            <div class="nav-divider"></div>
+            <a href="register.html" class="nav-item">REGISTER</a>
+            <div class="nav-divider"></div>
+            <a href="accommodation.html" class="nav-item">ACCOMMODATION</a>
+            <div class="nav-divider"></div>
+            <a href="photo-gallery.html" class="nav-item">PHOTO GALLERY</a>
+            <div class="nav-divider"></div>
+            <a href="sponsors.html" class="nav-item">SPONSORS</a>
+            <div class="nav-divider"></div>
+            <a href="contact.html" class="nav-item">CONTACT US</a>
+            <div class="nav-divider"></div>
+            <a href="our-seniors.html" class="nav-item active">OUR SENIORS</a>
+            <div class="nav-divider"></div>
+            <a href="profile.html" class="nav-item">PROFILE</a>
+        </div>
+        <div class="nav-wheel-glow"></div>
+    </nav>
+
+    <!-- =========================================================
+         MOBILE TOP-LEFT MENU BUTTON (PHONE VIEWPORTS ONLY)
+         ========================================================= -->
+    <button type="button" class="mobile-top-menu-btn" id="mobile-menu-trigger" aria-label="Open Side Menu">
+        <div class="top-menu-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </div>
+    </button>
+
+    <!-- =========================================================
+         MOBILE BOTTOM NAVIGATION (TECHFEST-STYLE DOCK)
+         ========================================================= -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-track">
+            <a href="index.html" class="bottom-nav-item" data-nav="home">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/>
+                    </svg>
+                </div>
+                <span class="nav-label">HOME</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="events.html" class="bottom-nav-item" data-nav="events">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </div>
+                <span class="nav-label">EVENTS</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="register.html" class="bottom-nav-item" data-nav="register">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                    </svg>
+                </div>
+                <span class="nav-label">REGISTER</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="photo-gallery.html" class="bottom-nav-item" data-nav="gallery">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </div>
+                <span class="nav-label">GALLERY</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="profile.html" class="bottom-nav-item" data-nav="profile">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <span class="nav-label">PROFILE</span>
+                <span class="nav-active-pip"></span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" aria-hidden="true"></div>
+
+    <aside class="mobile-side-menu" id="mobile-side-menu" aria-label="Mobile Directory Navigation" aria-hidden="true">
+        <div class="side-menu-header">
+            <div class="side-menu-brand">
+                <span class="side-brand-title">PRAVAAH '27</span>
+            </div>
+            <button type="button" class="side-menu-close-btn" id="mobile-menu-close" aria-label="Close Side Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="side-menu-body">
+            <nav class="side-menu-links">
+                <a href="index.html" class="side-menu-link" data-nav="home">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">HOME</span>
+                        <span class="side-link-desc">Main Gateway & Highlights</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="events.html" class="side-menu-link" data-nav="events">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">EVENTS</span>
+                        <span class="side-link-desc">Tech, Cult, Gaming & E-Cell</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="register.html" class="side-menu-link" data-nav="register">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">REGISTER</span>
+                        <span class="side-link-desc">Entry Passes & Hackathons</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="accommodation.html" class="side-menu-link" data-nav="accommodation">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">ACCOMMODATION</span>
+                        <span class="side-link-desc">Stay, Hostels & Travel</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="photo-gallery.html" class="side-menu-link" data-nav="gallery">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">PHOTO GALLERY</span>
+                        <span class="side-link-desc">Fest Archives & Memories</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="sponsors.html" class="side-menu-link" data-nav="sponsors">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">SPONSORS</span>
+                        <span class="side-link-desc">Multiverse Partners</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="contact.html" class="side-menu-link" data-nav="contact">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">CONTACT US</span>
+                        <span class="side-link-desc">Team Leads & Query Desk</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="our-seniors.html" class="side-menu-link active" data-nav="seniors">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">OUR SENIORS</span>
+                        <span class="side-link-desc">Former Leads & Mentors</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="profile.html" class="side-menu-link" data-nav="profile">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">PROFILE</span>
+                        <span class="side-link-desc">My Passport & Badges</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- =========================================================
+         MAIN CONTENT: OUR SENIORS
+         ========================================================= -->
+    <main class="subpage-main contact-main-container seniors-page-main">
+        <section class="seniors-section" id="our-seniors" aria-labelledby="seniors-heading">
+            <header class="seniors-header">
+                <h1 class="seniors-title" id="seniors-heading">Our Seniors</h1>
+                <p class="seniors-subtitle">The people who showed us the way.</p>
+            </header>
+
+            <div class="seniors-pages-wrap" id="seniors-pages-wrap">
+                <!-- SENIORS PAGE 1 -->
+                <div class="seniors-page is-active" data-seniors-page="0">
+                    <!-- GROUP PHOTO 1 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">Together</h3>
+                        <div class="group seniors-carousel">
+                            <div class="frame">
+                                <div class="seniors-slides">
+                                    <div class="seniors-slide is-active">
+                                        <span>Group photo 1</span>
+                                        <img src="assets/images/seniors/group1.webp" alt="Seniors group photo 1" decoding="async" onerror="this.remove()">
+                                    </div>
+                                    <div class="seniors-slide">
+                                        <span>Group photo 2</span>
+                                        <img src="assets/images/seniors/group2.webp" alt="Seniors group photo 2" decoding="async" onerror="this.remove()">
+                                    </div>
+                                </div>
+                                <button type="button" class="seniors-nav-btn seniors-prev-btn is-hidden" aria-label="Previous group photo" title="Previous group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m15 18-6-6 6-6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="seniors-nav-btn seniors-next-btn" aria-label="Next group photo" title="Next group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ONE PERSON -->
+                    <div class="seniors-block spotlight reveal show">
+                        <div class="ring">
+                            <div class="frame">
+                                <span>Person photo</span>
+                                <img src="assets/images/seniors/senior.webp" alt="Kandula Joji Kumar" decoding="async" onerror="this.remove()">
+                            </div>
+                        </div>
+                        <div class="info">
+                            <h3 class="seniors-block-title">KANDULA JOJI KUMAR</h3>
+                            <p><strong>CHIEF COORDINATOR</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENIORS PAGE 2 -->
+                <div class="seniors-page" data-seniors-page="1" hidden>
+                    <!-- GROUP PHOTO 2 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">SPONSORSHIP</h3>
+                        <div class="group seniors-carousel">
+                            <div class="frame">
+                                <div class="seniors-slides">
+                                    <div class="seniors-slide is-active">
+                                        <span>Group photo 3</span>
+                                        <img src="assets/images/seniors/group3.webp" alt="Seniors group photo 3" decoding="async" onerror="this.remove()">
+                                    </div>
+                                    <div class="seniors-slide">
+                                        <span>Group photo 4</span>
+                                        <img src="assets/images/seniors/group4.webp" alt="Seniors group photo 4" decoding="async" onerror="this.remove()">
+                                    </div>
+                                </div>
+                                <button type="button" class="seniors-nav-btn seniors-prev-btn is-hidden" aria-label="Previous group photo" title="Previous group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m15 18-6-6 6-6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="seniors-nav-btn seniors-next-btn" aria-label="Next group photo" title="Next group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THREE SENIOR SPOTLIGHTS SIDE BY SIDE -->
+                    <div class="seniors-block seniors-spotlight-pair seniors-spotlight-trio reveal show">
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 1</span>
+                                    <img src="assets/images/seniors/senior2.webp" alt="Vesalapu Varshitha" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">VESALAPU VARSHITHA</h3>
+                                <p><strong>SPONSORSHIP COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 2</span>
+                                    <img src="assets/images/seniors/senior3.webp" alt="Metla Dhanush Ram" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">METLA DHANUSH RAM</h3>
+                                <p><strong>SPONSORSHIP COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 3</span>
+                                    <img src="assets/images/seniors/senior_sp3.webp" alt="Reddy Raghavendra" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">REDDY RAGHAVENDRA</h3>
+                                <p><strong>TREASURER</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENIORS PAGE 3 -->
+                <div class="seniors-page" data-seniors-page="2" hidden>
+                    <!-- GROUP PHOTO 3 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">PUBLICITY</h3>
+                        <div class="group">
+                            <div class="frame">
+                                <span>Group photo 5</span>
+                                <img src="assets/images/seniors/group5.webp" alt="Publicity seniors group photo" decoding="async" onerror="this.remove()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TWO SENIOR SPOTLIGHTS SIDE BY SIDE -->
+                    <div class="seniors-block seniors-spotlight-pair reveal show">
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 1</span>
+                                    <img src="assets/images/seniors/senior4.webp" alt="Dumalwad Pavanraj Shankar" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">DUMALWAD PAVANRAJ SHANKAR</h3>
+                                <p><strong>PUBLICITY COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 2</span>
+                                    <img src="assets/images/seniors/senior5.webp" alt="Erikireddy Vaibhav Reddy" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">ERIKIREDDY VAIBHAV REDDY</h3>
+                                <p><strong>PUBLICITY COORDINATOR</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENIORS PAGE 4 -->
+                <div class="seniors-page" data-seniors-page="3" hidden>
+                    <!-- GROUP PHOTO 4 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">EVENTS</h3>
+                        <div class="group seniors-carousel">
+                            <div class="frame">
+                                <div class="seniors-slides">
+                                    <div class="seniors-slide is-active">
+                                        <span>Group photo 6</span>
+                                        <img src="assets/images/seniors/group6.webp" alt="Events seniors group photo 1" decoding="async" onerror="this.remove()">
+                                    </div>
+                                    <div class="seniors-slide">
+                                        <span>Group photo 7</span>
+                                        <img src="assets/images/seniors/group7.webp" alt="Events seniors group photo 2" decoding="async" onerror="this.remove()">
+                                    </div>
+                                    <div class="seniors-slide">
+                                        <span>Group photo 8</span>
+                                        <img src="assets/images/seniors/group8.webp" alt="Events seniors group photo 3" decoding="async" onerror="this.remove()">
+                                    </div>
+                                </div>
+                                <button type="button" class="seniors-nav-btn seniors-prev-btn is-hidden" aria-label="Previous group photo" title="Previous group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m15 18-6-6 6-6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="seniors-nav-btn seniors-next-btn" aria-label="Next group photo" title="Next group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THREE SENIOR SPOTLIGHTS SIDE BY SIDE -->
+                    <div class="seniors-block seniors-spotlight-pair seniors-spotlight-trio reveal show">
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 1</span>
+                                    <img src="assets/images/seniors/senior6.webp" alt="Venkata Vasista Yadav" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">VENKATA VASISTA YADAV</h3>
+                                <p><strong>EVENTS COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 2</span>
+                                    <img src="assets/images/seniors/senior7.webp" alt="Kinjarapu Renuka" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">KINJARAPU RENUKA</h3>
+                                <p><strong>EVENTS COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 3</span>
+                                    <img src="assets/images/seniors/senior8.webp" alt="Baman Teja" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">BAMAN TEJA</h3>
+                                <p><strong>EVENTS COORDINATOR</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENIORS PAGE 5 -->
+                <div class="seniors-page" data-seniors-page="4" hidden>
+                    <!-- GROUP PHOTO 5 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">WEBND, MEDIA AND EDITING</h3>
+                        <div class="group">
+                            <div class="frame">
+                                <span>Group photo 9</span>
+                                <img src="assets/images/seniors/group9.webp" alt="Web, Design, Media and Editing seniors group photo" decoding="async" onerror="this.remove()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THREE SENIOR SPOTLIGHTS SIDE BY SIDE -->
+                    <div class="seniors-block seniors-spotlight-pair seniors-spotlight-trio reveal show">
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 1</span>
+                                    <img src="assets/images/seniors/senior9.webp" alt="Jadhav Parmeshwar" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">JADHAV PARMESHWAR</h3>
+                                <p><strong>WEB COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 2</span>
+                                    <img src="assets/images/seniors/senior10.webp" alt="Gorli Raj Vardhan" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">GORLI RAJ VARDHAN</h3>
+                                <p><strong>DESIGN COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 3</span>
+                                    <img src="assets/images/seniors/senior11.webp" alt="Abhinav Rayala" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">ABHINAV RAYALA</h3>
+                                <p><strong>MEDIA AND EDITING COORDINATOR</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SENIORS PAGE 6 -->
+                <div class="seniors-page" data-seniors-page="5" hidden>
+                    <!-- GROUP PHOTO 6 -->
+                    <div class="seniors-block reveal show">
+                        <h3 class="seniors-block-title">HOSPITALITY AND LOGISTICS</h3>
+                        <div class="group seniors-carousel">
+                            <div class="frame">
+                                <div class="seniors-slides">
+                                    <div class="seniors-slide is-active">
+                                        <span>Group photo 10</span>
+                                        <img src="assets/images/seniors/group10.webp" alt="Seniors group photo 10" decoding="async" onerror="this.remove()">
+                                    </div>
+                                    <div class="seniors-slide">
+                                        <span>Group photo 11</span>
+                                        <img src="assets/images/seniors/group11.webp" alt="Seniors group photo 11" decoding="async" onerror="this.remove()">
+                                    </div>
+                                </div>
+                                <button type="button" class="seniors-nav-btn seniors-prev-btn is-hidden" aria-label="Previous group photo" title="Previous group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m15 18-6-6 6-6"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="seniors-nav-btn seniors-next-btn" aria-label="Next group photo" title="Next group photo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TWO SENIOR SPOTLIGHTS SIDE BY SIDE -->
+                    <div class="seniors-block seniors-spotlight-pair reveal show">
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 1</span>
+                                    <img src="assets/images/seniors/senior12.webp" alt="Mittireddi Priyavardhan Sai" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">MITTIREDDI PRIYAVARDHAN SAI</h3>
+                                <p><strong>LOGISTICS COORDINATOR</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="spotlight-card">
+                            <div class="ring">
+                                <div class="frame">
+                                    <span>Person photo 2</span>
+                                    <img src="assets/images/seniors/senior13.webp" alt="Bayana Pavan Venkata Sai" decoding="async" onerror="this.remove()">
+                                </div>
+                            </div>
+                            <div class="info">
+                                <h3 class="seniors-block-title">BAYANA PAVAN VENKATA SAI</h3>
+                                <p><strong>HOSPITALITY COORDINATOR</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Swipe / Arrow Page Switcher Bar -->
+        <div class="contact-next-page-wrap">
+            <div class="seniors-page-bar" id="seniors-page-bar">
+                <button class="seniors-page-arrow" id="seniors-page-prev" type="button" aria-label="Previous section">&#8592;</button>
+                <span class="seniors-page-text" id="seniors-page-text">Swipe, drag or click for next page</span>
+                <button class="seniors-page-arrow" id="seniors-page-next" type="button" aria-label="Next section">&#8594;</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Shared Full-Width Footer as on Home Page -->
+    <footer class="pravaah-full-footer">
+        <div class="pravaah-footer-container">
+            <div class="footer-col-brand">
+                <a href="index.html" class="footer-brand-logo-link" aria-label="Pravaah 2026 Home">
+                    <img src="assets/images/pravaah_footer_logo.png" alt="PRAVAAH" class="footer-brand-logo-img">
+                </a>
+                <a href="register.html" class="footer-btn-register">Register Now</a>
+            </div>
+            <div class="footer-col-links">
+                <h4 class="footer-col-title">Explore More</h4>
+                <ul class="footer-nav-list">
+                    <li><a href="events.html">Events</a></li>
+                    <li><a href="photo-gallery.html">Gallery</a></li>
+                    <li><a href="sponsors.html">Brochure</a></li>
+                </ul>
+            </div>
+            <div class="footer-col-contact">
+                <h4 class="footer-col-title">Reach Out to Us</h4>
+                <ul class="footer-nav-list">
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="our-seniors.html">Our Seniors</a></li>
+                </ul>
+                <div class="footer-social-row">
+                    <a href="https://www.instagram.com/iitbbs.pravaah/?hl=en" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/company/pravaah-iit-bhubaneswar/posts/?feedView=all" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a href="https://youtube.com/@pravaahiitbbs?si=9zFAqSFCleCCECZ_" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="YouTube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom-divider"></div>
+        <div class="footer-bottom-credits">
+            <span class="credits-brand">@PRAVAAH'27 IIT BHUBANESWAR</span>
+            <span class="credits-separator">|</span>
+            <span class="credits-team">MADE WITH 💜 BY WEB TEAM</span>
+        </div>
+    </footer>
+
+    <script src="src/js/glitch-nav.js"></script>
+    <script src="src/js/contact.js"></script>
+</body>
+</html>

@@ -341,7 +341,7 @@
                 if (href.includes('events')) theme = 'portals';
                 else if (href.includes('photo-gallery')) theme = 'gallery';
                 else if (href.includes('register')) theme = 'calendar';
-                else if (href.includes('accommodation') || href.includes('contact')) theme = 'team';
+                else if (href.includes('accommodation') || href.includes('contact') || href.includes('our-seniors')) theme = 'team';
                 else if (href.includes('sponsors')) theme = 'about';
                 wheel.setAttribute('data-active-theme', theme);
             }
@@ -360,10 +360,15 @@
             }
 
             function showHoverPill(item) {
+                if (!item) return;
                 const activeNav = getActiveNav();
-                if (item === activeNav) {
-                    hideHoverPill();
-                    return;
+                const indicatorPill = document.getElementById('nav-indicator-pill');
+                navTrack.querySelectorAll('.nav-item.is-hovered').forEach(el => {
+                    if (el !== item) el.classList.remove('is-hovered');
+                });
+                item.classList.add('is-hovered');
+                if (indicatorPill) {
+                    indicatorPill.style.opacity = item === activeNav ? '0' : '1';
                 }
                 hoverPill.style.left = `${item.offsetLeft}px`;
                 hoverPill.style.width = `${item.offsetWidth}px`;
@@ -372,12 +377,22 @@
             }
 
             function hideHoverPill() {
+                const indicatorPill = document.getElementById('nav-indicator-pill');
+                navTrack.querySelectorAll('.nav-item.is-hovered').forEach(el => {
+                    el.classList.remove('is-hovered');
+                });
+                if (indicatorPill) {
+                    indicatorPill.style.opacity = '1';
+                }
                 hoverPill.classList.remove('active-hover');
                 hoverPill.style.opacity = '0';
             }
 
             updateNavPill();
             setTimeout(updateNavPill, 120);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(updateNavPill).catch(() => {});
+            }
             window.addEventListener('resize', () => {
                 updateNavPill();
                 hideHoverPill();
@@ -514,7 +529,7 @@
                     }
                 });
 
-                const subpages = ['accommodation.html', 'sponsors.html', 'contact.html', 'become-sponsor.html'];
+                const subpages = ['accommodation.html', 'sponsors.html', 'contact.html', 'our-seniors.html', 'become-sponsor.html'];
                 menuTriggers.forEach(btn => {
                     if (subpages.includes(normalizedPath)) {
                         btn.classList.add('has-active-subpage');
