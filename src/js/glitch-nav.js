@@ -104,8 +104,8 @@
     let glitchOverlay = null;
     let isNavigating = false;
     let loaderFaded = false;
-    const REQUIRED_LOADER_DURATION = 0;
-    const TRANSIT_FADE_IN_MS = 0;
+    const REQUIRED_LOADER_DURATION = 1500;
+    const TRANSIT_FADE_IN_MS = 260;
 
     function triggerGlitch() {
         // Lightweight title glitch without injecting 24 DOM shards
@@ -122,48 +122,107 @@
 
     function revealDestination() {
         if (loaderFaded) return;
-        loaderFaded = true;
 
-        try {
-            sessionStorage.removeItem('pravaahPortalTransit');
-            sessionStorage.removeItem('pravaahTransitStartTime');
-        } catch (e) {}
+        const elapsedTime = Date.now() - startTime;
+        const remainingTime = isTransitArrival ? Math.max(0, REQUIRED_LOADER_DURATION - elapsedTime) : 0;
 
-        document.documentElement.classList.remove('pravaah-transit-active');
-        if (pageLoader) {
-            pageLoader.classList.remove('loader-instant', 'loader-active');
-        }
-        if (!isHomePage) {
-            triggerGlitch();
-        }
+        setTimeout(() => {
+            if (loaderFaded) return;
+            loaderFaded = true;
+
+            try {
+                sessionStorage.removeItem('pravaahPortalTransit');
+                sessionStorage.removeItem('pravaahTransitStartTime');
+            } catch (e) {}
+
+            document.documentElement.classList.remove('pravaah-transit-active');
+
+            const wasLoaderActive = pageLoader && pageLoader.classList.contains('loader-active');
+            if (pageLoader) {
+                pageLoader.classList.remove('loader-instant', 'loader-active');
+            }
+
+            if (!isHomePage) {
+                if (wasLoaderActive) {
+                    setTimeout(() => {
+                        triggerGlitch();
+                    }, 100);
+                } else {
+                    triggerGlitch();
+                }
+            }
+        }, remainingTime);
     }
 
     function navigateTo(href) {
         if (!href || isNavigating) return;
         isNavigating = true;
 
+        if (!pageLoader && document.body) {
+            pageLoader = ensurePageLoader();
+        }
+
+        if (pageLoader) {
+            const ringGroup = pageLoader.querySelector('.dotted-ring-group');
+            const dotContainer = pageLoader.querySelector('.circular-dotted-loader-container');
+            if (ringGroup) ringGroup.style.animationDelay = '';
+            if (dotContainer) dotContainer.style.animationDelay = '';
+
+            pageLoader.classList.remove('loader-instant');
+            void pageLoader.offsetWidth;
+            pageLoader.classList.add('loader-active');
+        }
+
         try {
             sessionStorage.setItem('portalEntered', 'true');
-            sessionStorage.removeItem('pravaahPortalTransit');
-            sessionStorage.removeItem('pravaahTransitStartTime');
+            sessionStorage.setItem('pravaahPortalTransit', 'true');
+            sessionStorage.setItem('pravaahTransitStartTime', Date.now().toString());
         } catch (err) {}
 
-        window.location.href = href;
+        setTimeout(() => {
+            window.location.href = href;
+        }, TRANSIT_FADE_IN_MS);
     }
 
     window.pravaahNavigateTo = navigateTo;
 
+    // Mount loader immediately when body is ready so transit arrival has zero flash
     runWhenBodyReady(() => {
+        pageLoader = ensurePageLoader();
+
         if (isHomePage) {
             document.body.classList.add('pravaah-home');
         } else {
             document.body.classList.add('pravaah-subpage');
         }
-        document.documentElement.classList.remove('pravaah-transit-active');
+
+        if (isTransitArrival && pageLoader) {
+            const elapsed = Math.max(0, Date.now() - startTime);
+            const ringGroup = pageLoader.querySelector('.dotted-ring-group');
+            const dotContainer = pageLoader.querySelector('.circular-dotted-loader-container');
+            if (ringGroup) ringGroup.style.animationDelay = `-${elapsed % 1500}ms`;
+            if (dotContainer) dotContainer.style.animationDelay = `-${elapsed % 3000}ms`;
+
+            pageLoader.classList.add('loader-instant', 'loader-active');
+            requestAnimationFrame(() => {
+                pageLoader.classList.remove('loader-instant');
+                document.documentElement.classList.remove('pravaah-transit-active');
+            });
+        } else {
+            document.documentElement.classList.remove('pravaah-transit-active');
+        }
     });
 
     runWhenDomReady(() => {
-        revealDestination();
+        if (!pageLoader) pageLoader = ensurePageLoader();
+
+        // Connect fade out to page load readiness + 1.5s total minimum duration
+        if (document.readyState === 'complete') {
+            revealDestination();
+        } else {
+            window.addEventListener('load', revealDestination, { once: true });
+            setTimeout(revealDestination, 2500);
+        }
 
         // Attach single delegated navigation handler for all internal links
         function processLinkClick(link, e) {

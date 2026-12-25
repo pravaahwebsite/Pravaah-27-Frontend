@@ -32,6 +32,7 @@
     return THUMB_BASE + encodeURIComponent(filename.replace(/\.[^.]+$/, '.jpg'));
   }
   var openPhoto = function () {};
+  var setHlHeadingOpen = function () {}; // set by initHighlights: show/hide "Highlights of 2K26" heading
 
   initNav();
   initCalendar();
@@ -501,11 +502,14 @@
      Highlights: 3D photo ring (CSS 3D, drag / swipe / scroll / arrows)
      ========================================================= */
   function initHighlights() {
-    // Heading flies out of the photo globe and opens from its centre each time the section scrolls into view
+    // Heading flies out of the photo globe and opens from its centre only after the photos arrive at the centre position
     (function () {
       var h = document.getElementById('hl-heading');
       if (!h) return;
+      var isOpen = false;
       function play() {
+        if (isOpen) return;
+        isOpen = true;
         var hr = h.getBoundingClientRect();
         var p = globeScreenPos ? globeScreenPos() : null;
         var ox = p ? p.x - (hr.left + hr.width / 2) : 0;
@@ -514,12 +518,16 @@
         h.style.setProperty('--oy', oy.toFixed(1) + 'px');
         h.classList.remove('open'); void h.offsetWidth; h.classList.add('open');
       }
-      if (!('IntersectionObserver' in window)) { h.classList.add('open'); return; }
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) play(); else h.classList.remove('open');
-        });
-      }, { threshold: 0.35 }).observe(document.getElementById('highlights'));
+      function hide() {
+        if (!isOpen) return;
+        isOpen = false;
+        h.classList.remove('open');
+      }
+      setHlHeadingOpen = function (open) {
+        if (open) play(); else hide();
+      };
+      // Without Three.js, show heading immediately on the fallback photo grid
+      if (!window.THREE) play();
     })();
     var stage = document.getElementById('stage');
     var lb = document.getElementById('lightbox');
@@ -567,7 +575,7 @@
         antialias: !mobile && dpr <= 1.5,
         powerPreference: 'high-performance'
       });
-    } catch (err) { return; }
+    } catch (err) { setHlHeadingOpen(true); return; }
 
     var TOTAL = 300;
     var TAU = Math.PI * 2;
@@ -1037,6 +1045,10 @@
           capEl.style.opacity = visStr;
         }
       }
+
+      // Show "Highlights of 2K26" only after the orbiting pictures have arrived at the centre position
+      if (travel >= 0.96) setHlHeadingOpen(true);
+      else if (travel < 0.88) setHlHeadingOpen(false);
     }
 
     /* ---------- layout ----------
