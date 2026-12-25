@@ -342,53 +342,78 @@
             <div class="dial-orbit o3" aria-hidden="true"></div>
             <svg class="dial-clock" viewBox="-100 -100 200 200" aria-hidden="true">
               <defs>
-                <radialGradient id="sun-halo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#b04dff" stop-opacity="0.55"/>
-                  <stop offset="55%" stop-color="#b04dff" stop-opacity="0.16"/>
-                  <stop offset="100%" stop-color="#b04dff" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="sun-fill" x1="0" y1="-1" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#9466ff"/>
-                  <stop offset="100%" stop-color="#ff45a8"/>
+                <linearGradient id="dial-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38e8ff"/>
+                  <stop offset="32%" stop-color="#22d3ee"/>
+                  <stop offset="68%" stop-color="#8b5cf6"/>
+                  <stop offset="100%" stop-color="#c084fc"/>
                 </linearGradient>
-                <mask id="sun-stripes">
-                  <rect x="-30" y="-30" width="60" height="60" fill="#fff"/>
-                  <rect x="-30" y="3" width="60" height="2" fill="#000"/>
-                  <rect x="-30" y="8" width="60" height="2.6" fill="#000"/>
-                  <rect x="-30" y="13.5" width="60" height="3.2" fill="#000"/>
-                  <rect x="-30" y="19.5" width="60" height="4" fill="#000"/>
-                </mask>
+                <linearGradient id="dial-ring-grad-soft" x1="15%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.78"/>
+                  <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0.72"/>
+                </linearGradient>
+                <linearGradient id="dial-track-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.45"/>
+                  <stop offset="55%" stop-color="#64748b" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#a855f7" stop-opacity="0.42"/>
+                </linearGradient>
+                <radialGradient id="dial-core-fill" cx="50%" cy="46%" r="54%">
+                  <stop offset="0%" stop-color="#3b518c" stop-opacity="0.44"/>
+                  <stop offset="68%" stop-color="#192145" stop-opacity="0.58"/>
+                  <stop offset="100%" stop-color="#0b0f26" stop-opacity="0.72"/>
+                </radialGradient>
+                <radialGradient id="dial-core-halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.16"/>
+                  <stop offset="58%" stop-color="#7c3aed" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#05030f" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="dial-needle-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff99cc"/>
+                  <stop offset="55%" stop-color="#ff3b9a"/>
+                  <stop offset="100%" stop-color="#ec4899"/>
+                </linearGradient>
                 <radialGradient id="tip-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#ff9bdc" stop-opacity="1"/>
-                  <stop offset="45%" stop-color="#d500f9" stop-opacity="0.55"/>
-                  <stop offset="100%" stop-color="#d500f9" stop-opacity="0"/>
+                  <stop offset="0%" stop-color="#ffb3da" stop-opacity="1"/>
+                  <stop offset="45%" stop-color="#ff2e93" stop-opacity="0.58"/>
+                  <stop offset="100%" stop-color="#ff2e93" stop-opacity="0"/>
                 </radialGradient>
               </defs>
-              <circle cx="0" cy="0" r="68" fill="url(#sun-halo)"/>
-              <circle cx="0" cy="0" r="26.8" fill="url(#sun-fill)" mask="url(#sun-stripes)"/>
-              <g id="clock-ticks" stroke="#c4b2ff" stroke-linecap="round"></g>
-              <g id="clock-hour">
-                <line x1="0" y1="2" x2="0" y2="-22" stroke="#7c4dff" stroke-width="5.5" stroke-opacity="0.32" stroke-linecap="round"/>
-                <line x1="0" y1="2" x2="0" y2="-22" stroke="#d9c9ff" stroke-width="2" stroke-linecap="round"/>
+              <!-- Outer luminous double-ring bezel -->
+              <circle cx="0" cy="0" r="97.5" fill="none" stroke="url(#dial-ring-grad)" stroke-width="4.2" stroke-opacity="0.22"/>
+              <circle cx="0" cy="0" r="97.5" fill="none" stroke="url(#dial-ring-grad)" stroke-width="1.65" stroke-opacity="0.95"/>
+              <circle cx="0" cy="0" r="93.2" fill="none" stroke="url(#dial-ring-grad-soft)" stroke-width="0.8"/>
+              <!-- Inner divider rings around date ring and tick band -->
+              <circle cx="0" cy="0" r="69.5" fill="none" stroke="url(#dial-track-grad)" stroke-width="0.75"/>
+              <circle cx="0" cy="0" r="63" fill="none" stroke="rgba(148, 163, 224, 0.24)" stroke-width="0.55"/>
+              <!-- Inner ambient halo & translucent glass orb -->
+              <circle cx="0" cy="0" r="64" fill="url(#dial-core-halo)"/>
+              <circle cx="0" cy="0" r="39.5" fill="url(#dial-core-fill)" stroke="url(#dial-ring-grad-soft)" stroke-width="1.15"/>
+              <circle cx="0" cy="0" r="36.2" fill="none" stroke="rgba(148, 163, 235, 0.16)" stroke-width="0.55"/>
+              <!-- Delicate intersecting orbital ellipses inside core -->
+              <g fill="none" stroke="#9aa8f8" stroke-width="0.65" stroke-opacity="0.32">
+                <ellipse cx="0" cy="0" rx="28" ry="11" transform="rotate(-28)"/>
+                <ellipse cx="0" cy="0" rx="28" ry="11" transform="rotate(28)"/>
               </g>
-              <g id="clock-min">
-                <line x1="0" y1="2" x2="0" y2="-37" stroke="#b57bff" stroke-width="4.5" stroke-opacity="0.32" stroke-linecap="round"/>
-                <line x1="0" y1="2" x2="0" y2="-37" stroke="#f6efff" stroke-width="1.3" stroke-linecap="round"/>
-              </g>
+              <!-- 60 radial tick marks -->
+              <g id="clock-ticks" stroke="#a5b4fc" stroke-linecap="round"></g>
+              <!-- Glowing pink date pointer needle -->
               <g id="clock-date">
-                <line x1="0" y1="2" x2="0" y2="-74" stroke="#d500f9" stroke-width="5" stroke-opacity="0.35" stroke-linecap="round"/>
-                <line x1="0" y1="2" x2="0" y2="-74" stroke="#ff7ad9" stroke-width="1.4" stroke-linecap="round"/>
-                <circle cx="0" cy="-74" r="6.5" fill="url(#tip-glow)"/>
-                <circle cx="0" cy="-74" r="1.8" fill="#ffe6fa"/>
+                <line x1="0" y1="-39.5" x2="0" y2="-73.5" stroke="#ff2a85" stroke-width="4.8" stroke-opacity="0.38" stroke-linecap="round"/>
+                <line x1="0" y1="-39.5" x2="0" y2="-73.5" stroke="url(#dial-needle-grad)" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="0" cy="-73.5" r="5.5" fill="url(#tip-glow)"/>
+                <circle cx="0" cy="-73.5" r="1.7" fill="#ffd6eb"/>
               </g>
-              <circle cx="0" cy="0" r="6" fill="url(#tip-glow)" opacity="0.65"/>
-              <circle cx="0" cy="0" r="2.2" fill="#ffffff"/>
             </svg>
+            <div class="dial-center" id="dial-center" aria-live="polite">
+              <div class="dial-center-date" id="dial-center-date">15 JAN 2026</div>
+              <div class="dial-center-sub" id="dial-center-sub">THURSDAY &bull; DAY 1</div>
+            </div>
             <div class="days" id="days"></div>
           </div>
           <div class="dial-ctrl">
             <button class="cal-arrow" id="cal-prev" type="button" aria-label="Previous day">&#8592;</button>
-            <span>Drag the ring to spin &middot; click a date to aim the hand</span>
+            <span class="dial-hint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>CLICK OR DRAG DIAL TO SELECT DATE</span>
             <button class="cal-arrow" id="cal-next" type="button" aria-label="Next day">&#8594;</button>
           </div>
         </div>
@@ -399,14 +424,16 @@
         <div class="cal-details">
           <button type="button" class="cal-count" id="cal-count" aria-live="polite" aria-label="View events for this month"></button>
           <div class="hud" id="hud">
-            <p class="hud-tag" id="hud-tag"></p>
-            <p class="hud-date" id="hud-date"></p>
-            <p class="hud-name" id="hud-name"></p>
-            <p class="hud-meta" id="hud-meta"></p>
+            <div class="ev-panel-head">
+              <h3 class="ev-panel-title" id="hud-date">15 JAN &bull; EVENTS</h3>
+              <span class="ev-panel-count" id="hud-tag">3 EVENTS SCHEDULED</span>
+            </div>
+            <div class="ev-list" id="hud-list"></div>
           </div>
           <div class="cal-legend" aria-hidden="true">
-            <span class="cal-key"><i class="dot event"></i>Glowing dates have events</span>
-            <span class="cal-key"><i class="dot active"></i>Selected by clock hand</span>
+            <span class="cal-key"><i class="dot cultural"></i>Cultural</span>
+            <span class="cal-key"><i class="dot technical"></i>Technical</span>
+            <span class="cal-key"><i class="dot mega"></i>Megashow</span>
           </div>
         </div>
       </div>

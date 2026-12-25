@@ -110,9 +110,17 @@
     var CAL_YEAR = 2026;
     var MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN'];
     var FULL = ['January', 'February', 'March', 'April', 'May', 'June'];
+    var WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
     var EVENTS = {
-      '2026-01-15': 'Event name goes here',
-      '2026-01-26': 'Event name goes here'
+      '2026-01-15': [
+        { name: 'Fest Inauguration', time: '10:00 AM', venue: 'Main Auditorium', category: 'cultural', badge: 'CULTURAL', action: 'View Details', href: 'events.html', dayLabel: 'DAY 1' },
+        { name: 'Robo-Strike 2.0', time: '01:30 PM', venue: 'Tech Pavilion', category: 'technical', badge: 'TECHNICAL', action: 'Register', href: 'register.html' },
+        { name: 'Cosmic Concert', time: '05:30 PM', venue: 'Open Air Arena', category: 'mega', badge: 'MEGA EVENT', action: 'Book Ticket', href: 'register.html' }
+      ],
+      '2026-01-16': [
+        { name: 'Tech Workshop', time: '11:00 AM', venue: 'Tech Pavilion', category: 'technical', badge: 'TECHNICAL', action: 'Register', href: 'register.html', dayLabel: 'DAY 2' }
+      ],
+      '2026-01-26': { name: 'Event name goes here', time: 'TBA', venue: 'Main Campus', category: 'cultural', badge: 'CULTURAL', action: 'View Details', href: 'events.html' }
     };
 
     var tabs = document.getElementById('tabs');
@@ -120,11 +128,12 @@
     var cal = document.getElementById('cal');
     var dial = document.getElementById('dial');
     var daysEl = document.getElementById('days');
+    var dialCenterDate = document.getElementById('dial-center-date');
+    var dialCenterSub = document.getElementById('dial-center-sub');
     var hud = document.getElementById('hud');
     var hudTag = document.getElementById('hud-tag');
     var hudDate = document.getElementById('hud-date');
-    var hudName = document.getElementById('hud-name');
-    var hudMeta = document.getElementById('hud-meta');
+    var hudList = document.getElementById('hud-list');
     var calCountEl = document.getElementById('cal-count');
     var floatBackdrop = document.getElementById('cal-float-backdrop');
     var floatCard = document.getElementById('cal-float');
@@ -134,36 +143,28 @@
     var floatClose = document.getElementById('cal-float-close');
     var mobileCalMQ = window.matchMedia('(max-width: 900px)');
     var clockTicksEl = document.getElementById('clock-ticks');
-    var clockHourEl = document.getElementById('clock-hour');
-    var clockMinEl = document.getElementById('clock-min');
     var clockDateEl = document.getElementById('clock-date');
 
-    // Build 60 clock ticks inside the dial SVG and sync real local time hands
+    // Build 60 clock ticks inside the dial SVG
     if (clockTicksEl) {
       var svgNS = 'http://www.w3.org/2000/svg';
       for (var tk = 0; tk < 60; tk++) {
         var an = tk / 60 * Math.PI * 2;
-        var r1 = tk % 5 === 0 ? 40.2 : 43.5, r2 = 46.9;
+        var isQuarter = tk % 15 === 0;
+        var isMajor = tk % 5 === 0;
+        var r1 = isQuarter ? 42.5 : (isMajor ? 45 : 48.2);
+        var r2 = isQuarter ? 59.5 : (isMajor ? 57.5 : 55.2);
         var line = document.createElementNS(svgNS, 'line');
         line.setAttribute('x1', (Math.sin(an) * r1).toFixed(2));
         line.setAttribute('y1', (-Math.cos(an) * r1).toFixed(2));
         line.setAttribute('x2', (Math.sin(an) * r2).toFixed(2));
         line.setAttribute('y2', (-Math.cos(an) * r2).toFixed(2));
-        line.setAttribute('stroke-width', tk % 5 === 0 ? '1.1' : '0.65');
-        line.setAttribute('stroke-opacity', tk % 5 === 0 ? '0.9' : '0.55');
+        line.setAttribute('stroke', isQuarter ? '#c4b5fd' : (isMajor ? '#a78bfa' : '#8b98c9'));
+        line.setAttribute('stroke-width', isQuarter ? '1.35' : (isMajor ? '1.1' : '0.65'));
+        line.setAttribute('stroke-opacity', isQuarter ? '0.96' : (isMajor ? '0.88' : '0.52'));
         clockTicksEl.appendChild(line);
       }
     }
-    function syncRealClock() {
-      if (!clockHourEl || !clockMinEl) return;
-      var now = new Date();
-      var m = now.getMinutes() + now.getSeconds() / 60;
-      var h = (now.getHours() % 12) + m / 60;
-      clockMinEl.setAttribute('transform', 'rotate(' + (m / 60 * 360).toFixed(2) + ')');
-      clockHourEl.setAttribute('transform', 'rotate(' + (h / 12 * 360).toFixed(2) + ')');
-    }
-    syncRealClock();
-    setInterval(syncRealClock, 1000);
 
     /* Two angles drive everything (degrees, clockwise from 12 o'clock):
        rot  = how far the ring of dates has been spun
@@ -190,21 +191,102 @@
     function nodeAngle(d) { return (d - 1) * step + rot; }
     function nearest(t, ref) { return t + Math.round((ref - t) / 360) * 360; }   // same angle, closest turn to ref
 
+    var CLOCK_ICON_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    var PIN_ICON_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+
+    function categoryFor(ev, idx) {
+      if (ev && ev.category) return ev.category;
+      var fallbacks = ['cultural', 'technical', 'mega'];
+      return fallbacks[idx % fallbacks.length];
+    }
+
+    function badgeFor(cat, ev) {
+      if (ev && ev.badge) return ev.badge;
+      if (cat === 'technical') return 'TECHNICAL';
+      if (cat === 'mega') return 'MEGA EVENT';
+      return 'CULTURAL';
+    }
+
+    function actionFor(cat, ev) {
+      if (ev && ev.action) return { label: ev.action, href: ev.href || 'events.html' };
+      if (cat === 'technical') return { label: 'Register', href: 'register.html' };
+      if (cat === 'mega') return { label: 'Book Ticket', href: 'register.html' };
+      return { label: 'View Details', href: 'events.html' };
+    }
+
     function showHud(d, animate) {
       var list = eventsOn(d);
-      var ev = list.length ? list[0] : null;
-      hud.classList.toggle('event', !!ev);
-      hudTag.textContent = ev ? (list.length > 1 ? list.length + ' Events' : 'Target locked') : 'Scanning';
-      hudDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
-      if (ev) {
-        hudName.textContent = list.map(function (item) { return item.name; }).join('  \u00B7  ');
-        hudMeta.textContent = list.length === 1
-          ? ([ev.time, ev.venue].filter(Boolean).join('  \u00B7  ') || ev.about || 'Details coming soon')
-          : '';
-      } else {
-        hudName.textContent = hasEvents ? 'No event on this date' : 'No events announced for this month yet.';
-        hudMeta.textContent = hasEvents ? 'Spin the ring to find the glowing dates.' : '';
+      var wd = WEEKDAYS[new Date(CAL_YEAR, monthIdx, d).getDay()];
+      var dayLabel = list.reduce(function (found, item) { return found || item.dayLabel || ''; }, '');
+      if (dialCenterDate) dialCenterDate.textContent = d + ' ' + MONTHS[monthIdx] + ' ' + CAL_YEAR;
+      if (dialCenterSub) dialCenterSub.textContent = dayLabel ? (wd + ' \u2022 ' + dayLabel) : wd;
+
+      hud.classList.toggle('event', list.length > 0);
+      if (hudDate) hudDate.textContent = d + ' ' + MONTHS[monthIdx] + ' \u2022 EVENTS';
+      if (hudTag) {
+        hudTag.textContent = list.length
+          ? (list.length + (list.length === 1 ? ' EVENT SCHEDULED' : ' EVENTS SCHEDULED'))
+          : '0 EVENTS SCHEDULED';
       }
+
+      if (hudList) {
+        hudList.innerHTML = '';
+        if (list.length) {
+          list.forEach(function (ev, idx) {
+            var cat = categoryFor(ev, idx);
+            var act = actionFor(cat, ev);
+            var card = document.createElement('article');
+            card.className = 'ev-card cat-' + cat;
+
+            var top = document.createElement('div');
+            top.className = 'ev-card-top';
+            var timeEl = document.createElement('span');
+            timeEl.className = 'ev-card-time';
+            timeEl.innerHTML = CLOCK_ICON_SVG + '<span></span>';
+            timeEl.querySelector('span').textContent = ev.time || 'TBA';
+            var badge = document.createElement('span');
+            badge.className = 'ev-card-badge';
+            badge.textContent = badgeFor(cat, ev);
+            top.appendChild(timeEl);
+            top.appendChild(badge);
+
+            var title = document.createElement('h4');
+            title.className = 'ev-card-title';
+            title.textContent = ev.name;
+
+            var bottom = document.createElement('div');
+            bottom.className = 'ev-card-bottom';
+            var venueEl = document.createElement('span');
+            venueEl.className = 'ev-card-venue';
+            venueEl.innerHTML = PIN_ICON_SVG + '<span></span>';
+            venueEl.querySelector('span').textContent = ev.venue || ev.about || 'Details coming soon';
+            var btn = document.createElement('a');
+            btn.className = 'ev-card-btn';
+            btn.href = act.href;
+            btn.textContent = act.label;
+            bottom.appendChild(venueEl);
+            bottom.appendChild(btn);
+
+            card.appendChild(top);
+            card.appendChild(title);
+            card.appendChild(bottom);
+            hudList.appendChild(card);
+          });
+        } else {
+          var emptyCard = document.createElement('article');
+          emptyCard.className = 'ev-card ev-card--empty';
+          var emptyTitle = document.createElement('h4');
+          emptyTitle.className = 'ev-card-title';
+          emptyTitle.textContent = hasEvents ? 'No events on this date' : 'No events announced yet';
+          var emptyVenue = document.createElement('span');
+          emptyVenue.className = 'ev-card-venue';
+          emptyVenue.textContent = hasEvents ? 'Click or drag the dial to select a glowing date.' : 'Check back soon for the full schedule.';
+          emptyCard.appendChild(emptyTitle);
+          emptyCard.appendChild(emptyVenue);
+          hudList.appendChild(emptyCard);
+        }
+      }
+
       if (animate && !reduceMotion) {
         hud.classList.remove('swap');
         void hud.offsetWidth; // restart the fade-in
@@ -441,7 +523,7 @@
         monthEventCount += evList.length;
         var el = document.createElement('button');
         el.type = 'button';
-        el.className = 'node' + (ev ? ' event' : '');
+        el.className = 'node' + (ev ? ' event cat-' + categoryFor(ev, 0) : '');
         el.setAttribute('aria-label', d + ' ' + FULL[mi] + (ev ? ': ' + ev.name : ''));
         if (!ev) el.tabIndex = -1;
         else if (!firstEvent) firstEvent = d;
@@ -496,6 +578,109 @@
     window.addEventListener('load', moveGlow);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveGlow);
     render(0, false);
+
+    // Match Highlights' exact scroll architecture: keep the calendar position:fixed at dead centre
+    // with ZERO position toggling (eliminates every vertical jump/jitter while scrolling),
+    // ease zoom scale smoothly with dt-based curve, and scroll it upward with `excess` once passed.
+    var calSection = document.getElementById('calendar');
+    var calWrap = calSection ? calSection.querySelector('.cal-wrap') : null;
+    if (calSection && calWrap && !reduceMotion) {
+      var endScroll = 0, measured = false, zoomRaf = 0, isPinned = false;
+      var pCur = 0, pTarget = 0, lastTs = 0, lastExcess = -1;
+      function measureCalScroll() {
+        var vh = window.innerHeight || 1;
+        if (isPinned) {
+          calWrap.classList.remove('cal-zoom-fixed');
+          isPinned = false;
+        }
+        calWrap.style.transform = '';
+        calWrap.style.visibility = '';
+        calSection.style.height = '';
+        var sr = calSection.getBoundingClientRect();
+        if (sr.height <= 0) return false;
+        calSection.style.height = sr.height + 'px';
+        var wr = calWrap.getBoundingClientRect();
+        var wrapCenterDoc = wr.top + window.scrollY + wr.height / 2;
+        endScroll = Math.max(1, wrapCenterDoc - vh / 2);
+        calWrap.classList.add('cal-zoom-fixed');
+        isPinned = true;
+        measured = true;
+        return true;
+      }
+      function applyCalZoom(y, p) {
+        var vh = window.innerHeight || 1;
+        var excess = Math.max(0, y - endScroll);
+        if (excess > vh * 1.4) {
+          calWrap.style.visibility = 'hidden';
+          calWrap.style.pointerEvents = 'none';
+          return;
+        }
+        calWrap.style.visibility = 'visible';
+        var dist = (1 - p) * 300 + 34;
+        var scale = 34 / dist;
+        var opacity = p <= 0.01 ? 0 : Math.min(1, p * 2.5);
+        var tx = excess > 0
+          ? 'translate3d(-50%, calc(-50% - ' + excess.toFixed(1) + 'px), 0) scale(' + scale.toFixed(4) + ')'
+          : 'translate3d(-50%, -50%, 0) scale(' + scale.toFixed(4) + ')';
+        calWrap.style.transform = tx;
+        calWrap.style.opacity = opacity.toFixed(3);
+        calWrap.style.pointerEvents = p >= 0.9 ? 'auto' : 'none';
+        lastExcess = excess;
+      }
+      function stepCalZoom(ts) {
+        zoomRaf = 0;
+        if (calSection.offsetHeight <= 0) return;
+        if (!measured && !measureCalScroll()) return;
+        var dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+        lastTs = ts;
+        var y = window.scrollY;
+        pTarget = Math.max(0, Math.min(1, y / endScroll));
+        var ease = 1 - Math.pow(0.02, dt);
+        pCur += (pTarget - pCur) * ease;
+        var done = Math.abs(pTarget - pCur) < 0.0008;
+        if (done) pCur = pTarget;
+        applyCalZoom(y, pCur);
+        if (!done) {
+          zoomRaf = requestAnimationFrame(stepCalZoom);
+        } else {
+          lastTs = 0;
+        }
+      }
+      function onCalScroll() {
+        if (calSection.offsetHeight <= 0) return;
+        if (!measured && !measureCalScroll()) return;
+        var y = window.scrollY;
+        pTarget = Math.max(0, Math.min(1, y / endScroll));
+        var excess = Math.max(0, y - endScroll);
+        if (excess !== lastExcess) applyCalZoom(y, pCur);
+        if (!zoomRaf) {
+          lastTs = performance.now();
+          zoomRaf = requestAnimationFrame(stepCalZoom);
+        }
+      }
+      function resetCalMeasure() {
+        if (!measureCalScroll()) return;
+        var y = window.scrollY;
+        pTarget = Math.max(0, Math.min(1, y / endScroll));
+        pCur = pTarget;
+        lastTs = 0;
+        lastExcess = -1;
+        applyCalZoom(y, pCur);
+      }
+      window.addEventListener('scroll', onCalScroll, { passive: true });
+      window.addEventListener('resize', resetCalMeasure, { passive: true });
+      window.addEventListener('load', resetCalMeasure);
+      if (document.body) {
+        new MutationObserver(function () {
+          if (!measured && calSection.offsetHeight > 0) resetCalMeasure();
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+      if (measureCalScroll()) {
+        pTarget = Math.max(0, Math.min(1, window.scrollY / endScroll));
+        pCur = pTarget;
+        applyCalZoom(window.scrollY, pCur);
+      }
+    }
   }
 
   /* =========================================================
