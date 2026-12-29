@@ -32,9 +32,11 @@
   }
 
   function pinIcon(p, selected, live, index) {
+    const pin = `<div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}`;
     return L.divIcon({
       className: "", iconSize: [34, 34], iconAnchor: [17, 34],
-      html: `<div class="pinwrap"${index == null ? "" : ` style="--i:${index}"`}><div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}</div>`
+      html: index == null ? `<div class="pinwrap">${pin}</div>`
+        : `<div class="pinwrap" style="--i:${index}"><div class="cm-detail${selected ? " cm-picked" : ""}${live ? " cm-ongoing" : ""}"><div class="cm-symbol${selected ? " cm-selected" : ""}">${pin}</div><span class="cm-place-name" aria-hidden="true">${esc(p.name)}</span></div></div>`
     });
   }
 
@@ -76,6 +78,39 @@
   }
   const campusBounds = () => L.latLngBounds(HAS_CAMPUS ? CAMPUS.bounds : PLACES.map((p) => [p.lat, p.lng])).pad(HAS_CAMPUS ? 0 : 0.3);
 
+  // Rotate in Web Mercator pixels. Leaflet still handles every screen gesture
+  // in its normal axes. Only display coordinates pass through this transform.
+  const identity = (point) => point;
+  function portraitView(space) {
+    const crs = L.CRS.EPSG3857, pivot = crs.latLngToPoint(campusBounds().getCenter(), 16);
+    const relative = (ll) => crs.latLngToPoint(L.latLng(ll), 16).subtract(pivot);
+    const points = [...CAMPUS.boundary, ...CAMPUS.areas, ...CAMPUS.buildings,
+      ...CAMPUS.roads.map(r => r.p)].flat().concat(PLACES.map(p => [p.lat, p.lng])).map(relative);
+    let best = 0, angle, corners;
+    for (let degrees = 0; degrees < 180; degrees++) {
+      const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      for (const p of points) {
+        const x = c * p.x - s * p.y, y = s * p.x + c * p.y;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      const scale = Math.min(space.x / (right - left), space.y / (bottom - top));
+      if (bottom - top > right - left && scale > best) {
+        best = scale;
+        angle = a;
+        corners = [[left, top], [right, bottom]];
+      }
+    }
+    const absolute = (p) => crs.pointToLatLng(pivot.add(p), 16);
+    function rotate(ll, sign) {
+      const p = relative(ll), c = Math.cos(angle), s = sign * Math.sin(angle);
+      return absolute([c * p.x - s * p.y, s * p.x + c * p.y]);
+    }
+    return { angle, bounds: L.latLngBounds(corners.map(absolute)),
+      forward: ll => rotate(ll, 1), inverse: ll => rotate(ll, -1) };
+  }
+
   /* ---------- Home page section ---------- */
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function initHome(root) {
@@ -102,7 +137,7 @@
     let cat = "all", sel = null;
 
     PLACES.forEach((p) => {
-      markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p, false, false), title: p.name }).addTo(map).on("click", () => select(p.id));
+      markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p, false, false), title: p.name }).addTo(map).on("click", e => select(nearbyPin(e) || p.id));
     });
 
     let mode = "overview", flying = false, overview, resizeTimer;
@@ -146,40 +181,199 @@
       const offset = desktop.matches
         ? L.point((Math.max(panel.offsetWidth, card.offsetWidth) + 32 - 88) / 2, 0)
         : L.point(0, (panel.offsetHeight - card.offsetHeight) / 2);
-      const center = map.unproject(map.project([p.lat, p.lng], zoom).subtract(offset), zoom);
+      const center = map.unproject(map.project(view.forward([p.lat, p.lng]), zoom).subtract(offset), zoom);
       moveTo(center, zoom, animate);
     }
+
+    const northUp = { angle: 0, forward: identity, inverse: identity };
+    let view = northUp, userPosition;
+    const vectors = [];
+    map.eachLayer(layer => {
+      if (layer instanceof L.FeatureGroup) layer.eachLayer(path => vectors.push([path, path.getLatLngs()]));
+    });
+
+    function orient(next) {
+      if (view.angle === next.angle) return;
+      view = next;
+      // Always start from the original vertices, including after repeated rotations.
+      function projectPath(path) {
+        return path.map(pt => Array.isArray(pt) ? projectPath(pt) : view.forward(pt));
+      }
+      for (const [layer, path] of vectors) layer.setLatLngs(projectPath(path));
+      for (const p of PLACES) markers[p.id].setLatLng(view.forward([p.lat, p.lng]));
+      if (me) me.setLatLng(view.forward(userPosition));
+      paint();
+    }
+
+    // The order breaks ties within each zoom tier. Spacing is evaluated in
+    // screen pixels so the same rules work for either campus orientation.
+    const priority = [
+      "auditorium", "main-gate", "community-centre", "uhl", "robotics-arena", "sbs",
+      "main-building", "central-library", "hockey-ground", "health-center", "lhc",
+      "football-ground", "exhibition-arena", "bb-court", "sac", "canteen",
+      "bhr", "shr", "mhr", "atm", "nescafe", "dominos"
+    ];
+    const ranked = PLACES.map((p, index) => ({ p, index, marker: markers[p.id], rank: priority.indexOf(p.id) }));
+    let frame, obstacles, progress = 0, budget = 6;
+    function schedulePins() {
+      if (!desktop.matches && !frame && isOpen()) frame = requestAnimationFrame(arrangePins);
+    }
+    function measurePins() {
+      obstacles = null;
+      for (const item of ranked) item.labelSize = null;
+      schedulePins();
+    }
+    map.on("move zoomend", schedulePins);
+    if (document.fonts) document.fonts.ready.then(measurePins);
+
+    function intersects(a, b, gap = 4) {
+      return a.left < b.right + gap && a.right > b.left - gap &&
+        a.top < b.bottom + gap && a.bottom > b.top - gap;
+    }
+
+    function arrangePins() {
+      frame = null;
+      if (desktop.matches || !overview || !isOpen()) return;
+      const size = map.getSize(), card = q(".cm-card");
+      if (!obstacles) {
+        obstacles = [panel, ...root.querySelectorAll(".cm-fab")].map(el => {
+          const x = el.offsetLeft, y = el.offsetTop;
+          return { left: x, right: x + el.offsetWidth, top: y, bottom: y + el.offsetHeight };
+        });
+        obstacles.push({ left: 0, right: size.x, top: size.y - 20, bottom: size.y });
+        if (card.classList.contains("open")) obstacles.push({
+          left: card.offsetLeft, right: card.offsetLeft + card.offsetWidth,
+          top: card.offsetTop, bottom: size.y
+        });
+      }
+      const query = search.value.trim().toLowerCase();
+      const filtering = cat !== "all" || query;
+      const zoom = map.getZoom(), max = zoom >= map.getMaxZoom();
+      // Keep the overview sparse, then unlock the full set between 25% and 75%.
+      const reveal = Math.max(0, Math.min(1, (progress - 0.25) / 0.5));
+      const target = 6 + (ranked.length - 6) * reveal;
+      // A small dead band prevents repeated toggling during a pinch.
+      if (Math.abs(target - budget) > 0.6) budget = Math.round(target);
+      const pins = [], labels = [];
+      const base = 18 + 16 * progress;
+      for (const item of ranked) {
+        const { p, marker } = item;
+        item.selected = p.id === sel;
+        item.match = !filtering || matches(p);
+        item.forced = item.selected || item.live || (item.match && query === p.name.toLowerCase());
+        item.score = (item.selected ? 1000 : 0) + (item.live ? 100 : 0) +
+          (item.match ? 50 : 0) - item.rank;
+        item.show = item.name = item.split = false;
+        const el = marker.getElement();
+        if (!item.labelSize) {
+          const label = el.querySelector(".cm-place-name");
+          item.labelSize = { w: label.offsetWidth, h: label.offsetHeight };
+        }
+      }
+      ranked.sort((a, b) => b.score - a.score);
+      for (const item of ranked) {
+        const { marker, selected, live, forced } = item;
+        if (!forced && (!item.match || (!filtering && pins.length >= budget))) continue;
+        const { x, y } = map.latLngToContainerPoint(marker.getLatLng());
+        const radius = (selected ? Math.min(40, base * 1.18) : base) / 2;
+        const top = y - (live ? 59 : 41) * radius / 17;
+        const rect = { left: x - radius, right: x + radius, top, bottom: y };
+        const gap = filtering ? 3 : 4 + 10 * Math.max(0, 1 - progress * 3);
+        if (!forced && !max && (pins.some(other => intersects(rect, other, gap)) ||
+          labels.some(other => intersects(rect, other)))) continue;
+        // Closely spaced live venues keep their exact anchors. Separate the bolts.
+        if (live) {
+          const other = pins.find(r => r.live && intersects(rect, r, 0));
+          if (other) {
+            other.live.split = "left";
+            item.split = "right";
+          }
+          rect.live = item;
+        }
+        item.show = true;
+        pins.push(rect);
+        const { w, h } = item.labelSize;
+        item.box = { left: x - w / 2, right: x + w / 2, top: top - h - 5, bottom: top - 5 };
+        if (selected) labels.push(item.box);
+      }
+      // Reserve icons first. Labels can yield without removing their markers.
+      for (const item of ranked) {
+        if (!item.show) continue;
+        const box = item.box;
+        if (item.selected) { item.name = true; continue; }
+        // Fractional Leaflet zooms can evaluate just below the exact midpoint.
+        if (progress + 1e-9 < 0.5) continue;
+        if (box.left < 3 || box.right > size.x - 3 || box.top < 0 || box.bottom > size.y ||
+          obstacles.some(r => intersects(box, r)) || pins.some(r => intersects(box, r, 3)) ||
+          labels.some(r => intersects(box, r, 6))) continue;
+        labels.push(box);
+        item.name = true;
+      }
+      for (const item of ranked) {
+        const el = item.marker.getElement();
+        el.classList.toggle("cm-suppressed", !item.show);
+        el.classList.toggle("cm-named", item.name);
+        el.classList.toggle("cm-bolt-left", item.split === "left");
+        el.classList.toggle("cm-bolt-right", item.split === "right");
+        if (el.tabIndex !== (item.show ? 0 : -1)) el.tabIndex = item.show ? 0 : -1;
+      }
+    }
+
+    function sizePins() {
+      if (desktop.matches || !overview) return;
+      const t = Math.max(0, Math.min(1, (map.getZoom() - overview.zoom) / (map.getMaxZoom() - overview.zoom)));
+      progress = t;
+      const size = 18 + 16 * t;
+      root.style.setProperty("--cm-pin-scale", size / 34);
+      root.style.setProperty("--cm-selected-scale", Math.min(40, size * 1.18) / 34);
+      root.style.setProperty("--cm-pin-glow", (5 + t * 7) + "px");
+    }
+    map.on("zoom", sizePins);
 
     const panel = q(".cm-top");
     function layout(opening, intro = false) {
       clearTimeout(resizeTimer);
       cancelFlight();
       if (opening) mode = "overview";
-      const current = mode === "manual" ? map.getCenter() : null;
+      const current = mode === "manual" ? view.inverse(map.getCenter()) : null;
       map.invalidateSize({ pan: false, animate: false });
       // Compute Leaflet's padded fit without moving a selected or manually panned view.
-      const bounds = campusBounds(), size = map.getSize();
+      const size = map.getSize(), portrait = HAS_CAMPUS && !desktop.matches && size.y > size.x;
       const start = desktop.matches ? L.point(panel.offsetWidth + 32, 24) : L.point(12, panel.offsetHeight + 12);
       const end = desktop.matches ? L.point(88, 24) : L.point(12, 96);
+      if (portrait) {
+        start.x = end.x = 14;
+        start.y += 4;
+        // The dialog's safe-area padding is already excluded from the map size.
+        const controls = q(".cm-stylebtn");
+        end.y = Math.max(size.y - controls.offsetTop + 8, q(".leaflet-control-attribution").offsetHeight + 12);
+      }
+      const next = portrait ? portraitView(size.subtract(start).subtract(end)) : northUp;
+      const bounds = next.bounds || campusBounds();
+      map.options.zoomSnap = portrait ? 0.01 : 0.25;
+      orient(next);
       map.setMaxBounds(null);
       map.setMinZoom(0);
       const zoom = map.getBoundsZoom(bounds, false, start.add(end));
       const midpoint = map.project(bounds.getSouthWest(), zoom).add(map.project(bounds.getNorthEast(), zoom)).divideBy(2);
       const center = map.unproject(midpoint.add(end.subtract(start).divideBy(2)), zoom);
       overview = { center, zoom };
-      map.setMinZoom(zoom - 1);
       const half = size.divideBy(2), origin = map.project(center, zoom - 1);
       const limits = bounds.pad(0.2)
         .extend(map.unproject(origin.subtract(half), zoom - 1))
         .extend(map.unproject(origin.add(half), zoom - 1));
       if (mode === "selected") focusPlace(false);
-      else if (current) moveTo(current, map.getZoom(), false);
+      else if (current) moveTo(view.forward(current), Math.max(zoom - 1, map.getZoom()), false);
       else if (intro) {
         map.setView(center, zoom - 0.75, { animate: false });
         map.flyTo(center, zoom, { duration: 0.9, easeLinearity: 0.25 });
         flying = true;
       } else moveTo(center, zoom, false);
+      map.setMinZoom(zoom - 1);
       map.setMaxBounds(limits);
+      sizePins();
+      filter();
+      measurePins();
     }
 
     // The portal dispatches synthetic resize events on body class changes.
@@ -204,12 +398,19 @@
     }
     function paint() {
       zones.clearLayers();
-      PLACES.forEach((p, index) => {
+      ranked.forEach(item => {
+        const { p, marker } = item;
         const live = liveAt(p.id).length > 0;
-        markers[p.id].setIcon(pinIcon(p, p.id === sel, live, index));
-        if (live) L.circle([p.lat, p.lng], { radius: 45, className: "live-zone", interactive: false }).addTo(zones);
+        if (item.live !== live || item.picked !== (p.id === sel)) {
+          item.live = live;
+          item.picked = p.id === sel;
+          marker.setIcon(pinIcon(p, item.picked, live, item.index));
+        }
+        if (live) L.circle(view.forward([p.lat, p.lng]), { radius: 45, className: "live-zone", interactive: false }).addTo(zones);
       });
       if (sel) showLive(sel);
+      obstacles = null;
+      schedulePins();
     }
 
     const chips = q(".cm-chips"), search = q(".cm-search");
@@ -225,10 +426,15 @@
     };
     function filter() {
       PLACES.forEach((p) => {
-        const m = markers[p.id], on = matches(p);
+        const m = markers[p.id], on = !desktop.matches || matches(p);
         if (on && !map.hasLayer(m)) m.addTo(map);
         if (!on && map.hasLayer(m)) map.removeLayer(m);
+        if (desktop.matches && m.getElement()) {
+          m.getElement().classList.remove("cm-suppressed", "cm-named", "cm-bolt-left", "cm-bolt-right");
+          m.getElement().tabIndex = 0;
+        }
       });
+      schedulePins();
     }
     search.addEventListener("input", filter);
     search.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = PLACES.find(matches); if (f) select(f.id); } });
@@ -257,7 +463,24 @@
       mode = "overview";
       moveTo(overview.center, overview.zoom, true);
     };
-    map.on("click", closeCard);
+    // Give each pin a 44px target, resolving overlaps by nearest visible center.
+    function nearbyPin({ originalEvent: event }) {
+      if (desktop.matches || !event || event.detail === 0) return;
+      let nearest, distance = 22;
+      for (const [id, marker] of Object.entries(markers)) {
+        if (!map.hasLayer(marker) || marker.getElement().classList.contains("cm-suppressed")) continue;
+        const rect = marker.getElement().querySelector(".cm-symbol").getBoundingClientRect();
+        const d = Math.hypot(event.clientX - rect.left - rect.width / 2,
+          event.clientY - rect.top - rect.height / 2);
+        if (d < distance) { distance = d; nearest = id; }
+      }
+      return nearest;
+    }
+    map.on("click", (e) => {
+      const id = nearbyPin(e);
+      if (id) select(id);
+      else closeCard();
+    });
 
     q(".cm-share").onclick = async () => {
       const btn = q(".cm-share"), url = `${location.origin}${location.pathname}?place=${sel}#campus`;
@@ -269,10 +492,13 @@
     };
 
     let me = null;
-    q(".cm-locatebtn").onclick = () => { takeControl(); map.locate({ setView: true, maxZoom: 18 }); };
+    q(".cm-locatebtn").onclick = () => { takeControl(); map.locate({ setView: view === northUp, maxZoom: 18 }); };
     map.on("locationfound", (e) => {
       if (me) map.removeLayer(me);
-      me = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 }).addTo(map);
+      userPosition = e.latlng;
+      const point = view.forward(userPosition);
+      if (view !== northUp) map.setView(point, Math.min(18, map.getBoundsZoom(e.bounds)));
+      me = L.circleMarker(point, { radius: 8, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 }).addTo(map);
     });
     map.on("locationerror", () => alert("Couldn't get your location. Check that location access is allowed."));
 

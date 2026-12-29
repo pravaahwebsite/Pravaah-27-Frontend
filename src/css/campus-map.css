@@ -112,3 +112,28 @@
   @keyframes cm-panel-enter{from{opacity:0;transform:translateY(-16px)}}
   @keyframes cm-pin-drop{from{opacity:0;transform:translateY(-22px)}}
 }
+
+@media (max-width:899px){
+  .cm-fullscreen .cm-symbol{position:relative;width:34px;height:34px;transform-origin:50% 41px;transform:translateY(-7px) scale(var(--cm-pin-scale,1))}
+  .cm-fullscreen .cm-symbol.cm-selected{transform:translateY(-7px) scale(var(--cm-selected-scale,1))}
+  .cm-fullscreen .pin{box-shadow:0 0 var(--cm-pin-glow,5px) var(--c)}
+  .cm-fullscreen .leaflet-marker-icon{pointer-events:none}
+  .cm-fullscreen .cm-symbol{pointer-events:auto}
+}
+
+.cm-fullscreen .cm-place-name{display:none}
+@media (max-width:899px){
+  .cm-fullscreen .cm-detail{position:relative;transform-origin:50% 100%;--cm-scale:var(--cm-pin-scale);--cm-rise:41px}
+  .cm-fullscreen .cm-detail.cm-ongoing{--cm-rise:59px}
+  .cm-fullscreen .cm-bolt-left .bolt{left:10%}
+  .cm-fullscreen .cm-bolt-right .bolt{left:90%}
+  .cm-fullscreen .cm-detail.cm-picked{--cm-scale:var(--cm-selected-scale)}
+  .cm-fullscreen .cm-suppressed .cm-detail{opacity:0;transform:scale(.9)}
+  .cm-fullscreen .cm-suppressed .cm-symbol{pointer-events:none}
+  .cm-fullscreen .cm-place-name{display:-webkit-box;position:absolute;left:50%;bottom:calc(5px + var(--cm-rise) * var(--cm-scale));width:max-content;max-width:138px;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;pointer-events:none;text-align:center;font:600 11.5px/1.22 'Space Grotesk',sans-serif;color:#e0f6ff;text-shadow:0 1px 2px #020412,0 0 2px #020412,0 0 3px #020412,0 0 5px #020412;opacity:0;transform:translateX(-50%) scale(.94);transform-origin:50% 100%}
+  .cm-fullscreen .cm-named .cm-place-name{opacity:1;transform:translateX(-50%)}
+  .cm-fullscreen .cm-picked .cm-place-name{color:#79faff;font-weight:700}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  .cm-fullscreen .cm-detail,.cm-fullscreen .cm-place-name{transition:opacity .18s ease,transform .18s ease}
+}
