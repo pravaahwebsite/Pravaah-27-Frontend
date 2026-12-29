@@ -1,4 +1,4 @@
-/* PRAVAAH campus map: home page section (#campus-map) and event popup (window.CampusMapPopup).
+/* PRAVAAH campus map: full-screen map (window.CampusMap) and event popup (window.CampusMapPopup).
    Needs Leaflet, then campus-data/places.js, campus.js, event-locations.js, loaded before this file. */
 (function () {
   "use strict";
@@ -31,10 +31,10 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
-  function pinIcon(p, selected, live) {
+  function pinIcon(p, selected, live, index) {
     return L.divIcon({
       className: "", iconSize: [34, 34], iconAnchor: [17, 34],
-      html: `<div class="pinwrap"><div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}</div>`
+      html: `<div class="pinwrap"${index == null ? "" : ` style="--i:${index}"`}><div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}</div>`
     });
   }
 
@@ -77,6 +77,7 @@
   const campusBounds = () => L.latLngBounds(HAS_CAMPUS ? CAMPUS.bounds : PLACES.map((p) => [p.lat, p.lng])).pad(HAS_CAMPUS ? 0 : 0.3);
 
   /* ---------- Home page section ---------- */
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   function initHome(root) {
     if (root.dataset.ready) return;
     root.dataset.ready = "1";
@@ -94,10 +95,8 @@
         <div class="cm-actions"><a class="cm-btn dark cm-dir" target="_blank" rel="noopener">Directions</a><button type="button" class="cm-btn cm-share">Share</button></div></div>`;
     const q = (s) => root.querySelector(s);
 
-    const map = L.map(q(".cm-map"), { minZoom: 14, maxZoom: 19, scrollWheelZoom: false });
+    const map = L.map(q(".cm-map"), { zoomSnap: 0.25, zoomDelta: 0.5, maxZoom: 19, trackResize: false });
     const apply = drawBase(map, root);
-    map.fitBounds(campusBounds(), { paddingTopLeft: [10, 230], paddingBottomRight: [10, 10] });
-    map.once("click", () => map.scrollWheelZoom.enable());
 
     const markers = {}, zones = L.layerGroup().addTo(map);
     let cat = "all", sel = null;
@@ -106,6 +105,98 @@
       markers[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p, false, false), title: p.name }).addTo(map).on("click", () => select(p.id));
     });
 
+    let mode = "overview", flying = false, overview, resizeTimer;
+    const container = map.getContainer();
+    const desktop = matchMedia("(min-width:900px)");
+
+    function cancelFlight() {
+      if (!flying) return;
+      flying = false;
+      map.setView(map.getCenter(), map.getZoom(), { animate: false });
+    }
+    map.on("moveend", () => { flying = false; });
+    function takeControl() {
+      mode = "manual";
+      cancelFlight();
+    }
+    for (const event of ["pointerdown", "mousedown", "touchstart", "wheel", "dblclick"]) {
+      container.addEventListener(event, takeControl, { capture: true, passive: true });
+    }
+    map.on("dragstart", takeControl);
+    container.addEventListener("keydown", (e) => {
+      if (e.key.startsWith("Arrow") || ["+", "-", "="].includes(e.key)) takeControl();
+    });
+
+    function moveTo(center, zoom, animate) {
+      cancelFlight();
+      if (!animate || reducedMotion.matches) {
+        map.setView(center, zoom, { animate: false });
+      } else if (map.getZoom() === zoom) {
+        map.panTo(center, { animate: true, duration: 0.6 });
+        flying = true;
+      } else {
+        map.flyTo(center, zoom, { duration: 0.6 });
+        flying = true;
+      }
+    }
+
+    function focusPlace(animate) {
+      const p = place(sel), card = q(".cm-card");
+      const zoom = Math.min(18, map.getMaxZoom());
+      const offset = desktop.matches
+        ? L.point((Math.max(panel.offsetWidth, card.offsetWidth) + 32 - 88) / 2, 0)
+        : L.point(0, (panel.offsetHeight - card.offsetHeight) / 2);
+      const center = map.unproject(map.project([p.lat, p.lng], zoom).subtract(offset), zoom);
+      moveTo(center, zoom, animate);
+    }
+
+    const panel = q(".cm-top");
+    function layout(opening, intro = false) {
+      clearTimeout(resizeTimer);
+      cancelFlight();
+      if (opening) mode = "overview";
+      const current = mode === "manual" ? map.getCenter() : null;
+      map.invalidateSize({ pan: false, animate: false });
+      // Compute Leaflet's padded fit without moving a selected or manually panned view.
+      const bounds = campusBounds(), size = map.getSize();
+      const start = desktop.matches ? L.point(panel.offsetWidth + 32, 24) : L.point(12, panel.offsetHeight + 12);
+      const end = desktop.matches ? L.point(88, 24) : L.point(12, 96);
+      map.setMaxBounds(null);
+      map.setMinZoom(0);
+      const zoom = map.getBoundsZoom(bounds, false, start.add(end));
+      const midpoint = map.project(bounds.getSouthWest(), zoom).add(map.project(bounds.getNorthEast(), zoom)).divideBy(2);
+      const center = map.unproject(midpoint.add(end.subtract(start).divideBy(2)), zoom);
+      overview = { center, zoom };
+      map.setMinZoom(zoom - 1);
+      const half = size.divideBy(2), origin = map.project(center, zoom - 1);
+      const limits = bounds.pad(0.2)
+        .extend(map.unproject(origin.subtract(half), zoom - 1))
+        .extend(map.unproject(origin.add(half), zoom - 1));
+      if (mode === "selected") focusPlace(false);
+      else if (current) moveTo(current, map.getZoom(), false);
+      else if (intro) {
+        map.setView(center, zoom - 0.75, { animate: false });
+        map.flyTo(center, zoom, { duration: 0.9, easeLinearity: 0.25 });
+        flying = true;
+      } else moveTo(center, zoom, false);
+      map.setMaxBounds(limits);
+    }
+
+    // The portal dispatches synthetic resize events on body class changes.
+    function resized() {
+      const size = map.getSize();
+      return container.clientWidth !== size.x || container.clientHeight !== size.y;
+    }
+    function scheduleLayout() {
+      if (!isOpen() || !resized()) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (isOpen() && resized()) layout(false);
+      }, 160);
+    }
+    window.addEventListener("resize", scheduleLayout);
+    window.addEventListener("orientationchange", scheduleLayout);
+
     function showLive(id) {
       const n = liveAt(id), el = q(".cm-live");
       el.hidden = !n.length;
@@ -113,9 +204,9 @@
     }
     function paint() {
       zones.clearLayers();
-      PLACES.forEach((p) => {
+      PLACES.forEach((p, index) => {
         const live = liveAt(p.id).length > 0;
-        markers[p.id].setIcon(pinIcon(p, p.id === sel, live));
+        markers[p.id].setIcon(pinIcon(p, p.id === sel, live, index));
         if (live) L.circle([p.lat, p.lng], { radius: 45, className: "live-zone", interactive: false }).addTo(zones);
       });
       if (sel) showLive(sel);
@@ -142,11 +233,11 @@
     search.addEventListener("input", filter);
     search.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = PLACES.find(matches); if (f) select(f.id); } });
 
-    function select(id, fly = true) {
+    function select(id) {
       const p = place(id);
       if (!p) return;
       sel = id; paint();
-      if (fly) map.flyTo([p.lat - 0.0004, p.lng], 18, { duration: 0.6 });
+      mode = "selected";
       q(".cm-cat").textContent = CATEGORIES[p.category].label.toUpperCase();
       q(".cm-name").textContent = p.name;
       q(".cm-desc").textContent = "ℹ️ " + p.desc;
@@ -154,9 +245,18 @@
       q(".cm-dir").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
       showLive(id);
       q(".cm-card").classList.add("open");
+      focusPlace(true);
     }
-    const closeCard = () => { sel = null; paint(); q(".cm-card").classList.remove("open"); };
-    q(".cm-close").onclick = closeCard;
+    function closeCard() {
+      sel = null;
+      paint();
+      q(".cm-card").classList.remove("open");
+    }
+    q(".cm-close").onclick = () => {
+      closeCard();
+      mode = "overview";
+      moveTo(overview.center, overview.zoom, true);
+    };
     map.on("click", closeCard);
 
     q(".cm-share").onclick = async () => {
@@ -169,7 +269,7 @@
     };
 
     let me = null;
-    q(".cm-locatebtn").onclick = () => map.locate({ setView: true, maxZoom: 18 });
+    q(".cm-locatebtn").onclick = () => { takeControl(); map.locate({ setView: true, maxZoom: 18 }); };
     map.on("locationfound", (e) => {
       if (me) map.removeLayer(me);
       me = L.circleMarker(e.latlng, { radius: 8, color: "#fff", weight: 3, fillColor: "#1a73e8", fillOpacity: 1 }).addTo(map);
@@ -185,9 +285,11 @@
 
     paint();
     setInterval(paint, 60000);                       // re-check live events every minute
-    const pid = new URLSearchParams(location.search).get("place");
-    if (pid) select(pid);
-    setTimeout(() => map.invalidateSize(), 300);
+    return { select, layout, stop() {
+      clearTimeout(resizeTimer);
+      cancelFlight();
+      map.stop();
+    } };
   }
 
   /* ---------- Event popup ---------- */
@@ -304,16 +406,88 @@
     hasVenue: (id) => !!(LOC[id] && LOC[id].venue && place(LOC[id].venue))
   };
 
-  /* ---------- Start ---------- */
-  function boot() {
-    const root = document.getElementById("campus-map");
-    if (!root) return;
-    const go = () => initHome(root);
-    if (new URLSearchParams(location.search).get("place")) { go(); setTimeout(() => root.scrollIntoView({ behavior: "smooth" }), 400); }
-    else if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: "400px" });
-      io.observe(root);
-    } else go();
+  /* ---------- Full-screen campus map ---------- */
+  let overlay, home, opener, previousOverflow, scrollY, introTimer;
+  const isOpen = () => overlay && overlay.classList.contains("open");
+
+  function open(trigger = document.activeElement) {
+    if (isOpen()) return;
+    const first = !overlay;
+    if (first) {
+      overlay = document.createElement("dialog");
+      overlay.className = "cm-fullscreen";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Campus map");
+      overlay.innerHTML = '<div></div><button type="button" class="cm-fullscreen-close" aria-label="Close campus map">&#10005;</button>';
+      overlay.lastElementChild.onclick = close;
+      overlay.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+      document.body.appendChild(overlay);
+    }
+    opener = trigger;
+    scrollY = window.scrollY;
+    if (!history.state?.cmOpen) history.pushState({ cmOpen: true }, "", location.href);
+    previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    overlay.classList.add("open", "cm-preparing");
+    if (overlay.showModal) overlay.showModal();
+    if (first) home = initHome(overlay.firstElementChild);
+    const intro = first && !reducedMotion.matches;
+    home.layout(true, intro);
+    if (intro) {
+      overlay.classList.add("cm-intro");
+      introTimer = setTimeout(() => overlay.classList.remove("cm-intro"), 1600);
+    }
+    overlay.classList.toggle("cm-reopen", !first);
+    overlay.classList.remove("cm-preparing");
+    overlay.lastElementChild.focus({ preventScroll: true });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+
+  function hide() {
+    clearTimeout(introTimer);
+    home.stop();
+    overlay.classList.remove("open", "cm-intro");
+    if (overlay.open) overlay.close();
+    document.documentElement.style.overflow = previousOverflow;
+    opener.focus({ preventScroll: true });
+    window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    if (history.state?.cmOpen) history.back();
+    else hide();
+  }
+
+  // A map-only traversal must not re-render the underlying events view.
+  window.addEventListener("popstate", (e) => {
+    if (isOpen() && !e.state?.cmOpen) {
+      e.stopImmediatePropagation();
+      hide();
+    } else if (e.state?.cmOpen) {
+      e.stopImmediatePropagation();
+      open();
+    }
+  }, true);
+
+  window.CampusMap = { open, close };
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-open-campus-map]");
+    if (!link) return;
+    e.preventDefault();
+    open(link);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isOpen()) {
+      e.preventDefault();
+      close();
+    }
+  });
+
+  const pid = new URLSearchParams(location.search).get("place");
+  if (pid) {
+    const showPlace = () => { open(); home.select(pid); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showPlace);
+    else showPlace();
+  }
 })();

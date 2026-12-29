@@ -80,3 +80,35 @@
 }
 @media (prefers-reduced-motion:reduce){.cm-radar,.cm .bolt,.cm .pin.live,.cm .live-zone{animation:none}.cm-card{transition:none}}
 .reference-event-card > .cm-venue-btn { top: 34px; right: 22px; }
+.cm-fullscreen{position:fixed;inset:0;z-index:200000;background:#050510;display:none;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.cm-fullscreen{width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0}
+.cm-fullscreen.open{display:block}
+.cm-fullscreen .cm-home{height:100%;min-height:0;max-height:none;border-radius:0;border:0;margin:0}
+.cm-fullscreen-close{position:absolute;z-index:2000;top:12px;right:12px;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;padding:0;border-radius:50%;border:1px solid #24e0ec;background:#10131f;color:#fff;font-size:22px;cursor:pointer}
+.cm-fullscreen.cm-preparing{visibility:hidden}
+.cm-fullscreen .cm-top{padding:10px 72px 8px 12px}
+.cm-fullscreen .cm-top h2{font-size:1rem}
+.cm-fullscreen .cm-top p{margin:2px 0 6px;font-size:.78rem}
+.cm-fullscreen .cm-search{padding:8px 12px}
+.cm-fullscreen .cm-chips{gap:6px;margin-top:8px}
+.cm-fullscreen .cm-chip{padding:7px 10px;font-size:.68rem}
+.cm-fullscreen .cm-fab{right:16px}
+.cm-fullscreen .cm-locatebtn{bottom:24px}
+.cm-fullscreen .cm-stylebtn{bottom:84px}
+.cm-fullscreen .cm-radar{opacity:.32}
+@media (min-width:900px){
+  .cm-fullscreen .cm-top{top:16px;left:16px;right:auto;width:min(420px, calc(100% - 96px));padding:16px;border:1px solid var(--line);border-radius:20px}
+  .cm-fullscreen .cm-top h2{font-size:1.15rem}
+  .cm-fullscreen .cm-chips{flex-wrap:wrap}
+  .cm-fullscreen .cm-card{left:16px;bottom:16px;max-width:420px;margin:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .cm-fullscreen.open.cm-reopen:not(.cm-preparing){animation:cm-fullscreen-fade .16s ease-out}
+  .cm-fullscreen.open.cm-intro{animation:cm-fullscreen-enter .25s ease-out}
+  .cm-fullscreen.cm-intro .cm-top{animation:cm-panel-enter .35s .1s ease-out both}
+  .cm-fullscreen.cm-intro .pinwrap{animation:cm-pin-drop .32s ease-out backwards;animation-delay:calc(.36s + var(--i) * 32ms)}
+  @keyframes cm-fullscreen-fade{from{opacity:0}to{opacity:1}}
+  @keyframes cm-fullscreen-enter{from{opacity:0;transform:scale(.985)}}
+  @keyframes cm-panel-enter{from{opacity:0;transform:translateY(-16px)}}
+  @keyframes cm-pin-drop{from{opacity:0;transform:translateY(-22px)}}
+}
