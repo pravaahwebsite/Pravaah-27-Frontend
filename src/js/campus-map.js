@@ -45,7 +45,8 @@
     bolt: "M14 2L4 14h7l-1 8 10-12h-7z",
     search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
     fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
-    up: "M6 15l6-6 6 6",
+    all: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    clear: "M6 6l12 12M18 6L6 18",
     locate: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M12 11v2"
   };
   const symbols = {
@@ -66,6 +67,7 @@
 
   /* ---------- Base map: campus drawn from campus.js (plain OSM tiles if campus.js is missing) ---------- */
   function drawBase(map, root, onDetail) {
+    map.attributionControl.remove();
     let overview = 14, lastZoom, lastScale, lastStyle;
     const g = {};
     let renderedZoom;
@@ -89,7 +91,6 @@
       });
       CAMPUS.buildings.forEach((p) => g.bld.addLayer(L.polygon(p, opt)));
       CAMPUS.boundary.forEach((p) => g.bound.addLayer(L.polygon(p, opt)));
-      map.attributionControl.addAttribution("Campus data © OpenStreetMap contributors");
       map.options.maxBoundsViscosity = 1;
       map.setMaxBounds(L.latLngBounds(CAMPUS.bounds).pad(0.2));
     }
@@ -171,10 +172,15 @@
     root.dataset.style = getStyle();
     root.innerHTML = `
       <div class="cm-map"></div><div class="cm-grid"></div><div class="cm-radar"></div>
-      <div class="cm-top"><h2>Campus Map</h2><p>IIT Bhubaneswar · Argul</p>
-        <button type="button" class="cm-fold" aria-expanded="true" aria-label="Collapse map header">${svg("up")}</button>
-        <div class="cm-field">${svg("search")}<input class="cm-search" type="search" placeholder="Search hostels, schools, food..." aria-label="Search places"></div>
-        <div class="cm-chips"></div></div>
+      <div class="cm-top">
+        <div class="cm-field">
+          ${svg("search")}
+          <input class="cm-search" type="search" role="combobox" placeholder="Search campus..." aria-label="Search campus" autocomplete="off" aria-autocomplete="list" aria-controls="cm-results" aria-expanded="false">
+          <button type="button" class="cm-clear" aria-label="Clear search" hidden>${svg("clear")}</button>
+          <div class="cm-results" id="cm-results" role="listbox" aria-label="Campus places" hidden></div>
+        </div>
+        <div class="cm-chips" role="group" aria-label="Filter by category"></div>
+      </div>
       <div class="cm-empty" role="status" hidden>No events are live right now.</div>
       <div class="cm-scale" aria-label="Map distance scale"><span></span></div>
       <div class="cm-compass cm-fab" role="img" aria-label="Geographic north"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="#ff548a" d="M16 2l6 16-6-3-6 3Z"/><path fill="#91cbdb" d="M16 30l-6-11 6-3 6 3Z"/></svg><span>N</span></div>
@@ -235,7 +241,7 @@
       const p = place(sel), card = q(".cm-card");
       const zoom = Math.min(18, map.getMaxZoom());
       const offset = desktop.matches
-        ? L.point((Math.max(panel.offsetWidth, card.offsetWidth) + 32 - 88) / 2, 0)
+        ? L.point((card.offsetWidth + 32 - 88) / 2, (panel.offsetTop + panel.offsetHeight) / 2)
         : L.point(0, (panel.offsetTop + panel.offsetHeight - card.offsetHeight) / 2);
       if (!desktop.matches && matchMedia("(orientation:landscape)").matches) {
         offset.x = (card.offsetWidth - 64) / 2;
@@ -296,9 +302,12 @@
       if (desktop.matches || !overview || !isOpen()) return;
       const size = map.getSize(), card = q(".cm-card");
       if (!obstacles) {
-        obstacles = [panel, ...root.querySelectorAll(".cm-fab")].map(el => {
-          const x = el.offsetLeft, y = el.offsetTop;
-          return { left: x, right: x + el.offsetWidth, top: y, bottom: y + el.offsetHeight };
+        const origin = root.getBoundingClientRect();
+        obstacles = [field, ...chips.children, ...root.querySelectorAll(".cm-fab, .leaflet-control-zoom"),
+          root.parentElement.querySelector(".cm-fullscreen-close")].map(el => {
+          const rect = el.getBoundingClientRect();
+          const left = rect.left - origin.left, top = rect.top - origin.top;
+          return { left, top, right: left + rect.width, bottom: top + rect.height };
         });
         obstacles.push({ left: scale.offsetLeft, right: scale.offsetLeft + 100,
           top: scale.offsetTop - 14, bottom: scale.offsetTop + 6 });
@@ -404,7 +413,7 @@
     map.on("zoom", sizePins);
 
     const panel = q(".cm-top");
-    const sheet = q(".cm-card"), handle = q(".cm-handle"), fold = q(".cm-fold");
+    const sheet = q(".cm-card"), handle = q(".cm-handle");
     const compass = q(".cm-compass"), scale = q(".cm-scale");
     let scaleFrame;
     function updateScale() {
@@ -431,12 +440,6 @@
       if (!desktop.matches && !scaleFrame) scaleFrame = requestAnimationFrame(updateScale);
     }
     map.on("move", requestScale);
-    fold.onclick = () => {
-      const collapsed = panel.classList.toggle("cm-folded");
-      fold.setAttribute("aria-expanded", String(!collapsed));
-      fold.setAttribute("aria-label", collapsed ? "Expand map header" : "Collapse map header");
-      refreshControls();
-    };
     function expandSheet(expanded) {
       sheet.classList.toggle("cm-expanded", expanded);
       handle.setAttribute("aria-expanded", String(expanded));
@@ -480,15 +483,11 @@
       map.invalidateSize({ pan: false, animate: false });
       // Compute Leaflet's padded fit without moving a selected or manually panned view.
       const size = map.getSize(), portrait = HAS_CAMPUS && !desktop.matches && size.y > size.x;
-      const start = desktop.matches ? L.point(panel.offsetWidth + 32, 24) : L.point(12, panel.offsetHeight + 12);
-      const end = desktop.matches ? L.point(88, 24) : L.point(12, 96);
-      if (portrait) {
-        start.x = end.x = 14;
-        // Keep the original portrait fit independent of the floating UI.
-        start.y = 156;
-        // The dialog's safe-area padding is already excluded from the map size.
-        end.y = Math.max(140, q(".leaflet-control-attribution").offsetHeight + 12);
-      }
+      const side = desktop.matches ? 32 : 14;
+      root.style.setProperty("--cm-header-bottom", (panel.offsetTop + panel.offsetHeight) + "px");
+      const start = L.point(side, panel.offsetTop + panel.offsetHeight + 14);
+      const bottom = desktop.matches ? 40 : portrait ? 140 : 96;
+      const end = L.point(side, bottom);
       const next = portrait ? portraitView(size.subtract(start).subtract(end)) : northUp;
       const bounds = next.bounds || campusBounds();
       map.options.zoomSnap = portrait ? 0.01 : 0.25;
@@ -517,6 +516,7 @@
       map.setMaxBounds(limits);
       sizePins();
       filter();
+      revealChip(chips.querySelector(".on"));
       measurePins();
       refreshControls();
     }
@@ -560,13 +560,17 @@
     }
 
     const chips = q(".cm-chips"), search = q(".cm-search");
+    const chipIcons = { live: "bolt", essential: "medical", venue: "stage" };
     [["all", "All"], ["live", "Live"]].concat(Object.keys(CATEGORIES).map((k) => [k, CATEGORIES[k].label])).forEach(([k, label]) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "cm-chip" + (k === "all" ? " on" : ""); b.textContent = label;
+      b.type = "button"; b.className = "cm-chip" + (k === "all" ? " on" : "");
+      b.innerHTML = svg(chipIcons[k] || k) + esc(k === "venue" ? "Event Venues" : label);
       if (k === "live") b.dataset.live = "";
       b.setAttribute("aria-pressed", String(k === cat));
       b.onclick = () => {
         if (k === "live" && sel && !liveAt(sel).length) closeCard();
+        dismissResults();
+        revealChip(b);
         cat = k;
         chips.querySelectorAll(".cm-chip").forEach(x => {
           x.classList.toggle("on", x === b);
@@ -593,14 +597,109 @@
       });
       schedulePins();
     }
-    search.addEventListener("input", filter);
-    search.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter") return;
-      const result = PLACES.find(matches);
-      if (!result) return;
-      if (!desktop.matches) search.blur();
-      select(result.id);
+    const field = q(".cm-field"), results = q(".cm-results"), clear = q(".cm-clear");
+    let active = -1;
+    function dismissResults() {
+      results.hidden = true;
+      search.setAttribute("aria-expanded", "false");
+      search.removeAttribute("aria-activedescendant");
+      active = -1;
+    }
+    function suggest() {
+      dismissResults();
+      const term = search.value.trim().toLowerCase();
+      clear.hidden = !search.value;
+      if (!term) return;
+      results.replaceChildren();
+      for (const p of PLACES.filter(matches)) {
+        const option = document.createElement("div");
+        option.id = "cm-option-" + p.id;
+        option.setAttribute("role", "option");
+        option.dataset.place = p.id;
+        const i = p.name.toLowerCase().indexOf(term);
+        const name = i < 0 ? esc(p.name) : esc(p.name.slice(0, i)) +
+          "<mark>" + esc(p.name.slice(i, i + term.length)) + "</mark>" + esc(p.name.slice(i + term.length));
+        option.innerHTML = svg(symbols[p.id] || p.category) + "<span>" + name + "</span>";
+        results.appendChild(option);
+      }
+      if (!results.childElementCount) results.innerHTML = '<div role="option" aria-disabled="true">No matching places</div>';
+      results.hidden = false;
+      results.scrollTop = 0;
+      search.setAttribute("aria-expanded", "true");
+    }
+    function choose(option) {
+      if (!option?.dataset.place) return;
+      const p = place(option.dataset.place);
+      search.value = p.name;
+      dismissResults();
+      search.blur();
+      filter();
+      select(p.id);
+    }
+    search.addEventListener("input", () => { filter(); suggest(); });
+    search.addEventListener("focus", suggest);
+    search.addEventListener("click", () => { if (results.hidden) suggest(); });
+    clear.onclick = () => {
+      search.value = "";
+      filter();
+      suggest();
+      search.focus({ preventScroll: true });
+    };
+    // Keep focus in the combobox until the option's click has been dispatched.
+    results.onmousedown = e => e.preventDefault();
+    results.onclick = e => choose(e.target.closest("[data-place]"));
+    root.parentElement.addEventListener("pointerdown", e => {
+      if (!field.contains(e.target)) dismissResults();
+    }, true);
+    search.addEventListener("keydown", e => {
+      if (e.isComposing) return;
+      if (e.key === "Escape" && !results.hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        dismissResults();
+      } else if (e.key === "Tab") dismissResults();
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        if (search.value.trim()) {
+          if (results.hidden) suggest();
+          choose(results.children[Math.max(0, active)]);
+        }
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (results.hidden) suggest();
+        if (results.hidden || !results.firstElementChild.dataset.place) return;
+        const options = results.children;
+        if (active >= 0) options[active].setAttribute("aria-selected", "false");
+        if (active < 0) active = e.key === "ArrowDown" ? 0 : options.length - 1;
+        else active = (active + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options[active].setAttribute("aria-selected", "true");
+        search.setAttribute("aria-activedescendant", options[active].id);
+        options[active].scrollIntoView({ block: "nearest" });
+      }
     });
+
+    function revealChip(button) {
+      const left = button.offsetLeft - chips.scrollLeft;
+      const overflow = left + button.offsetWidth - chips.clientWidth;
+      const delta = left < 0 ? left : Math.max(0, overflow);
+      if (delta) chips.scrollBy({ left: delta, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    }
+    chips.addEventListener("wheel", e => {
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      chips.scrollLeft += delta * (e.deltaMode === 1 ? 16 : 1);
+    }, { passive: false });
+    chips.addEventListener("keydown", e => {
+      const buttons = Array.from(chips.children);
+      const index = buttons.indexOf(e.target);
+      const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1 }[e.key];
+      if (next == null) return;
+      e.preventDefault();
+      const button = buttons[(next + buttons.length) % buttons.length];
+      button.focus({ preventScroll: true });
+      revealChip(button);
+    });
+    chips.addEventListener("scroll", () => { obstacles = null; schedulePins(); });
 
     function select(id) {
       const p = place(id);
@@ -680,6 +779,7 @@
     paint();
     setInterval(() => { paint(); refreshControls(); }, 60000);                       // re-check live events every minute
     return { select, layout, stop() {
+      dismissResults();
       clearTimeout(resizeTimer);
       cancelFlight();
       map.stop();
