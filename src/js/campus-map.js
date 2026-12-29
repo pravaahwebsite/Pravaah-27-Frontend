@@ -31,33 +31,57 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
+  const glyphs = {
+    academic: "M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20",
+    hostels: "M3 19V5m0 10h18v4M4 10h6v5m0-6h8q3 0 3 3v3",
+    food: "M4 3v6q3 4 6 0V3M7 3v18M19 21V3q-5 3-5 11h5",
+    medical: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+    stage: "M8 7a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0zM5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8",
+    sports: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2v20M5 5q8 7 0 14M19 5q-8 7 0 14",
+    gate: "M3 21V5h18v16M3 9h18M7 21V9m10 0v12M2 21h6m8 0h6",
+    venue: "M12 2l3 6.5 7 .8-5.2 5 1.4 7-6.2-3.5-6.2 3.5 1.4-7-5.2-5 7-.8z",
+    atm: "M2 5h20v14H2zM2 10h20M6 15h4",
+    walk: "M15 4a1.6 1.6 0 1 1-3.2 0A1.6 1.6 0 0 1 15 4ZM5 13l2-4 5-2 4 5 4 1m-8-6-2 8 5 2 2 5m-7-7-2 4-4 3",
+    bolt: "M14 2L4 14h7l-1 8 10-12h-7z",
+    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
+    fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+    up: "M6 15l6-6 6 6",
+    locate: "M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M12 11v2"
+  };
+  const symbols = {
+    "health-center": "medical", "main-gate": "gate", auditorium: "stage", "community-centre": "stage",
+    "hockey-ground": "sports", "football-ground": "sports", "bb-court": "sports", atm: "atm"
+  };
+  const svg = key => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[key]}"/></svg>`;
+
   function pinIcon(p, selected, live, index) {
-    const pin = `<div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${CATEGORIES[p.category].icon}</span></div>${live ? '<b class="bolt">⚡</b>' : ""}`;
+    const icon = svg(symbols[p.id] || p.category);
+    const pin = `<div class="pin cat-${p.category}${selected ? " sel" : ""}${live ? " live" : ""}"><span>${icon}</span></div>${live ? `<b class="bolt">${svg("bolt")}</b>` : ""}`;
     return L.divIcon({
-      className: "", iconSize: [34, 34], iconAnchor: [17, 34],
+      className: "", iconSize: [34, 34], iconAnchor: [17, index == null ? 41 : 34],
       html: index == null ? `<div class="pinwrap">${pin}</div>`
-        : `<div class="pinwrap" style="--i:${index}"><div class="cm-detail${selected ? " cm-picked" : ""}${live ? " cm-ongoing" : ""}"><div class="cm-symbol${selected ? " cm-selected" : ""}">${pin}</div><span class="cm-place-name" aria-hidden="true">${esc(p.name)}</span></div></div>`
+        : `<div class="pinwrap" style="--i:${index}"><div class="cm-detail${selected ? " cm-picked" : ""}${live ? " cm-ongoing" : ""}"><div class="cm-symbol${selected ? " cm-selected" : ""}">${pin}</div><span class="cm-place-name" aria-hidden="true">${esc(p.name)}</span>${live ? '<small class="cm-live-tag">LIVE</small>' : ""}</div></div>`
     });
   }
 
   /* ---------- Base map: campus drawn from campus.js (plain OSM tiles if campus.js is missing) ---------- */
-  const STY = {
-    area:  (c) => ({ color: c, weight: 1, opacity: 0.4, fillColor: c, fillOpacity: 0.1 }),
-    glow:  (c) => ({ color: c, weight: 9, opacity: 0.12, lineCap: "round" }),
-    minor: (c) => ({ color: c, weight: 1, opacity: 0.4 }),
-    major: (c) => ({ color: c, weight: 3, opacity: 0.95, lineCap: "round" }),
-    bld:   (c) => ({ color: c, weight: 1, opacity: 0.85, fillColor: c, fillOpacity: 0.22 }),
-    bound: (c) => ({ color: c, weight: 2, opacity: 0.8, dashArray: "8 6", fill: false })
-  };
-
-  function drawBase(map, root) {
-    let apply = () => {};
+  function drawBase(map, root, onDetail) {
+    let overview = 14, lastZoom, lastScale, lastStyle;
+    const g = {};
+    let renderedZoom;
     if (!HAS_CAMPUS) {
       L.tileLayer(OSM, { maxZoom: 19, attribution: "© OpenStreetMap contributors" }).addTo(map);
     } else {
-      const opt = { renderer: L.canvas({ padding: 0.5 }), interactive: false };
-      const g = {};
-      Object.keys(STY).forEach((k) => (g[k] = L.featureGroup().addTo(map)));
+      const renderer = L.canvas({ padding: 0.5 });
+      const opt = { renderer, interactive: false };
+      // Leaflet scales its existing bitmap between redraws during flyTo/pinch.
+      renderer.on("update", () => {
+        renderedZoom = map.getZoom();
+        style();
+      });
+      for (const key of ["area", "glow", "minor", "major", "bld", "bound"]) {
+        g[key] = L.featureGroup().addTo(map);
+      }
       CAMPUS.areas.forEach((p) => g.area.addLayer(L.polygon(p, opt)));
       CAMPUS.roads.forEach(({ m, p }) => {
         if (m) { g.glow.addLayer(L.polyline(p, opt)); g.major.addLayer(L.polyline(p, opt)); }
@@ -68,12 +92,39 @@
       map.attributionControl.addAttribution("Campus data © OpenStreetMap contributors");
       map.options.maxBoundsViscosity = 1;
       map.setMaxBounds(L.latLngBounds(CAMPUS.bounds).pad(0.2));
-      apply = () => {
+    }
+
+    let main;
+    function style() {
+      const zoom = map.getZoom() ?? overview;
+      const scale = map.getZoomScale(zoom, renderedZoom ?? zoom);
+      const theme = root.dataset.style;
+      if (lastZoom === zoom && lastScale === scale && lastStyle === theme) return;
+      if (!main || theme !== lastStyle) {
         const scan = getComputedStyle(root).getPropertyValue("--scan").trim() || "0,210,255";
-        Object.keys(STY).forEach((k) => g[k].setStyle(STY[k]("rgb(" + scan + ")")));
-      };
+        main = theme === "holo" ? "#00e5ff" : "rgb(" + scan + ")";
+      }
+      lastZoom = zoom;
+      lastScale = scale;
+      lastStyle = theme;
+      const t = Math.max(0, Math.min(1, (zoom - overview) / (map.getMaxZoom() - overview)));
+      if (onDetail) onDetail(t);
+      if (!HAS_CAMPUS) return;
+      const width = (low, high) => (low + (high - low) * t) / scale;
+      g.area.setStyle({ color: "#195060", weight: width(.5, 1), opacity: .5, fillColor: "#06252c", fillOpacity: .65 });
+      g.glow.setStyle({ color: main, weight: width(2.2, 6), opacity: .015 + .075 * t });
+      g.minor.setStyle({ color: "#147d96", weight: width(.8, 2), opacity: .68 + .22 * t });
+      g.major.setStyle({ color: main, weight: width(1.4, 3.2), opacity: .9 });
+      g.bld.setStyle({ color: "#509aad", weight: width(.6, 1.4), opacity: .74 + .16 * t, fillColor: "#10243d", fillOpacity: .84 });
+      g.bound.setStyle({ color: main, weight: width(1, 1.8), opacity: .56, dashArray: "7 6", fill: false });
+    }
+    function apply(fittedZoom = overview) {
+      overview = Math.min(fittedZoom, map.getMaxZoom() - .01);
+      lastZoom = null;
+      style();
     }
     apply();
+    map.on("zoom zoomend", style);
     return apply;
   }
   const campusBounds = () => L.latLngBounds(HAS_CAMPUS ? CAMPUS.bounds : PLACES.map((p) => [p.lat, p.lng])).pad(HAS_CAMPUS ? 0 : 0.3);
@@ -121,11 +172,16 @@
     root.innerHTML = `
       <div class="cm-map"></div><div class="cm-grid"></div><div class="cm-radar"></div>
       <div class="cm-top"><h2>Campus Map</h2><p>IIT Bhubaneswar · Argul</p>
-        <input class="cm-search" type="search" placeholder="Search hostels, schools, food..." aria-label="Search places">
+        <button type="button" class="cm-fold" aria-expanded="true" aria-label="Collapse map header">${svg("up")}</button>
+        <div class="cm-field">${svg("search")}<input class="cm-search" type="search" placeholder="Search hostels, schools, food..." aria-label="Search places"></div>
         <div class="cm-chips"></div></div>
+      <div class="cm-empty" role="status" hidden>No events are live right now.</div>
+      <div class="cm-scale" aria-label="Map distance scale"><span></span></div>
+      <div class="cm-compass cm-fab" role="img" aria-label="Geographic north"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="#ff548a" d="M16 2l6 16-6-3-6 3Z"/><path fill="#91cbdb" d="M16 30l-6-11 6-3 6 3Z"/></svg><span>N</span></div>
+      <button type="button" class="cm-fab cm-reset" aria-label="Reset campus view">${svg("fit")}</button>
       <button type="button" class="cm-fab cm-stylebtn" aria-label="Change map colour style">◐</button>
-      <button type="button" class="cm-fab cm-locatebtn" aria-label="Show my location">➤</button>
-      <div class="cm-card"><button type="button" class="cm-close" aria-label="Close">✕</button>
+      <button type="button" class="cm-fab cm-locatebtn" aria-label="Show my location"><span>➤</span>${svg("locate")}</button>
+      <div class="cm-card"><button type="button" class="cm-handle" aria-expanded="false" aria-label="Expand location details"></button><button type="button" class="cm-close" aria-label="Close location details">✕</button>
         <small class="cm-cat"></small><h3 class="cm-name"></h3><p class="cm-desc"></p><p class="cm-where"></p><p class="cm-live" hidden></p>
         <div class="cm-actions"><a class="cm-btn dark cm-dir" target="_blank" rel="noopener">Directions</a><button type="button" class="cm-btn cm-share">Share</button></div></div>`;
     const q = (s) => root.querySelector(s);
@@ -180,7 +236,11 @@
       const zoom = Math.min(18, map.getMaxZoom());
       const offset = desktop.matches
         ? L.point((Math.max(panel.offsetWidth, card.offsetWidth) + 32 - 88) / 2, 0)
-        : L.point(0, (panel.offsetHeight - card.offsetHeight) / 2);
+        : L.point(0, (panel.offsetTop + panel.offsetHeight - card.offsetHeight) / 2);
+      if (!desktop.matches && matchMedia("(orientation:landscape)").matches) {
+        offset.x = (card.offsetWidth - 64) / 2;
+        offset.y = (panel.offsetTop + panel.offsetHeight) / 2;
+      }
       const center = map.unproject(map.project(view.forward([p.lat, p.lng]), zoom).subtract(offset), zoom);
       moveTo(center, zoom, animate);
     }
@@ -240,6 +300,8 @@
           const x = el.offsetLeft, y = el.offsetTop;
           return { left: x, right: x + el.offsetWidth, top: y, bottom: y + el.offsetHeight };
         });
+        obstacles.push({ left: scale.offsetLeft, right: scale.offsetLeft + 100,
+          top: scale.offsetTop - 14, bottom: scale.offsetTop + 6 });
         obstacles.push({ left: 0, right: size.x, top: size.y - 20, bottom: size.y });
         if (card.classList.contains("open")) obstacles.push({
           left: card.offsetLeft, right: card.offsetLeft + card.offsetWidth,
@@ -260,7 +322,7 @@
         const { p, marker } = item;
         item.selected = p.id === sel;
         item.match = !filtering || matches(p);
-        item.forced = item.selected || item.live || (item.match && query === p.name.toLowerCase());
+        item.forced = (item.selected && cat !== "live") || item.live || (item.match && query === p.name.toLowerCase());
         item.score = (item.selected ? 1000 : 0) + (item.live ? 100 : 0) +
           (item.match ? 50 : 0) - item.rank;
         item.show = item.name = item.split = false;
@@ -311,6 +373,17 @@
       }
       for (const item of ranked) {
         const el = item.marker.getElement();
+        let badge = false;
+        if (item.live && item.name && progress + 1e-9 >= .5) {
+          const box = item.box, x = (box.left + box.right) / 2;
+          const tag = { left: x - 16, right: x + 16, top: box.top - 15, bottom: box.top - 2 };
+          badge = tag.top > 0 && ![...pins, ...obstacles, ...labels].some(r => r !== box && intersects(tag, r));
+          if (badge) {
+            labels.push(tag);
+            el.style.setProperty("--cm-name-height", item.labelSize.h + "px");
+          }
+        }
+        el.classList.toggle("cm-badged", badge);
         el.classList.toggle("cm-suppressed", !item.show);
         el.classList.toggle("cm-named", item.name);
         el.classList.toggle("cm-bolt-left", item.split === "left");
@@ -331,6 +404,74 @@
     map.on("zoom", sizePins);
 
     const panel = q(".cm-top");
+    const sheet = q(".cm-card"), handle = q(".cm-handle"), fold = q(".cm-fold");
+    const compass = q(".cm-compass"), scale = q(".cm-scale");
+    let scaleFrame;
+    function updateScale() {
+      scaleFrame = null;
+      if (desktop.matches || !isOpen()) return;
+      // Measure across the scale itself, reversing the portrait display transform.
+      const y = scale.offsetTop + scale.offsetHeight;
+      const at = x => view.inverse(map.containerPointToLatLng([x, y]));
+      const meters = map.distance(at(scale.offsetLeft), at(scale.offsetLeft + 100));
+      const unit = 10 ** Math.floor(Math.log10(meters));
+      const value = [5, 2, 1].find(n => n * unit <= meters) * unit;
+      scale.style.width = (100 * value / meters) + "px";
+      const text = value >= 1000 ? (value / 1000) + " km" : value + " m";
+      if (scale.firstElementChild.textContent !== text) scale.firstElementChild.textContent = text;
+    }
+    function refreshControls() {
+      const height = !desktop.matches && sel ? sheet.offsetHeight : 0;
+      root.style.setProperty("--cm-sheet", height + "px");
+      obstacles = null;
+      schedulePins();
+      requestScale();
+    }
+    function requestScale() {
+      if (!desktop.matches && !scaleFrame) scaleFrame = requestAnimationFrame(updateScale);
+    }
+    map.on("move", requestScale);
+    fold.onclick = () => {
+      const collapsed = panel.classList.toggle("cm-folded");
+      fold.setAttribute("aria-expanded", String(!collapsed));
+      fold.setAttribute("aria-label", collapsed ? "Expand map header" : "Collapse map header");
+      refreshControls();
+    };
+    function expandSheet(expanded) {
+      sheet.classList.toggle("cm-expanded", expanded);
+      handle.setAttribute("aria-expanded", String(expanded));
+      handle.setAttribute("aria-label", expanded ? "Collapse location details" : "Expand location details");
+      refreshControls();
+    }
+    let gesture, dragged;
+    handle.onclick = e => { if (!dragged || !e.detail) expandSheet(!sheet.classList.contains("cm-expanded")); };
+    function beginDrag(e) {
+      if (desktop.matches || !e.isPrimary || e.button !== 0) return;
+      dragged = false;
+      gesture = { id: e.pointerId, start: e.clientY };
+      handle.setPointerCapture(e.pointerId);
+      sheet.classList.add("cm-dragging");
+    }
+    handle.onpointerdown = beginDrag;
+    handle.onpointermove = e => {
+      if (gesture?.id !== e.pointerId) return;
+      const dy = e.clientY - gesture.start;
+      sheet.style.transform = "translateY(" + Math.max(-18, dy) + "px)";
+    };
+    function endDrag(e) {
+      if (gesture?.id !== e.pointerId) return;
+      const dy = e.clientY - gesture.start;
+      gesture = null;
+      sheet.classList.remove("cm-dragging");
+      sheet.style.transform = "";
+      if (e.type === "pointercancel" || Math.abs(dy) < 8) return;
+      dragged = true;
+      if (dy > 50) resetView();
+      else if (dy < -16) expandSheet(true);
+    }
+    handle.onpointerup = handle.onpointercancel = endDrag;
+
+
     function layout(opening, intro = false) {
       clearTimeout(resizeTimer);
       cancelFlight();
@@ -343,21 +484,24 @@
       const end = desktop.matches ? L.point(88, 24) : L.point(12, 96);
       if (portrait) {
         start.x = end.x = 14;
-        start.y += 4;
+        // Keep the original portrait fit independent of the floating UI.
+        start.y = 156;
         // The dialog's safe-area padding is already excluded from the map size.
-        const controls = q(".cm-stylebtn");
-        end.y = Math.max(size.y - controls.offsetTop + 8, q(".leaflet-control-attribution").offsetHeight + 12);
+        end.y = Math.max(140, q(".leaflet-control-attribution").offsetHeight + 12);
       }
       const next = portrait ? portraitView(size.subtract(start).subtract(end)) : northUp;
       const bounds = next.bounds || campusBounds();
       map.options.zoomSnap = portrait ? 0.01 : 0.25;
       orient(next);
+      compass.querySelector("svg").style.transform = "rotate(" + view.angle + "rad)";
+      compass.setAttribute("aria-label", "North, " + Math.round(view.angle * 180 / Math.PI) + " degrees clockwise from screen top");
       map.setMaxBounds(null);
       map.setMinZoom(0);
       const zoom = map.getBoundsZoom(bounds, false, start.add(end));
       const midpoint = map.project(bounds.getSouthWest(), zoom).add(map.project(bounds.getNorthEast(), zoom)).divideBy(2);
       const center = map.unproject(midpoint.add(end.subtract(start).divideBy(2)), zoom);
       overview = { center, zoom };
+      apply(zoom);
       const half = size.divideBy(2), origin = map.project(center, zoom - 1);
       const limits = bounds.pad(0.2)
         .extend(map.unproject(origin.subtract(half), zoom - 1))
@@ -374,6 +518,7 @@
       sizePins();
       filter();
       measurePins();
+      refreshControls();
     }
 
     // The portal dispatches synthetic resize events on body class changes.
@@ -409,22 +554,34 @@
         if (live) L.circle(view.forward([p.lat, p.lng]), { radius: 45, className: "live-zone", interactive: false }).addTo(zones);
       });
       if (sel) showLive(sel);
+      if (cat === "live") filter();
       obstacles = null;
       schedulePins();
     }
 
     const chips = q(".cm-chips"), search = q(".cm-search");
-    [["all", "All"]].concat(Object.keys(CATEGORIES).map((k) => [k, CATEGORIES[k].label])).forEach(([k, label]) => {
+    [["all", "All"], ["live", "Live"]].concat(Object.keys(CATEGORIES).map((k) => [k, CATEGORIES[k].label])).forEach(([k, label]) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "cm-chip" + (k === "all" ? " on" : ""); b.textContent = label;
-      b.onclick = () => { cat = k; chips.querySelectorAll(".cm-chip").forEach((x) => x.classList.toggle("on", x === b)); filter(); };
+      if (k === "live") b.dataset.live = "";
+      b.setAttribute("aria-pressed", String(k === cat));
+      b.onclick = () => {
+        if (k === "live" && sel && !liveAt(sel).length) closeCard();
+        cat = k;
+        chips.querySelectorAll(".cm-chip").forEach(x => {
+          x.classList.toggle("on", x === b);
+          x.setAttribute("aria-pressed", String(x === b));
+        });
+        filter();
+      };
       chips.appendChild(b);
     });
     const matches = (p) => {
       const t = search.value.trim().toLowerCase();
-      return (cat === "all" || p.category === cat) && (!t || (p.name + " " + p.desc + " " + CATEGORIES[p.category].label).toLowerCase().includes(t));
+      return (cat === "all" || p.category === cat || (cat === "live" && liveAt(p.id).length > 0)) && (!t || (p.name + " " + p.desc + " " + CATEGORIES[p.category].label).toLowerCase().includes(t));
     };
     function filter() {
+      q(".cm-empty").hidden = cat !== "live" || ranked.some(item => item.live);
       PLACES.forEach((p) => {
         const m = markers[p.id], on = !desktop.matches || matches(p);
         if (on && !map.hasLayer(m)) m.addTo(map);
@@ -437,7 +594,13 @@
       schedulePins();
     }
     search.addEventListener("input", filter);
-    search.addEventListener("keydown", (e) => { if (e.key === "Enter") { const f = PLACES.find(matches); if (f) select(f.id); } });
+    search.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const result = PLACES.find(matches);
+      if (!result) return;
+      if (!desktop.matches) search.blur();
+      select(result.id);
+    });
 
     function select(id) {
       const p = place(id);
@@ -450,19 +613,24 @@
       q(".cm-where").textContent = "📍 " + p.where;
       q(".cm-dir").href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
       showLive(id);
-      q(".cm-card").classList.add("open");
+      root.classList.add("cm-has-place");
+      sheet.classList.add("open");
+      expandSheet(false);
       focusPlace(true);
     }
     function closeCard() {
       sel = null;
       paint();
-      q(".cm-card").classList.remove("open");
+      root.classList.remove("cm-has-place");
+      sheet.classList.remove("open");
+      expandSheet(false);
     }
-    q(".cm-close").onclick = () => {
+    function resetView() {
       closeCard();
       mode = "overview";
       moveTo(overview.center, overview.zoom, true);
-    };
+    }
+    q(".cm-close").onclick = q(".cm-reset").onclick = resetView;
     // Give each pin a 44px target, resolving overlaps by nearest visible center.
     function nearbyPin({ originalEvent: event }) {
       if (desktop.matches || !event || event.detail === 0) return;
@@ -510,7 +678,7 @@
     };
 
     paint();
-    setInterval(paint, 60000);                       // re-check live events every minute
+    setInterval(() => { paint(); refreshControls(); }, 60000);                       // re-check live events every minute
     return { select, layout, stop() {
       clearTimeout(resizeTimer);
       cancelFlight();
@@ -538,7 +706,7 @@
             <label>To<input class="cm-to" readonly></label>
           </div>
           <div class="cm-map cm-mini"></div>
-          <div class="cm-stats"><span class="cm-dist"></span><span class="cm-time"></span><span class="cm-note"></span></div>
+          <div class="cm-stats"><span class="cm-dist"></span><span class="cm-time">${svg("walk")}<span></span></span><span class="cm-note"></span></div>
           <div class="cm-actions"><a class="cm-btn dark cm-dir" target="_blank" rel="noopener">Open in Google Maps</a><button type="button" class="cm-btn cm-closebtn">Close</button></div>
         </div>
       </div>`;
@@ -563,10 +731,57 @@
     mq(".cm-from").value = others.some((p) => p.id === "main-gate") ? "main-gate" : others[0].id;
   }
 
+  let pathLine, pathOutline, endpoints = [], routeDetail = 0;
+  function styleRoute(t) {
+    routeDetail = t;
+    if (!pathLine) return;
+    const weight = 2.8 + 1.6 * t;
+    pathOutline.setStyle({ weight: weight + 2.4 });
+    pathLine.setStyle({ weight });
+  }
+
+  function labelRoute() {
+    if (!pathLine) return;
+    const size = mmap.getSize();
+    const line = pathLine.getLatLngs().map(p => mmap.latLngToContainerPoint(p));
+    const boxes = endpoints.map(({ marker, rise, radius }) => {
+      const p = mmap.latLngToContainerPoint(marker.getLatLng());
+      return L.bounds([p.x - radius, p.y - rise], [p.x + radius, p.y + 8]);
+    });
+    for (const { marker, rise, radius, label } of endpoints) {
+      const { x, y } = mmap.latLngToContainerPoint(marker.getLatLng());
+      const w = label.offsetWidth, h = label.offsetHeight;
+      label.style.visibility = "hidden";
+      if (x < 0 || y < 0 || x > size.x || y > size.y) continue;
+      const above = -rise - h - 6, beside = -(rise + h) / 2;
+      for (const [dx, dy] of [[-w / 2, above], [radius + 7, beside], [-w - radius - 7, beside], [-w / 2, 15]]) {
+        const box = L.bounds([x + dx - 3, y + dy - 3], [x + dx + w + 3, y + dy + h + 3]);
+        if (box.min.x < 4 || box.min.y < 4 || box.max.x > size.x - 4 || box.max.y > size.y - 19) continue;
+        if (box.min.x < 46 && box.min.y < 80) continue;
+        if (boxes.some(b => b.intersects(box))) continue;
+        if (line.some((p, i) => i && L.LineUtil.clipSegment(line[i - 1], p, box))) continue;
+        label.style.left = (radius + dx) + "px";
+        label.style.top = (marker.options.icon.options.iconAnchor[1] + dy) + "px";
+        label.style.visibility = "visible";
+        boxes.push(box);
+        break;
+      }
+    }
+  }
+
+  function endpoint(point, icon, text, rise) {
+    const marker = L.marker(point, { icon, title: text }).addTo(layers);
+    const label = L.DomUtil.create("span", "cm-end-label", marker.getElement());
+    label.textContent = text;
+    endpoints.push({ marker, label, rise, radius: icon.options.iconAnchor[0] });
+  }
+
   async function route() {
     const { ev, dest } = cur, n = ++seq, from = mq(".cm-from").value;
-    const setStats = (d, t, note) => { mq(".cm-dist").textContent = d; mq(".cm-time").textContent = t; mq(".cm-note").textContent = note || ""; };
+    const setStats = (d, t, note) => { mq(".cm-dist").textContent = d; mq(".cm-time span").textContent = t; mq(".cm-time").hidden = !t; mq(".cm-note").textContent = note || ""; };
     layers.clearLayers();
+    endpoints = [];
+    pathLine = pathOutline = null;
     setStats("", "", "");
     const dir = mq(".cm-dir");
     let a;
@@ -579,8 +794,11 @@
       a = place(from);
       dir.href = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${dest.lat},${dest.lng}&travelmode=walking`;
     }
-    L.circleMarker([a.lat, a.lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#00d2ff", fillOpacity: 1 }).addTo(layers);
-    L.marker([dest.lat, dest.lng], { icon: pinIcon(dest, true, isLive(ev.id)) }).addTo(layers);
+    const live = isLive(ev.id);
+    endpoint([dest.lat, dest.lng], pinIcon(dest, false, live), dest.name, live ? 59 : 41);
+    endpoint([a.lat, a.lng], L.divIcon({
+      className: "cm-origin", iconSize: [18, 18], iconAnchor: [9, 9]
+    }), a.name || "My location", 10);
 
     let pts = null, meters = 0, estimated = false;
     try {
@@ -590,11 +808,15 @@
     } catch (e) {}
     if (n !== seq) return;
     if (!pts) { pts = [[a.lat, a.lng], [dest.lat, dest.lng]]; meters = haversine(a, dest); estimated = true; }
-    L.polyline(pts, { color: "#ffb21a", weight: 10, opacity: 0.25 }).addTo(layers);
-    L.polyline(pts, { color: "#ffb21a", weight: 4, dashArray: estimated ? "6 8" : null }).addTo(layers);
-    mmap.fitBounds(L.latLngBounds(pts).pad(0.3));
+    const stroke = { lineCap: "round", lineJoin: "round", interactive: false, dashArray: estimated ? "6 8" : null };
+    pathOutline = L.polyline(pts, { ...stroke, color: "#090c1b", opacity: .9 }).addTo(layers);
+    pathLine = L.polyline(pts, { ...stroke, color: "#ffb21a" }).addTo(layers);
+    styleRoute(routeDetail);
+    const bounds = L.latLngBounds(pts).extend([a.lat, a.lng]).extend([dest.lat, dest.lng]);
+    mmap.fitBounds(bounds, { paddingTopLeft: [50, live ? 84 : 68], paddingBottomRight: [38, 42], animate: false });
+    labelRoute();
     setStats(meters >= 1000 ? (meters / 1000).toFixed(1) + " km" : Math.round(meters) + " m",
-      "🚶 " + Math.max(1, Math.round(meters / 80)) + " min walk",
+      Math.max(1, Math.round(meters / 80)) + " min walk",
       estimated ? "Straight-line estimate (route service unavailable)." : "");
   }
 
@@ -617,12 +839,13 @@
     fillFrom(dest.id);
     if (!mmap) {
       mmap = L.map(mq(".cm-mini"), { minZoom: 14, maxZoom: 19 });
-      base = drawBase(mmap, modal);
+      base = drawBase(mmap, modal, styleRoute);
+      mmap.on("moveend", labelRoute);
       layers = L.layerGroup().addTo(mmap);
     }
-    base();
     mmap.invalidateSize();
-    mmap.setView([dest.lat, dest.lng], 17);
+    base(mmap.getBoundsZoom(campusBounds()));
+    mmap.setView([dest.lat, dest.lng], 17, { animate: false });
     route();
   }
 
