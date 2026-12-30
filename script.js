@@ -767,7 +767,7 @@
     var TOTAL = 300;
     var TAU = Math.PI * 2;
 
-    renderer.setPixelRatio(Math.min(dpr, mobile ? 1 : 1.5));
+    renderer.setPixelRatio(Math.min(dpr, mobile ? 2 : 1.5));
     renderer.setClearColor(0x05030f, 1);
 
     var scene = new THREE.Scene();
@@ -940,12 +940,18 @@
     }
     var loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
+    var maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
     function loadPhoto(mesh, idx) {
       loader.load(thumbSrcFor(PHOTOS[idx][0]), function (tex) {
         // cover-crop to the card shape so photos are never stretched
         var a = tex.image.width / tex.image.height;
         if (a > CARD_ASPECT) { tex.repeat.set(CARD_ASPECT / a, 1); tex.offset.set((1 - CARD_ASPECT / a) / 2, 0); }
         else { tex.repeat.set(1, a / CARD_ASPECT); tex.offset.set(0, (1 - a / CARD_ASPECT) / 2); }
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = maxAniso;
+        tex.needsUpdate = true;
         mesh.material.map = tex;
         mesh.material.needsUpdate = true;
       }, undefined, function () { /* keep the labelled placeholder */ });
@@ -1344,7 +1350,7 @@
           slowFrames++;
           if (slowFrames >= 30) {
             qualityReduced = true;
-            renderer.setPixelRatio(1);
+            renderer.setPixelRatio(mobile ? Math.min(dpr, 1.5) : 1);
             pGeo.setDrawRange(0, Math.floor(N * 0.55));
             bgGeo.setDrawRange(0, Math.floor(BG * 0.55));
           }
