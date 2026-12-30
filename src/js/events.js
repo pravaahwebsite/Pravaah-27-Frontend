@@ -2736,7 +2736,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const initialHash = (window.location.hash || '').replace(/^#/, '');
             if (initialHash) {
                 applyHistoryState(history.state);
-            } else {
+            } else if (!history.state?.cmOpen) {
                 replaceHistoryState({ view: 'core' }, window.location.pathname + window.location.search);
             }
 
