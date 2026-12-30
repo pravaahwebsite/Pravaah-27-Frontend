@@ -38,12 +38,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const isDesktop3D = isRoomActive;
 
     // Rotate the ENTIRE 4-wall room chamber around the viewer's position
+    let rotateTimer = null;
+    function finishRotation() {
+        if (rotateTimer) {
+            clearTimeout(rotateTimer);
+            rotateTimer = null;
+        }
+        if (chamber) chamber.classList.remove("is-rotating");
+    }
+    if (chamber) {
+        chamber.addEventListener("transitionend", (e) => {
+            if (e.target === chamber && e.propertyName === "transform") {
+                finishRotation();
+            }
+        });
+    }
+
     function setWall(targetIndex) {
         if (targetIndex < 1 || targetIndex > TOTAL_WALLS) return;
 
+        const wallChanged = targetIndex !== currentWallIndex;
         currentWallIndex = targetIndex;
 
         if (chamber && isDesktop3D()) {
+            if (wallChanged) {
+                chamber.classList.add("is-rotating");
+                if (rotateTimer) clearTimeout(rotateTimer);
+                rotateTimer = setTimeout(finishRotation, 700);
+            }
             // Turning right: room rotates by +90deg per wall index
             // Index 1 (Wall 1 front): 0deg
             // Index 2 (Wall 2 front): 90deg (Wall 2 from right moves to front, Wall 1 moves to left)
@@ -135,6 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const scrollY = window.pageYOffset || document.documentElement.scrollTop;
         const maxScroll = cachedMaxScroll;
+        const stageHeightVal = window.innerWidth <= 900 ? '100dvh' : `${cachedWinH}px`;
 
         if (scrollY < maxScroll) {
             if (currentPinMode !== 'fixed') {
@@ -143,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 stage.style.top = '0px';
                 stage.style.left = '0px';
                 stage.style.width = '100%';
-                stage.style.height = `${cachedWinH}px`;
+                stage.style.height = stageHeightVal;
             }
 
             const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
@@ -163,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 stage.style.top = `${maxScroll}px`;
                 stage.style.left = '0px';
                 stage.style.width = '100%';
-                stage.style.height = `${cachedWinH}px`;
+                stage.style.height = stageHeightVal;
             }
 
             if (!isGestureLocked && currentWallIndex !== 4) {
@@ -249,9 +272,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Single clear threshold for swipe detection (px)
     const SWIPE_THRESHOLD = 40;
     // Lock duration matching mobile 3D room rotation transition (ms)
-    const SWIPE_LOCK_DURATION = 600;
+    const SWIPE_LOCK_DURATION = 500;
 
-    // Rotate exactly one wall on mobile and keep scroll track synchronized
+    // Rotate exactly one wall on mobile and sync scroll track AFTER animation settles (prevents compositor stutter)
     function navigateWallMobile(targetWall) {
         if (targetWall < 1 || targetWall > TOTAL_WALLS) return;
         if (isGestureLocked || targetWall === currentWallIndex) return;
@@ -259,19 +282,17 @@ document.addEventListener("DOMContentLoaded", () => {
         isGestureLocked = true;
         setWall(targetWall);
 
-        // Keep page scroll position synchronized with the active wall
-        if (track) {
-            const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-            let targetY = 0;
-            if (targetWall === 1) targetY = 0;
-            else if (targetWall === 2) targetY = maxScroll * 0.35;
-            else if (targetWall === 3) targetY = maxScroll * 0.62;
-            else if (targetWall === 4) targetY = maxScroll * 0.88;
-
-            window.scrollTo(0, targetY);
-        }
-
         setTimeout(() => {
+            if (track) {
+                const maxScroll = cachedMaxScroll;
+                let targetY = 0;
+                if (targetWall === 1) targetY = 0;
+                else if (targetWall === 2) targetY = maxScroll * 0.35;
+                else if (targetWall === 3) targetY = maxScroll * 0.62;
+                else if (targetWall === 4) targetY = maxScroll * 0.88;
+
+                window.scrollTo(0, targetY);
+            }
             isGestureLocked = false;
         }, SWIPE_LOCK_DURATION);
     }
@@ -644,12 +665,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ==========================================================================
-       8. WINDOW RESIZE HANDLER
+       8. WINDOW RESIZE HANDLER (ignores tiny mobile URL-bar height jitter)
        ========================================================================== */
+    let lastResizeW = window.innerWidth;
+    let lastResizeH = window.innerHeight;
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-        measureTrack();
-        currentPinMode = '';
-        updatePinningAndRotation();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w <= 900 && w === lastResizeW && Math.abs(h - lastResizeH) < 120) {
+            return;
+        }
+        lastResizeW = w;
+        lastResizeH = h;
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            measureTrack();
+            currentPinMode = '';
+            updatePinningAndRotation();
+        }, 80);
     }, { passive: true });
 
 });

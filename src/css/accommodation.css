@@ -202,6 +202,13 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     pointer-events: none !important;
 }
 
+/* Pause background animations on inactive/hidden walls to save mobile GPU */
+.room-wall-face:not(.active-wall) .wall-grid,
+.room-wall-face:not(.active-wall) .circuit-grid,
+.room-wall-face:not(.active-wall) .laser-scanline {
+    animation-play-state: paused !important;
+}
+
 /* --------------------------------------------------------------------------
    5. 3D FACE POSITIONS (Seamless Cube Enclosure)
    -------------------------------------------------------------------------- */
@@ -1020,7 +1027,11 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .room-chamber.is-rotating .wall-glass-panel {
+        overflow-y: hidden !important;
     }
 
     .wall-glass-panel {
@@ -1076,7 +1087,40 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .room-chamber.is-rotating .wall-glass-panel {
+        overflow-y: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Stop heavy continuous animations on all 6 3D cube faces for locked 60fps phone rotation */
+    .wall-grid,
+    .circuit-grid,
+    .ceiling-grid,
+    .floor-grid {
+        inset: 0;
+        animation: none !important;
+        will-change: auto;
+    }
+
+    .laser-scanline {
+        box-shadow: none;
+        animation-duration: 6s;
+    }
+
+    .room-wall-face:not(.active-wall) .laser-scanline {
+        display: none;
+    }
+
+    .room-ambient-particles,
+    .dust-particle {
+        display: none !important;
+    }
+
+    .room-wall-face {
+        contain: layout style;
     }
 
     /* Ambient and ceiling/floor adjustments */
@@ -1099,13 +1143,13 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     .corner-rail {
         width: 2px;
         margin-left: -1px;
-        box-shadow: 0 0 8px #00f2fe, 0 0 16px rgba(0, 242, 254, 0.5);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.55);
     }
 
     .corner-pillar {
         width: 2px;
         margin-left: -1px;
-        box-shadow: 0 0 8px #00f2fe, 0 0 16px rgba(0, 242, 254, 0.5);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.55);
     }
 
     /* Panel Card */
@@ -1116,11 +1160,18 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
         max-height: min(92%, 530px);
         border-radius: 14px;
         border-width: 1.5px;
+        box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+        transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
         overflow-y: auto;
         overflow-x: hidden;
+        touch-action: pan-y;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
         scrollbar-color: rgba(0, 242, 254, 0.4) transparent;
+    }
+
+    .room-wall-face.active-wall .wall-glass-panel {
+        transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
     }
 
     .wall-glass-panel::-webkit-scrollbar {
@@ -1387,7 +1438,7 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .wall-main-title {

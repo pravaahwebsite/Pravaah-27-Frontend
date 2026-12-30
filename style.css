@@ -1184,8 +1184,36 @@ html.scroll-cue-hidden .scroll-cue {
   .foot-base strong, .foot-base span { display: block; margin: 4px 0; }
   .site-foot { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+@media (max-width: 768px) {
+  .title {
+    --dx: 0;
+    --dy: 0;
+    font-family: 'Orbitron', 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 7.2vw, 3rem);
+    letter-spacing: clamp(0.18em, 0.3em, 0.35em);
+    padding-left: clamp(0.18em, 0.3em, 0.35em);
+    padding-bottom: 0.25em;
+    line-height: 1.05;
+    color: rgb(230, 233, 245);
+    text-shadow: rgba(127, 243, 255, 0.4) 0px 0px 0.4em;
+    border-bottom: 0.04em solid transparent;
+    border-image: linear-gradient(90deg, transparent, rgb(34, 229, 240), rgb(124, 77, 255), rgb(255, 79, 184), transparent) 1;
+    transform: none;
+    transform-style: flat;
+  }
+  .title span {
+    text-shadow: inherit;
+    animation: arrive-mobile 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i) * 55ms + 120ms);
+  }
+  @keyframes arrive-mobile {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+}
 @media (max-width: 480px) {
-  .title { font-size: clamp(2.3rem, 13vw, 3.6rem); letter-spacing: 0.05em; }
+  .title { font-size: clamp(1.2rem, 6.8vw, 2.2rem); letter-spacing: 0.28em; padding-left: 0.28em; }
   .subtitle { letter-spacing: 0.16em; }
   .cta { gap: 10px; margin-top: 1.5rem; }
   .btn { padding: 12px 22px; font-size: 0.74rem; }
