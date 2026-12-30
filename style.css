@@ -1189,16 +1189,16 @@ html.scroll-cue-hidden .scroll-cue {
     --dx: 0;
     --dy: 0;
     font-family: 'Orbitron', 'Unbounded', sans-serif;
-    font-weight: 700;
-    font-size: clamp(1.3rem, 7.2vw, 3rem);
-    letter-spacing: clamp(0.18em, 0.3em, 0.35em);
-    padding-left: clamp(0.18em, 0.3em, 0.35em);
-    padding-bottom: 0.25em;
+    font-weight: 800;
+    font-size: clamp(2.1rem, 11.4vw, 3.6rem);
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+    padding-bottom: 0;
     line-height: 1.05;
     color: rgb(230, 233, 245);
     text-shadow: rgba(127, 243, 255, 0.4) 0px 0px 0.4em;
-    border-bottom: 0.04em solid transparent;
-    border-image: linear-gradient(90deg, transparent, rgb(34, 229, 240), rgb(124, 77, 255), rgb(255, 79, 184), transparent) 1;
+    border-bottom: none;
+    border-image: none;
     transform: none;
     transform-style: flat;
   }
@@ -1213,7 +1213,6 @@ html.scroll-cue-hidden .scroll-cue {
   }
 }
 @media (max-width: 480px) {
-  .title { font-size: clamp(1.2rem, 6.8vw, 2.2rem); letter-spacing: 0.28em; padding-left: 0.28em; }
   .subtitle { letter-spacing: 0.16em; }
   .cta { gap: 10px; margin-top: 1.5rem; }
   .btn { padding: 12px 22px; font-size: 0.74rem; }
