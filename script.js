@@ -1162,19 +1162,21 @@
         }
       }
 
+      var fPop = isMobileRing() ? 2.2 : 1.4;
+      var fScale = isMobileRing() ? 2.95 : MAX_CARD_SCALE;
       for (var i = 0; i < cards.length; i++) {
         var m = cards[i], d = m.userData;
         var th = ang + i * STEP, c = Math.cos(th);
         var near = Math.max(0, 1 - Math.abs(wrap(th)) / (STEP * 0.8));    // 1 = front and centre
         var ns = near * near * (3 - 2 * near);                             // smooth 0..1
-        m.position.set(Math.sin(th) * (RING_R + 1.4 * ns), 0, c * (RING_R + 1.4 * ns));
+        m.position.set(Math.sin(th) * (RING_R + fPop * ns), 0, c * (RING_R + fPop * ns));
         m.rotation.y = th;
-        var ts = 0.88 + (MAX_CARD_SCALE - 0.88) * ns;                     // centre card is at maximum size
+        var ts = 0.88 + (fScale - 0.88) * ns;                             // centre card is at maximum size
         d.s += (ts - d.s) * ease;
         m.scale.setScalar(d.s);
         var b = 0.28 + 0.72 * Math.pow((c + 1) / 2, 1.6);                  // far side is dimmer
         m.material.color.setScalar(b);
-        d.glow.material.opacity += (0.75 * ns - d.glow.material.opacity) * ease;
+        d.glow.material.opacity += ((isMobileRing() ? 0.9 : 0.75) * ns - d.glow.material.opacity) * ease;
         d.edge.material.opacity = 0.5 + 0.5 * near;
         d.edge.material.color.setHex(near > 0.6 ? 0xcffafe : 0x7ff3ff);
       }
@@ -1183,11 +1185,15 @@
     // Name label and drag/arrow controls sit spaced cleanly below the centered front card at all times
     // Cache stage offset and label height to avoid forced synchronous layout (reflow) every frame
     var tmpV = new THREE.Vector3();
-    var Y_ORBIT_MAX = RING_Y - (RING_R + 1.4) * Math.sin(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.cos(RING_TILT);
-    var Z_ORBIT_MAX = (RING_R + 1.4) * Math.cos(RING_TILT) - (CARD_H / 2 * MAX_CARD_SCALE) * Math.sin(RING_TILT);
+    function isMobileRing() { return (winW || window.innerWidth) <= 768; }
     var stageDocTop = 0, cachedNameH = 22, lastLabelIdx = -1;
     var lastNameTransform = '', lastNameOpacity = '', lastCapTop = '', lastCapOpacity = '';
     function updateLabel(travel) {
+      var fPop = isMobileRing() ? 2.2 : 1.4;
+      var fScale = isMobileRing() ? 2.95 : MAX_CARD_SCALE;
+      var yOrbitMax = RING_Y - (RING_R + fPop) * Math.sin(RING_TILT) - (CARD_H / 2 * fScale) * Math.cos(RING_TILT);
+      var zOrbitMax = (RING_R + fPop) * Math.cos(RING_TILT) - (CARD_H / 2 * fScale) * Math.sin(RING_TILT);
+
       var i = frontIndex();
       var m = cards[i];
       tmpV.set(0, -CARD_H / 2, 0);
@@ -1198,7 +1204,7 @@
       var y = (1 - tmpV.y) / 2 * winH - excess - srTop;
 
       var s = orbit.scale.y;
-      var ndcYMax = (Y_ORBIT_MAX * s) / ((D - Z_ORBIT_MAX * s) * Math.tan(60 * Math.PI / 360));
+      var ndcYMax = (yOrbitMax * s) / ((D - zOrbitMax * s) * Math.tan(60 * Math.PI / 360));
       var yMax = (1 - ndcYMax) / 2 * winH - excess - srTop;
       var baseBottom = Math.max(y, yMax);
 
