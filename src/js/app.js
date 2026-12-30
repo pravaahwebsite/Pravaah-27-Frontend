@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const state = {
-            currentLogo: 'gold',
+            currentLogo: 'blue',
             isPlaying: true,
             time: 0,
             duration: 1.8,
@@ -223,8 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const imageSources = {
-            gold: 'assets/videos/pravaah animation/pravaah_gold.png',
-            edges: 'assets/videos/pravaah animation/pravaah_edges.png'
+            blue: 'assets/videos/pravaah animation/pravaah_blue.png',
+            edges: 'assets/videos/pravaah animation/pravaah_edges_blue.png'
         };
 
         let loadedCount = 0;
@@ -270,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 vy: -0.0002 - Math.random() * 0.0004,
                 size: 1 + Math.random() * 2.2,
                 alpha: 0.15 + Math.random() * 0.45,
-                hue: Math.random() > 0.5 ? 'rgba(0, 242, 254, ' : 'rgba(255, 215, 0, '
+                hue: Math.random() > 0.5 ? 'rgba(0, 242, 254, ' : 'rgba(56, 189, 248, '
             });
         }
 
@@ -280,10 +280,12 @@ document.addEventListener('DOMContentLoaded', () => {
         function onResize() {
             if (portalHasEntered || introDismissed) return;
             const rect = splashCanvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
             viewW = rect.width || window.innerWidth;
             viewH = rect.height || window.innerHeight;
-            splashCanvas.width = viewW;
-            splashCanvas.height = viewH;
+            splashCanvas.width = Math.round(viewW * dpr);
+            splashCanvas.height = Math.round(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', onResize, { passive: true });
         onResize();
@@ -398,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fillRect(0, 0, viewW, viewH);
             if (!state.imagesLoaded) return;
 
-            const activeImg = state.images[state.currentLogo] || state.images.gold;
+            const activeImg = state.images[state.currentLogo] || state.images.blue;
             const edgeImg = state.images.edges;
 
             // Allocate offCanvas once per active image instead of reallocating backing bitmap every frame
@@ -409,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             offCtx.clearRect(0, 0, offCanvas.width, offCanvas.height);
 
-            const maxLogoW = Math.min(viewW * (viewW < 768 ? 0.84 : 0.58), 460);
+            const maxLogoW = Math.min(viewW * (viewW < 768 ? 0.86 : 0.62), 540);
             const scale = maxLogoW / activeImg.width;
             const logoW = activeImg.width * scale;
             const logoH = activeImg.height * scale;
@@ -469,7 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const scanCurrentY = scanProgress * natH;
-            const scanBandHeight = 65;
+            const scanBandHeight = Math.round(natH * 0.17);
 
             if (scanProgress < 1.0) {
                 offCtx.save();
@@ -501,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     offCtx.rect(0, bandTop, natW, bandH);
                     offCtx.clip();
 
-                    const blockSize = 14;
+                    const blockSize = Math.max(14, Math.round(natW / 40));
                     const downW = Math.max(1, Math.floor(natW / blockSize));
                     const downH = Math.max(1, Math.floor(bandH / blockSize));
                     if (mosaicCanvas.width !== downW || mosaicCanvas.height !== downH) {
@@ -526,37 +528,38 @@ document.addEventListener('DOMContentLoaded', () => {
                             const bx = c * blockSize;
                             if (Math.random() < 0.35) {
                                 const isCyan = Math.random() < 0.65;
-                                offCtx.fillStyle = isCyan ? '#00f2fe' : '#ffd700';
+                                offCtx.fillStyle = isCyan ? '#00f2fe' : '#38bdf8';
                                 offCtx.fillRect(bx, by, blockSize - 1, blockSize - 1);
                                 if (Math.random() < 0.08) {
-                                    spawnScanSparks(logoX + (bx / natW) * logoW, logoY + (by / natH) * logoH, 1, isCyan ? '#00f2fe' : '#ffd700');
+                                    spawnScanSparks(logoX + (bx / natW) * logoW, logoY + (by / natH) * logoH, 1, isCyan ? '#00f2fe' : '#38bdf8');
                                 }
                             }
                         }
                     }
                     offCtx.restore();
 
-                    const laserGrad = offCtx.createLinearGradient(0, scanCurrentY - 6, 0, scanCurrentY + 6);
+                    const laserHalf = Math.max(6, Math.round(natH * 0.012));
+                    const laserGrad = offCtx.createLinearGradient(0, scanCurrentY - laserHalf, 0, scanCurrentY + laserHalf);
                     laserGrad.addColorStop(0, 'rgba(0, 242, 254, 0)');
                     laserGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
                     laserGrad.addColorStop(1, 'rgba(0, 242, 254, 0)');
                     offCtx.fillStyle = laserGrad;
-                    offCtx.fillRect(0, scanCurrentY - 4, natW, 8);
+                    offCtx.fillRect(0, scanCurrentY - laserHalf, natW, laserHalf * 2);
                 }
             }
 
             if (state.time >= state.sheenStart && state.time <= state.sheenEnd) {
                 const sheenNorm = (state.time - state.sheenStart) / (state.sheenEnd - state.sheenStart);
                 const sheenX = -natW * 0.4 + sheenNorm * (natW * 1.8);
-                const sheenWidth = 140;
+                const sheenWidth = Math.round(natW * 0.25);
 
                 offCtx.save();
                 offCtx.globalCompositeOperation = 'source-atop';
                 const sheenGrad = offCtx.createLinearGradient(sheenX - sheenWidth, 0, sheenX + sheenWidth, natH);
                 sheenGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-                sheenGrad.addColorStop(0.4, 'rgba(0, 242, 254, 0.4)');
+                sheenGrad.addColorStop(0.4, 'rgba(0, 242, 254, 0.45)');
                 sheenGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.95)');
-                sheenGrad.addColorStop(0.6, 'rgba(255, 215, 0, 0.5)');
+                sheenGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.52)');
                 sheenGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
                 offCtx.fillStyle = sheenGrad;
                 offCtx.fillRect(0, 0, natW, natH);

@@ -49,26 +49,23 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
 }
 
 /* --------------------------------------------------------------------------
-   1. TALL SCROLL TRACK & PINNED STAGE (4 Walls = 220vh)
+   1. SINGLE-VIEWPORT 3D ROOM STAGE (No scroll-to-next-wall)
    -------------------------------------------------------------------------- */
 .room-scroll-track {
     width: 100%;
-    height: 220vh;
+    height: 100vh;
+    height: 100dvh;
     position: relative;
     box-sizing: border-box;
     margin: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
+    overflow: hidden;
 }
 
 .room-sticky-stage {
-    position: sticky;
-    top: 0;
-    left: 0;
-    width: 100vw;
+    position: relative;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     display: block;
     margin: 0 !important;
     padding: 0 !important;
@@ -124,6 +121,7 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     left: calc(-0.5 * var(--room-s));
     top: calc(-0.5 * var(--room-h));
     box-sizing: border-box;
+    padding-bottom: 54px;
     transform-style: flat;
     backface-visibility: hidden;
     overflow: hidden;
@@ -200,6 +198,13 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
 .room-wall-face:not(.active-wall) {
     z-index: 1 !important;
     pointer-events: none !important;
+}
+
+/* Pause background animations on inactive/hidden walls to save mobile GPU */
+.room-wall-face:not(.active-wall) .wall-grid,
+.room-wall-face:not(.active-wall) .circuit-grid,
+.room-wall-face:not(.active-wall) .laser-scanline {
+    animation-play-state: paused !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1000,6 +1005,99 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
 }
 
 /* --------------------------------------------------------------------------
+   9b. BOTTOM PREV / NEXT NAVIGATION BUTTONS (Matches Registration Page Style)
+   -------------------------------------------------------------------------- */
+.accom-wall-nav {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--half-h) - 56px);
+    transform: translateX(-50%);
+    width: min(calc(var(--room-s) * 0.9), 940px, calc(100% - 32px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 150;
+}
+
+.accom-wall-nav .room-3d-arrow {
+    position: relative;
+    pointer-events: auto;
+    padding: 12px 22px;
+    border-radius: 30px;
+    background: rgba(8, 16, 38, 0.9);
+    border: 1.5px solid rgba(0, 242, 254, 0.45);
+    color: #00f2fe;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+    box-shadow: 0 0 22px rgba(0, 242, 254, 0.25);
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.accom-wall-nav .room-3d-arrow i {
+    font-size: 0.95rem;
+    transition: transform 0.22s ease;
+}
+
+.accom-wall-nav .arrow-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    transition: color 0.22s ease;
+}
+
+.accom-wall-nav .room-3d-arrow:hover {
+    background: #00f2fe;
+    color: #040916;
+    border-color: #00f2fe;
+    transform: scale(1.06);
+    box-shadow: 0 0 32px rgba(0, 242, 254, 0.6);
+}
+
+.accom-wall-nav .room-3d-arrow:hover .arrow-text {
+    color: #040916;
+}
+
+.accom-wall-nav .room-3d-arrow.arrow-left:hover i {
+    transform: translateX(-3px);
+}
+
+.accom-wall-nav .room-3d-arrow.arrow-right:hover i {
+    transform: translateX(3px);
+}
+
+.accom-wall-nav .room-3d-arrow:active {
+    transform: scale(0.96);
+}
+
+.accom-wall-nav .room-3d-arrow:disabled {
+    opacity: 0.25 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+    filter: grayscale(0.5);
+}
+
+.accom-wall-nav .room-3d-arrow:disabled:hover {
+    background: rgba(8, 16, 38, 0.9) !important;
+    color: #00f2fe !important;
+    border-color: rgba(0, 242, 254, 0.45) !important;
+    transform: none !important;
+}
+
+/* --------------------------------------------------------------------------
    10. RESPONSIVE 3D CHAMBER & MOBILE PHONE ADAPTATIONS
    Preserves full 3D room experience with seamless scaling for tablets & phones (360px-430px)
    -------------------------------------------------------------------------- */
@@ -1020,17 +1118,31 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .room-chamber.is-rotating .wall-glass-panel {
+        overflow-y: hidden !important;
+    }
+
+    .room-wall-face {
+        padding-bottom: 0;
     }
 
     .wall-glass-panel {
         width: min(92%, 660px);
         padding: 20px 22px;
-        min-height: min(78%, 460px);
-        max-height: min(90%, 580px);
+        min-height: min(74%, 440px);
+        max-height: min(84%, 540px);
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
+    }
+
+    .accom-wall-nav {
+        width: min(92%, 660px, calc(100% - 28px));
+        top: auto;
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     }
 
     .wall-main-title {
@@ -1076,7 +1188,64 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        top: calc(50% - 28px);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .accom-wall-nav {
+        width: calc(100% - 28px);
+        top: auto;
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .accom-wall-nav .room-3d-arrow {
+        padding: 9px 16px;
+        font-size: 0.72rem;
+        gap: 7px;
+        box-shadow: 0 0 14px rgba(0, 242, 254, 0.22);
+    }
+
+    .accom-wall-nav .arrow-text {
+        font-size: 0.68rem;
+        letter-spacing: 1.2px;
+    }
+
+    .accom-wall-nav .room-3d-arrow i {
+        font-size: 0.8rem;
+    }
+
+    .room-chamber.is-rotating .wall-glass-panel {
+        overflow-y: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Stop heavy continuous animations on all 6 3D cube faces for locked 60fps phone rotation */
+    .wall-grid,
+    .circuit-grid,
+    .ceiling-grid,
+    .floor-grid {
+        inset: 0;
+        animation: none !important;
+        will-change: auto;
+    }
+
+    .laser-scanline {
+        box-shadow: none;
+        animation-duration: 6s;
+    }
+
+    .room-wall-face:not(.active-wall) .laser-scanline {
+        display: none;
+    }
+
+    .room-ambient-particles,
+    .dust-particle {
+        display: none !important;
+    }
+
+    .room-wall-face {
+        contain: layout style;
+        padding-bottom: 0;
     }
 
     /* Ambient and ceiling/floor adjustments */
@@ -1099,13 +1268,13 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     .corner-rail {
         width: 2px;
         margin-left: -1px;
-        box-shadow: 0 0 8px #00f2fe, 0 0 16px rgba(0, 242, 254, 0.5);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.55);
     }
 
     .corner-pillar {
         width: 2px;
         margin-left: -1px;
-        box-shadow: 0 0 8px #00f2fe, 0 0 16px rgba(0, 242, 254, 0.5);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.55);
     }
 
     /* Panel Card */
@@ -1116,11 +1285,18 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
         max-height: min(92%, 530px);
         border-radius: 14px;
         border-width: 1.5px;
+        box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+        transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.26s;
         overflow-y: auto;
         overflow-x: hidden;
+        touch-action: pan-y;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
         scrollbar-color: rgba(0, 242, 254, 0.4) transparent;
+    }
+
+    .room-wall-face.active-wall .wall-glass-panel {
+        transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
     }
 
     .wall-glass-panel::-webkit-scrollbar {
@@ -1387,7 +1563,8 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
     }
 
     .room-chamber {
-        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        top: calc(50% - 28px);
+        transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .wall-main-title {

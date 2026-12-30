@@ -17542,10 +17542,12 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         color: #00f2fe;
         cursor: pointer;
         z-index: 1250;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
         -webkit-tap-highlight-color: transparent;
         outline: none;
         padding: 0;
+        will-change: transform;
+        transform: translate3d(0, 0, 0);
     }
 
     .mobile-top-menu-btn .top-menu-icon-box {
@@ -17583,11 +17585,10 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         width: 100% !important;
         height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-        background: rgba(6, 7, 20, 0.95) !important;
+        background: rgba(6, 7, 20, 0.96) !important;
         border-top: 1px solid rgba(0, 242, 254, 0.3) !important;
-        box-shadow: 
-            0 -8px 32px rgba(0, 0, 0, 0.88),
-            0 -1px 12px rgba(0, 242, 254, 0.22),
+        box-shadow:
+            0 -6px 24px rgba(0, 0, 0, 0.82),
             inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
         z-index: 99998 !important;
         display: flex !important;
@@ -17595,6 +17596,8 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         justify-content: center !important;
         box-sizing: border-box !important;
         pointer-events: auto !important;
+        transform: translate3d(0, 0, 0) !important;
+        contain: layout paint;
     }
 
     .mobile-bottom-nav::before {
@@ -17605,7 +17608,7 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         right: 6%;
         height: 1.5px;
         background: linear-gradient(90deg, transparent, #00f2fe 30%, #ff007f 70%, transparent);
-        filter: drop-shadow(0 0 6px #00f2fe);
+        box-shadow: 0 0 8px rgba(0, 242, 254, 0.65);
         pointer-events: none;
     }
 
@@ -17660,7 +17663,7 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         height: clamp(17px, 4.6vw, 20px) !important;
         stroke: currentColor !important;
         fill: none !important;
-        transition: stroke 0.2s ease, filter 0.2s ease !important;
+        transition: stroke 0.18s ease !important;
     }
 
     .bottom-nav-item .nav-label {
@@ -17699,7 +17702,6 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
 
     .bottom-nav-item.active .nav-icon-box svg {
         stroke: #00f2fe !important;
-        filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.85)) !important;
     }
 
     .bottom-nav-item.active .nav-label {
@@ -17728,18 +17730,20 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
-        background: rgba(4, 5, 14, 0.85) !important;
+        background: rgba(4, 5, 14, 0.78) !important;
         z-index: 99999 !important;
         opacity: 0 !important;
         visibility: hidden !important;
         pointer-events: none !important;
-        transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s ease !important;
+        will-change: opacity;
+        transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s !important;
     }
 
     .mobile-menu-backdrop.is-open {
         opacity: 1 !important;
         visibility: visible !important;
         pointer-events: auto !important;
+        transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
     }
 
     .mobile-side-menu {
@@ -17760,18 +17764,17 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
         border-right: 1.5px solid rgba(0, 242, 254, 0.4) !important;
         border-bottom: none !important;
         border-radius: 0 24px 24px 0 !important;
-        box-shadow: 
-            14px 0 45px rgba(0, 0, 0, 0.95),
-            2px 0 24px rgba(0, 242, 254, 0.28),
-            inset -1px 0 0 rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.85) !important;
         z-index: 100000 !important;
         display: flex !important;
         flex-direction: column !important;
-        transform: translateX(-105%) !important;
-        transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.38s ease !important;
+        transform: translate3d(-105%, 0, 0) !important;
+        will-change: transform;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s !important;
         visibility: hidden !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
+        contain: layout paint;
     }
 
     .mobile-side-menu::before {
@@ -17779,8 +17782,9 @@ body.multiverse-slow-glide .cosmic-nav-wheel {
     }
 
     .mobile-side-menu.is-open {
-        transform: translateX(0) !important;
+        transform: translate3d(0, 0, 0) !important;
         visibility: visible !important;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s !important;
     }
 
     .side-menu-header {

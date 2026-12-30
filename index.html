@@ -9,10 +9,10 @@
   <meta name="description" content="Pravaah, the annual cultural and technopreneurship fest of IIT Bhubaneswar.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/css/hero_kairos.css?v=2.4">
-  <link rel="stylesheet" href="portal_intro.css?v=2.0">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portal_intro.css?v=2.1">
+  <link rel="stylesheet" href="style.css?v=2.4">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="src/css/campus-map.css">
   <script>
@@ -319,7 +319,7 @@
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
-      <h1 class="title t-wide" id="title" aria-label="Pravaah">
+      <h1 class="title" id="title" aria-label="Pravaah">
         <span style="--i:0" aria-hidden="true">P</span><span style="--i:1" aria-hidden="true">R</span><span style="--i:2" aria-hidden="true">A</span><span style="--i:3" aria-hidden="true">V</span><span style="--i:4" aria-hidden="true">A</span><span style="--i:5" aria-hidden="true">A</span><span style="--i:6" aria-hidden="true">H</span>
       </h1>
       <p class="theme subtitle">Kairos: Worlds Unbound</p>
@@ -434,11 +434,6 @@
             </div>
             <div class="ev-list" id="hud-list"></div>
           </div>
-          <div class="cal-legend" aria-hidden="true">
-            <span class="cal-key"><i class="dot cultural"></i>Cultural</span>
-            <span class="cal-key"><i class="dot technical"></i>Technical</span>
-            <span class="cal-key"><i class="dot mega"></i>Megashow</span>
-          </div>
         </div>
       </div>
     </section>
@@ -476,41 +471,44 @@
   <footer class="site-foot">
     <div class="foot-grid">
       <div class="foot-brand">
-        <img src="assets/Events_images/lastyear/Pravaah%20logo.png" alt="Pravaah" width="130" onerror="this.src='https://pravaahweb1.vercel.app/Pravaah%20logo.png'">
+        <a class="foot-logo-link" href="index.html" aria-label="Pravaah Home">
+          <img src="assets/images/pravaah_footer_logo.png" alt="Pravaah" width="105" height="70">
+        </a>
         <a class="reg-btn" href="register.html">Register Now</a>
       </div>
-      <div>
+      <div class="foot-col">
         <h3>Explore More</h3>
         <ul>
           <li><a href="events.html">Events</a></li>
           <li><a href="photo-gallery.html">Gallery</a></li>
-          <li><a href="https://pravaahweb1.vercel.app/events_brochure.pdf" target="_blank" rel="noopener">Brochure</a></li>
+          <li><a href="https://pravaahweb1.vercel.app/events_brochure.pdf" target="_blank" rel="noopener noreferrer">Brochure</a></li>
           <li><a href="#campus" data-open-campus-map>Campus Map</a></li>
         </ul>
       </div>
-      <div>
+      <div class="foot-col">
         <h3>Reach Out to Us</h3>
         <ul><li><a href="contact.html">Contact Us</a></li></ul>
         <div class="social">
-          <a href="https://www.instagram.com/iitbbs.pravaah/?hl=en" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <a href="https://www.instagram.com/iitbbs.pravaah/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           </a>
-          <a href="https://www.linkedin.com/company/pravaah-iit-bhubaneswar/posts/?feedView=all" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.77 2.66 4.77 6.1V21h-4v-4.95c0-1.18-.02-2.7-1.65-2.7-1.65 0-1.9 1.29-1.9 2.62V21h-4V9.75Z"/></svg>
+          <a href="https://www.linkedin.com/company/pravaah-iit-bhubaneswar/posts/?feedView=all" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.05c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.77 2.66 4.77 6.1V21h-4v-4.95c0-1.18-.02-2.7-1.65-2.7-1.65 0-1.9 1.29-1.9 2.62V21h-4V9.75Z"/></svg>
           </a>
-          <a href="https://youtube.com/@pravaahiitbbs?si=9zFAqSFCleCCECZ_" target="_blank" rel="noopener" aria-label="YouTube">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.27 5 12 5 12 5s-6.27 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.78 2 12 2 12s0 3.22.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.73 19 12 19 12 19s6.27 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77C22 15.22 22 12 22 12s0-3.22-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>
+          <a href="https://youtube.com/@pravaahiitbbs?si=9zFAqSFCleCCECZ_" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.27 5 12 5 12 5s-6.27 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.78 2 12 2 12s0 3.22.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.73 19 12 19 12 19s6.27 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77C22 15.22 22 12 22 12s0-3.22-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>
           </a>
         </div>
       </div>
     </div>
-    <p class="foot-base"><strong>@PRAVAAH'27 IIT BHUBANESWAR</strong><span class="bar">|</span>MADE WITH &#128156; BY WEB TEAM</p>
+    <div class="foot-divider" aria-hidden="true"></div>
+    <p class="foot-base"><strong>@PRAVAAH'27 IIT BHUBANESWAR</strong><span class="bar" aria-hidden="true">|</span><span>MADE WITH <span class="foot-heart" aria-label="love">💜</span> BY WEB TEAM</span></p>
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="src/js/app.js"></script>
+  <script src="src/js/app.js?v=2.0"></script>
   <script src="src/js/hero_kairos.js?v=2.3"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=2.1"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="src/js/campus-data/places.js"></script>
   <script src="src/js/campus-data/campus.js"></script>

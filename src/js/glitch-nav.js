@@ -169,8 +169,9 @@
             if (dotContainer) dotContainer.style.animationDelay = '';
 
             pageLoader.classList.remove('loader-instant');
-            void pageLoader.offsetWidth;
-            pageLoader.classList.add('loader-active');
+            requestAnimationFrame(() => {
+                pageLoader.classList.add('loader-active');
+            });
         }
 
         try {
