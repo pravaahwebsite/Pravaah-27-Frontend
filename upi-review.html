@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPI payment review · PRAVAAH</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="src/css/style.css?v=2.4">
+<link rel="stylesheet" href="src/css/pravaah-auth.css?v=11">
+<script defer src="src/js/glitch-nav.js?v=2"></script>
+<style>
+  .review-page { width: min(100% - 2rem, 62rem); min-height: 100svh; margin-inline: auto; padding-block: clamp(2rem, 9vh, 6rem); font: 1rem/1.55 "Space Grotesk", sans-serif; color: #eef4ff; }
+  .review-page header { display: block; position: static; padding: 0 0 1.8rem; border-bottom: 1px solid #365069; background: none; }
+  .review-page h1 { font: 750 clamp(1.65rem, 5vw, 3rem)/1.2 Orbitron, sans-serif; margin-block: 1.25rem .6rem; }
+  .review-page h2 { font: 700 1.05rem/1.4 Orbitron, sans-serif; }
+  .review-page p { color: #b9cce7; }
+  .review-page :is(button, .review-back) { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .65rem 1rem; border-radius: .6rem; border: 1px solid #42718c; color: #c4f8ff; background: #102639; font: inherit; font-weight: 700; text-decoration: none; }
+  .review-page :is(button, .review-back):hover { border-color: #5ef2ff; }
+  .review-page :focus-visible { outline: 2px solid #5ef2ff; outline-offset: 3px; }
+  .review-page button:not(:disabled) { cursor: pointer; }
+  .review-page button:disabled { opacity: .48; }
+  .review-toolbar, .review-card, .review-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .review-toolbar { justify-content: space-between; margin-block: 1.3rem .75rem; }
+  .review-views, .review-pages { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
+  .review-views [aria-current="page"] { border-color: #5ef2ff; color: #fff; }
+  .review-card { justify-content: space-between; border-top: 1px solid #34546b; padding: 1.25rem clamp(1rem, 4vw, 1.5rem); background: linear-gradient(115deg, #111b30ed, #101928e6); }
+  .review-card h3 { font-size: 1.15rem; }
+  .review-card .credit-state { color: #ffda9e; margin-top: .35rem; }
+  .review-card .credit-matched { color: #79f6d9; }
+  .review-page .review-approve { background: #5ef2ff; color: #031820; }
+  .review-page .review-reject { color: #ffd2e2; }
+  #review-status { margin-block: .8rem; color: #9bf7ff; }
+  #review-status:empty { display: none; }
+  .archive-status { width: 100%; }
+  .archive-status:empty { display: none; }
+  #review-empty { text-align: center; padding: 3.5rem 1rem; border: 1px solid #34546b; border-radius: .85rem; background: #0c1725df; }
+  .review-page [hidden] { display: none !important; }
+  #review-loader { display: grid; place-items: center; padding: 1rem; }
+  #review-loader .circular-dotted-loader-container { margin: 0; width: 5rem; height: 5rem; }
+  @media (prefers-reduced-motion: reduce) {
+    #review-loader * { animation: none !important; }
+  }
+</style>
+<body class="subpage-body">
+<div class="global-bg-layer subpage-bg"></div>
+<div class="subpage-grid-overlay"></div>
+<main class="review-page">
+  <header>
+    <a class="review-back" href="dashboard.html"><span aria-hidden="true">←</span> Dashboard</a>
+    <h1 id="review-heading">UPI payment review</h1>
+    <p id="review-instructions">Approve once the verified credit matches the UTR and total, and you’ve checked the payer against the recipient’s records.</p>
+  </header>
+  <nav class="review-views" aria-label="Payments">
+    <a class="review-back" href="upi-review.html" aria-current="page">Pending review</a>
+    <a class="review-back" href="upi-review.html?view=history" id="review-history-link">Payment history</a>
+  </nav>
+  <div class="review-toolbar">
+    <h2 id="review-list-heading">Pending payments</h2>
+    <button type="button" id="review-refresh" hidden>Refresh queue</button>
+  </div>
+  <p id="review-status" role="status"></p>
+  <div id="review-loader" role="status" aria-label="Loading payment queue" hidden></div>
+  <p id="review-empty" hidden>No UPI payments awaiting review.</p>
+  <div id="review-orders" role="region" aria-label="Payments awaiting review"></div>
+  <div class="review-pages" aria-label="Payment history pages" hidden>
+    <button type="button" id="review-previous">Previous</button>
+    <button type="button" id="review-next">Next</button>
+  </div>
+</main>
+<script type="module">
+  import { request, sessionKey } from "./src/js/pravaah-auth.js?v=13";
+  import { apiBaseUrl } from "./src/js/auth-config.js";
+  const output = document.querySelector("#review-orders");
+  const status = document.querySelector("#review-status");
+  const empty = document.querySelector("#review-empty");
+  const refresh = document.querySelector("#review-refresh");
+  const loader = document.querySelector("#review-loader");
+  const loaderRing = document.querySelector("#cosmic-page-loader .circular-dotted-loader-container");
+  if (loaderRing) loader.append(loaderRing.cloneNode(true));
+  const token = sessionStorage.getItem(sessionKey);
+  const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+  const historyView = new URLSearchParams(location.search).get("view") === "history";
+  const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+  const previous = document.querySelector("#review-previous");
+  const next = document.querySelector("#review-next");
+  const pageSize = 25;
+  let offset = 0;
+
+  if (historyView) {
+    document.title = "Payment history · PRAVAAH";
+    document.querySelector("#review-heading").textContent = "Payment history";
+    document.querySelector("#review-instructions").textContent = "View approved UPI payments and download their submitted screenshots.";
+    document.querySelector("#review-list-heading").textContent = "Approved payments";
+    document.querySelector(".review-views [aria-current]").removeAttribute("aria-current");
+    document.querySelector("#review-history-link").setAttribute("aria-current", "page");
+    output.setAttribute("aria-label", "Approved UPI payments");
+    empty.textContent = "No approved UPI payments found.";
+    refresh.textContent = "Refresh history";
+  }
+
+  function add(parent, tag, text) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  function renderOrder({ payment, pass_type: type, participant_count: count, days }) {
+    const card = add(output, "article", "");
+    card.className = "review-card";
+    const details = add(card, "div", "");
+    add(details, "h3", `${type} · ${count} participant${count === 1 ? "" : "s"}`);
+    if (days?.length) add(details, "p", days.map((day) => `Day ${day}`).join(" · "));
+    add(details, "p", `UTR ${payment.upi_utr} · Expected ${rupees.format(payment.amount)}`);
+    const creditAmount = payment.verified_credit;
+    const matched = creditAmount != null && Number(creditAmount) === Number(payment.amount);
+    const credit = add(details, "p", creditAmount == null
+      ? "Awaiting verified credit"
+      : matched ? `Verified credit · ${rupees.format(creditAmount)}`
+        : `Credit amount differs · ${rupees.format(creditAmount)}`);
+    credit.className = matched ? "credit-state credit-matched" : "credit-state";
+    const actions = add(card, "div", "");
+    actions.className = "review-actions";
+    addDownload(actions, payment.id, payment.upi_utr);
+    const approve = add(actions, "button", "Approve");
+    approve.className = "review-approve";
+    approve.disabled = !matched;
+    const reject = add(actions, "button", "Reject");
+    reject.className = "review-reject";
+
+    async function review(approved) {
+      approve.disabled = reject.disabled = true;
+      try {
+        await request(`/api/admin/payments/${payment.id}`, {
+          approved, amount: approved ? Number(creditAmount) : 0,
+        }, token);
+        card.remove();
+        empty.hidden = output.childElementCount > 0;
+        status.textContent = approved ? "Payment approved and passes issued." : "Payment rejected.";
+      } catch (error) {
+        status.textContent = error.message;
+        if (error.status === 409) {
+          card.remove();
+          empty.hidden = output.childElementCount > 0;
+        } else {
+          approve.disabled = !matched;
+          reject.disabled = false;
+        }
+      }
+    }
+    approve.addEventListener("click", () => {
+      if (window.confirm("Have you checked the payer against the recipient’s payment records?")) review(true);
+    });
+    reject.addEventListener("click", () => {
+      if (window.confirm("Reject this payment submission?")) review(false);
+    });
+  }
+
+  function addDownload(actions, id, utr) {
+    const download = add(actions, "button", "Download screenshot");
+    download.type = "button";
+    download.addEventListener("click", async () => {
+      download.disabled = true;
+      try {
+        const response = await fetch(`${apiBaseUrl}/api/admin/payments/${id}/proof`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) throw new Error("Could not download the private screenshot.");
+        const file = await response.blob();
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+        link.href = url;
+        const extension = file.type === "image/png" ? "png" : "jpg";
+        link.download = `pravaah-upi-${utr}.${extension}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        download.disabled = false;
+      }
+    });
+  }
+
+  function renderHistory(payment) {
+    const card = add(output, "article", "");
+    card.className = "review-card";
+    const details = add(card, "div", "");
+    add(details, "h3", payment.pass_type || "Festival pass");
+    add(details, "p", `UTR ${payment.upi_utr} · ${rupees.format(payment.amount)}`);
+    add(details, "p", `Submitted ${date.format(new Date(payment.timestamp))} · ${payment.participant_count} participant${payment.participant_count === 1 ? "" : "s"}`);
+    const actions = add(card, "div", "");
+    actions.className = "review-actions";
+    if (payment.has_screenshot) addDownload(actions, payment.id, payment.upi_utr);
+    else add(actions, "p", "Screenshot unavailable");
+    if (payment.upi_drive_file_id) addDriveLink(actions, payment.upi_drive_file_id);
+    else if (payment.has_screenshot) addArchiveButton(actions, payment.id);
+  }
+
+  function addDriveLink(actions, fileId) {
+    const link = add(actions, "a", "Open Drive copy");
+    link.className = "review-back";
+    link.href = `https://drive.google.com/open?id=${encodeURIComponent(fileId)}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+
+  function addArchiveButton(actions, paymentId) {
+    const copy = add(actions, "button", "Copy to Payments folder");
+    copy.type = "button";
+    const feedback = document.createElement("p");
+    feedback.className = "archive-status";
+    feedback.setAttribute("role", "status");
+    actions.after(feedback);
+    copy.addEventListener("click", async () => {
+      copy.disabled = true;
+      feedback.textContent = "Copying screenshot to Drive…";
+      try {
+        const result = await request(`/api/admin/payments/${paymentId}/archive`, undefined, token, "POST");
+        addDriveLink(actions, result.upi_drive_file_id);
+        copy.remove();
+        feedback.textContent = "Screenshot copied to Payments.";
+      } catch (error) {
+        feedback.textContent = error.message;
+        copy.disabled = false;
+      }
+    });
+  }
+
+  async function loadQueue(showConfirmation = false) {
+    status.textContent = "";
+    empty.hidden = true;
+    output.replaceChildren();
+    refresh.disabled = true;
+    loader.hidden = false;
+    output.setAttribute("aria-busy", "true");
+    previous.parentElement.hidden = true;
+    try {
+      if (historyView) {
+        const { items, has_more: hasMore } = await request(
+          `/api/admin/payments/history?limit=${pageSize}&offset=${offset}`, undefined, token,
+        );
+        items.forEach(renderHistory);
+        empty.hidden = items.length > 0;
+        previous.disabled = offset === 0;
+        next.disabled = !hasMore;
+        previous.parentElement.hidden = !(offset || hasMore);
+      } else {
+        const pending = (await request("/api/admin/payments", undefined, token)).filter((order) => order.payment.upi_utr);
+        pending.forEach(renderOrder);
+        empty.hidden = pending.length > 0;
+      }
+      if (showConfirmation) status.textContent = historyView ? "Payment history refreshed." : "Payment queue refreshed.";
+    } catch (error) {
+      status.textContent = error.status === 403 ? "An admin account is required." : error.message;
+    } finally {
+      refresh.disabled = false;
+      loader.hidden = true;
+      output.setAttribute("aria-busy", "false");
+    }
+  }
+  if (token) {
+    refresh.hidden = false;
+    refresh.addEventListener("click", () => loadQueue(true));
+    previous.addEventListener("click", () => { offset -= pageSize; loadQueue(); });
+    next.addEventListener("click", () => { offset += pageSize; loadQueue(); });
+    loadQueue();
+  } else {
+    status.textContent = "Sign in with an admin account to review payments.";
+  }
+</script>
+</body>
+</html>

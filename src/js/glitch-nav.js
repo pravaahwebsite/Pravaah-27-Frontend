@@ -284,13 +284,21 @@
             return activeNav;
         }
 
+        function positionPill(pill, item) {
+            const track = pill.parentElement;
+            const link = item.getBoundingClientRect();
+            if (!link.width || !track.clientWidth) return;
+            const left = link.left - track.getBoundingClientRect().left - track.clientLeft + track.scrollLeft;
+            pill.style.left = left + 'px';
+            pill.style.width = link.width + 'px';
+        }
+
         function updateNavPill() {
             const activeNav = getActiveNav();
             const pill = document.getElementById('nav-indicator-pill');
             const wheel = document.getElementById('cosmic-nav-wheel');
             if (activeNav && pill) {
-                pill.style.left = `${activeNav.offsetLeft}px`;
-                pill.style.width = `${activeNav.offsetWidth}px`;
+                positionPill(pill, activeNav);
             }
             if (wheel && activeNav) {
                 const href = (activeNav.getAttribute('href') || '').toLowerCase();
@@ -327,8 +335,7 @@
                 if (indicatorPill) {
                     indicatorPill.style.opacity = item === activeNav ? '0' : '1';
                 }
-                hoverPill.style.left = `${item.offsetLeft}px`;
-                hoverPill.style.width = `${item.offsetWidth}px`;
+                positionPill(hoverPill, item);
                 hoverPill.classList.add('active-hover');
                 hoverPill.style.opacity = '1';
             }
@@ -356,9 +363,21 @@
             });
             window.addEventListener('load', updateNavPill);
 
-            document.querySelectorAll('.nav-item').forEach(item => {
-                item.addEventListener('mouseenter', () => showHoverPill(item));
-                item.addEventListener('focus', () => showHoverPill(item));
+            navTrack.addEventListener('pointerover', (event) => {
+                const item = event.target.closest('.nav-item');
+                if (item && !item.contains(event.relatedTarget)) showHoverPill(item);
+            });
+            navTrack.addEventListener('focusin', (event) => {
+                showHoverPill(event.target.closest('.nav-item'));
+            });
+            function repositionPills() {
+                updateNavPill();
+                const hovered = navTrack.querySelector('.nav-item.is-hovered');
+                if (hovered) positionPill(hoverPill, hovered);
+            }
+            new ResizeObserver(repositionPills).observe(navTrack);
+            navTrack.addEventListener('transitionend', (event) => {
+                if (event.target.matches('.staff-nav-item')) repositionPills();
             });
 
             navTrack.addEventListener('mouseleave', hideHoverPill);

@@ -13,39 +13,42 @@
 
     <!-- Global & Dedicated Stylesheets -->
     <link rel="stylesheet" href="src/css/style.css?v=2.4">
-    <link rel="stylesheet" href="src/css/become-sponsor.css">
+    <link rel="stylesheet" href="src/css/become-sponsor.css?v=3">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
 </head>
 
-<body class="become-sponsor-body">
+<body class="subpage-body become-sponsor-body">
 
-    <!-- Top Navigation Bar (Matches Screenshot) -->
-    <header class="bs-navbar">
-        <div class="bs-nav-left">
-            <a href="index.html" class="bs-nav-logo-badge" aria-label="Pravaah 2026 Home">
-                <div class="bs-logo-icon"><i class="fa-solid fa-atom"></i></div>
-                <span class="bs-nav-pravaah">PRAVAAH</span>
-            </a>
+    <div class="global-bg-layer subpage-bg"></div>
+    <div class="subpage-grid-overlay"></div>
+
+    <nav class="cosmic-nav-wheel" id="cosmic-nav-wheel">
+        <div class="nav-wheel-track">
+            <div class="nav-indicator-pill" id="nav-indicator-pill"></div>
+            <div class="nav-hover-pill" id="nav-hover-pill"></div>
+
+            <a href="index.html" class="nav-item">HOME</a>
+            <div class="nav-divider"></div>
+            <a href="events.html" class="nav-item">EVENTS</a>
+            <div class="nav-divider"></div>
+            <a href="register.html" class="nav-item">REGISTER</a>
+            <div class="nav-divider"></div>
+            <a href="accommodation.html" class="nav-item">ACCOMMODATION</a>
+            <div class="nav-divider"></div>
+            <a href="photo-gallery.html" class="nav-item">PHOTO GALLERY</a>
+            <div class="nav-divider"></div>
+            <a href="sponsors.html" class="nav-item active" aria-current="true">SPONSORS</a>
+            <div class="nav-divider"></div>
+            <a href="contact.html" class="nav-item">CONTACT US</a>
+            <div class="nav-divider"></div>
+            <a href="our-seniors.html" class="nav-item">OUR SENIORS</a>
+            <div class="nav-divider"></div>
+            <a href="profile.html" class="nav-item">PROFILE</a>
         </div>
-
-        <nav aria-label="Main Navigation">
-            <ul class="bs-nav-links">
-                <li><a href="index.html">Home</a></li>
-                <li><a href="events.html">Events</a></li>
-                <li><a href="register.html">Register</a></li>
-                <li><a href="accommodation.html">Accommodation</a></li>
-                <li><a href="photo-gallery.html">Gallery</a></li>
-                <li><a href="sponsors.html" class="active">Sponsors</a></li>
-                <li><a href="contact.html">Contact Us</a></li>
-                <li><a href="our-seniors.html">Our Seniors</a></li>
-                <li><a href="profile.html">Profile</a></li>
-            </ul>
-        </nav>
-
-        <div class="bs-nav-right">
-            <a href="profile.html" class="bs-logout-btn">Logout</a>
-        </div>
-    </header>
+        <div class="nav-wheel-glow"></div>
+    </nav>
 
     <!-- MOBILE TOP-LEFT MENU BUTTON -->
     <button type="button" class="mobile-top-menu-btn" id="mobile-menu-trigger" aria-label="Open Side Menu">
@@ -211,11 +214,11 @@
         <!-- Sponsor Proposal Form -->
         <form class="bs-form" id="becomeSponsorForm">
             <div class="bs-form-group">
-                <input type="text" name="fullName" id="bsFullName" placeholder="Your Full Name" required class="bs-input">
+                <input type="text" name="fullName" maxlength="120" id="bsFullName" placeholder="Your Full Name" required class="bs-input">
             </div>
 
             <div class="bs-form-group">
-                <input type="text" name="companyName" id="bsCompanyName" placeholder="Company / Brand Name" required class="bs-input">
+                <input type="text" name="companyName" maxlength="120" id="bsCompanyName" placeholder="Company / Brand Name" required class="bs-input">
             </div>
 
             <div class="bs-form-group">
@@ -223,11 +226,11 @@
             </div>
 
             <div class="bs-form-group">
-                <input type="tel" name="phone" id="bsPhone" placeholder="Phone Number" required class="bs-input">
+                <input type="tel" name="phone" maxlength="120" id="bsPhone" placeholder="Phone Number" required class="bs-input">
             </div>
 
             <div class="bs-form-group">
-                <textarea name="message" id="bsMessage" rows="4" placeholder="Message (Optional)" class="bs-textarea"></textarea>
+                <textarea name="message" maxlength="3000" id="bsMessage" rows="4" placeholder="Message (Optional)" class="bs-textarea"></textarea>
             </div>
 
             <div class="bs-form-group">
@@ -239,16 +242,17 @@
             </div>
 
             <button type="submit" class="bs-submit-btn">Submit</button>
+            <p id="bsFormStatus" class="bs-form-status" role="status"></p>
         </form>
 
     </main>
 
     <!-- Success Confirmation Modal -->
-    <div class="bs-modal-overlay" id="bsSuccessModal" aria-hidden="true">
+    <div class="bs-modal-overlay" id="bsSuccessModal" role="dialog" aria-modal="true" aria-labelledby="bsSuccessHeading" aria-hidden="true">
         <div class="bs-modal-card">
             <div class="bs-modal-icon"><i class="fa-solid fa-circle-check"></i></div>
-            <h3>Proposal Received</h3>
-            <p>Thank you for your interest in partnering with Pravaah 2026. Our corporate alliances team will review your proposal and get in touch with you shortly.</p>
+            <h3 id="bsSuccessHeading">Proposal Received</h3>
+            <p>Thank you for your interest in partnering with PRAVAAH. Our corporate alliances team will review your proposal and get in touch with you shortly.</p>
             <button type="button" class="bs-modal-close-btn" id="bsCloseModalBtn">Awesome</button>
         </div>
     </div>
@@ -297,55 +301,9 @@
     </footer>
 
     <!-- Glitch Nav Script & Interactive Form Script -->
-    <script src="src/js/glitch-nav.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            // File upload name feedback
-            const fileInput = document.getElementById("bsProposalFile");
-            const uploadText = document.getElementById("bsUploadText");
-            if (fileInput && uploadText) {
-                fileInput.addEventListener("change", () => {
-                    if (fileInput.files && fileInput.files[0]) {
-                        uploadText.textContent = "✓ " + fileInput.files[0].name;
-                    } else {
-                        uploadText.textContent = "Upload proposal (PDF / PNG / JPG)";
-                    }
-                });
-            }
-
-            // Form submission handling
-            const form = document.getElementById("becomeSponsorForm");
-            const modal = document.getElementById("bsSuccessModal");
-            const closeBtn = document.getElementById("bsCloseModalBtn");
-
-            if (form) {
-                form.addEventListener("submit", (e) => {
-                    e.preventDefault();
-                    if (modal) {
-                        modal.classList.add("open");
-                        modal.setAttribute("aria-hidden", "false");
-                    }
-                });
-            }
-
-            if (closeBtn && modal) {
-                closeBtn.addEventListener("click", () => {
-                    modal.classList.remove("open");
-                    modal.setAttribute("aria-hidden", "true");
-                    form.reset();
-                    if (uploadText) uploadText.textContent = "Upload proposal (PDF / PNG / JPG)";
-                });
-            }
-
-            if (modal) {
-                modal.addEventListener("click", (e) => {
-                    if (e.target === modal) {
-                        modal.classList.remove("open");
-                        modal.setAttribute("aria-hidden", "true");
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="src/js/glitch-nav.js?v=2"></script>
+    <script type="module" src="src/js/sponsor-form.js?v=1"></script>
+  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script type='module' src='src/js/contact-menu.js?v=6'></script>
 </body>
 </html>

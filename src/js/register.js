@@ -84,32 +84,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    if (passCards.length > 0) {
-        passCards.forEach(card => {
-            card.addEventListener("click", (e) => {
-                e.stopPropagation();
-                if (card.classList.contains("selected")) {
-                    unselectPass();
-                } else {
-                    selectPass(card);
-                }
-            });
-        });
-
-        // Click anywhere outside pass cards to unselect
-        document.addEventListener("click", (e) => {
-            if (e.target.closest(".pass-tower-card, .pass-card, button, a, input, select, textarea, .room-step-tab, .chamber-tab-btn, .room-3d-arrow, .hud-indicator-pip")) {
-                return;
-            }
-            const hasSelected = Array.from(passCards).some(c => c.classList.contains("selected"));
-            if (hasSelected) {
-                unselectPass();
+    const selectedType = new URLSearchParams(location.search).get("pass");
+    for (const card of passCards) {
+        const target = new URL("register.html", location.href);
+        target.searchParams.set("pass", card.dataset.name);
+        card.setAttribute("role", "link");
+        card.tabIndex = 0;
+        card.addEventListener("click", () => location.assign(target.href));
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                location.assign(target.href);
             }
         });
-
-        // Ensure everything starts in a clean unselected state on page load
-        unselectPass();
     }
+    const selectedCard = Array.from(passCards).find((card) => card.dataset.name === selectedType);
+    if (selectedCard) {
+
+        selectPass(selectedCard);
+    }
+    if (!selectedCard) unselectPass();
 
     // ========================================================
     // 3. Stable 3D Room Controller
@@ -217,5 +211,5 @@ if (nextBtn) nextBtn.disabled = index === walls.length - 1;
     });
 
     // Initialize Stable 3D Room at Wall 0
-    rotateToWall(0, false);
+    rotateToWall(selectedCard ? walls.length - 1 : 0, false);
 });

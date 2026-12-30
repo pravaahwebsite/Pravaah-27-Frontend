@@ -3336,3 +3336,77 @@ body.subpage-body .profile-wrapper {
         font-size: 0.95rem !important;
     }
 }
+
+#profileStatus:empty { display: none; }
+#openEditModalBtn:disabled { opacity: .45; cursor: default; }
+.profile-event-list { padding-inline-start: 1.3rem; margin: .3rem 0 .85rem; }
+.user-pass-card .profile-pass-qr {
+    box-sizing: border-box;
+    display: block;
+    inline-size: min(100%, 176px);
+    padding: 16px;
+    margin: .85rem 0 .7rem;
+    border-radius: 8px;
+    background: #fff;
+}
+.profile-pass-qr :is(canvas, img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+.profile-copy-pass {
+    padding: .6rem .9rem;
+    border: 1px solid #45c9dc;
+    border-radius: 8px;
+    background: #102a3b;
+    color: #c5f8ff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.profile-copy-pass:hover { background: #194258; }
+.profile-copy-pass:focus-visible { outline: 2px solid #5ef2ff; outline-offset: 3px; }
+.profile-qr-details { margin-top: .65rem; }
+.profile-qr-details summary { cursor: pointer; }
+.profile-qr-details code {
+    display: block;
+    margin-top: .4rem;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+}
+.profile-info-row .info-val { overflow-wrap: anywhere; }
+#profileAvatarBox[hidden], #profileInfoBlock[hidden], #profilePassesBlock[hidden], #profileGuest[hidden] {
+    display: none !important;
+}
+.profile-guest {
+    display: grid;
+    justify-items: center;
+    gap: .9rem;
+    padding: clamp(1rem, 4vw, 2.25rem) 0;
+    text-align: center;
+    width: 100%;
+    color: #eef3ff;
+}
+.profile-guest-logo {
+    display: block;
+    width: min(220px, 64vw);
+    height: auto;
+    max-height: 110px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 18px #22d3ee33);
+}
+.profile-guest h1 { font: 750 clamp(1.15rem, 4vw, 1.8rem)/1.2 'Orbitron', system-ui, sans-serif; }
+.profile-guest p { color: #b8c3e0; font: 1rem/1.5 'Space Grotesk', system-ui, sans-serif; }
+.profile-guest-signin {
+    min-height: 44px;
+    margin-top: .35rem;
+    padding: .65rem 1.35rem;
+    border: 1px solid #62f5ff;
+    border-radius: 999px;
+    color: #031018;
+    background: #62f5ff;
+    font: 750 .8rem 'Orbitron', system-ui, sans-serif;
+    cursor: pointer;
+}
+.profile-guest-signin:focus-visible { outline: 2px solid #eef3ff; outline-offset: 3px; }

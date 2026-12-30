@@ -15,8 +15,11 @@
     <!-- Global stylesheet -->
     <link rel="stylesheet" href="src/css/style.css?v=2.4">
     <!-- Dedicated Profile stylesheet -->
-    <link rel="stylesheet" href="src/css/profile.css">
+    <link rel="stylesheet" href="src/css/profile.css?v=4">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
+  <link rel='stylesheet' href='src/css/staff-dashboard.css'>
 </head>
 
 <body class="subpage-body">
@@ -264,8 +267,14 @@
         <div class="profile-wrapper">
             <section class="profile-section">
                 <div class="profile-card">
+                    <div class="profile-guest" id="profileGuest" hidden>
+                        <img src="assets/images/pravaah_footer_logo.png" class="profile-guest-logo" alt="PRAVAAH" width="220" height="80">
+                        <h1>Your PRAVAAH profile</h1>
+                        <p>Sign in to view your passes, registered events, and QR codes.</p>
+                        <button type="button" class="profile-guest-signin" id="profileGuestSignIn">Sign in</button>
+                    </div>
                     <!-- Avatar with Outer Glow Ring, Blue Circle, Silhouette, and Edit Badge -->
-                    <div class="profile-avatar-box">
+                    <div class="profile-avatar-box" id="profileAvatarBox" hidden>
                         <div class="avatar-outer-ring">
                             <div class="avatar-inner-circle" id="profileAvatarCircle">
                                 <!-- Default SVG Silhouette -->
@@ -278,20 +287,24 @@
                             </div>
                         </div>
                         <!-- Edit Pencil Button at bottom-right of avatar -->
-                        <button class="avatar-edit-badge" id="openEditModalBtn" type="button" aria-label="Edit Profile" title="Edit Profile Details">
+                        <button class="avatar-edit-badge" id="openEditModalBtn" type="button" disabled aria-label="Edit Profile" title="Edit Profile Details">
                             <i class="fa-solid fa-pencil"></i>
                         </button>
                     </div>
 
                     <!-- User Information Details -->
-                    <div class="profile-info-block">
+                    <div class="profile-info-block" id="profileInfoBlock" hidden>
                         <div class="profile-info-row">
                             <span class="info-label">Name:</span>
-                            <span class="info-val" id="profileNameDisplay">Gandham Ajay</span>
+                            <span class="info-val" id="profileNameDisplay">—</span>
                         </div>
                         <div class="profile-info-row">
                             <span class="info-label">Email:</span>
-                            <span class="info-val" id="profileEmailDisplay">gandhamajay107@gmail.com</span>
+                            <span class="info-val" id="profileEmailDisplay">—</span>
+                        </div>
+                        <div class="profile-info-row">
+                            <span class="info-label">Username:</span>
+                            <span class="info-val" id="profileUsernameDisplay">—</span>
                         </div>
                         <div class="profile-info-row">
                             <span class="info-label">Phone:</span>
@@ -303,14 +316,16 @@
                         </div>
                     </div>
 
+                    <a class="staff-back" id="profileStaffDashboard" href="dashboard.html" hidden>Open dashboard →</a>
+                    <p id="profileStatus" class="no-passes-text" role="status">Loading your profile…</p>
                     <!-- Passes Section -->
-                    <div class="profile-passes-block">
+                    <div class="profile-passes-block" id="profilePassesBlock" hidden>
                         <div class="passes-heading">
                             <span class="passes-ticket-icon">🎟️</span>
                             <h2 class="passes-title-text">My Passes</h2>
                         </div>
-                        <div class="passes-content" id="passesContainer">
-                            <p class="no-passes-text">No passes found</p>
+                        <div class="passes-content" id="passesContainer" aria-live="polite">
+
                         </div>
                     </div>
                 </div>
@@ -331,12 +346,12 @@
             <form id="editProfileForm" onsubmit="return false;">
                 <div class="modal-form-group">
                     <label class="modal-form-label" for="editInputName">Full Name</label>
-                    <input type="text" class="modal-input" id="editInputName" placeholder="Enter your full name" required>
+                    <input type="text" class="modal-input" id="editInputName" placeholder="Enter your full name" maxlength="200" required>
                 </div>
 
                 <div class="modal-form-group">
                     <label class="modal-form-label" for="editInputEmail">Email Address</label>
-                    <input type="email" class="modal-input" id="editInputEmail" placeholder="Enter your email" required>
+                    <input type="email" class="modal-input" id="editInputEmail" readonly>
                 </div>
 
                 <div class="modal-form-group">
@@ -354,7 +369,7 @@
                     <div class="avatar-options-row">
                         <label class="avatar-file-label" for="avatarFileInput">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Upload Photo</span>
+                            <span>Choose Photo (this browser)</span>
                             <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
                         </label>
                         <button type="button" class="avatar-reset-btn" id="resetAvatarBtn" title="Reset to default icon">
@@ -425,230 +440,12 @@
     </footer>
 
     <!-- Cosmic Nav Wheel Engine -->
-    <script src="src/js/glitch-nav.js"></script>
+    <script src="src/js/glitch-nav.js?v=2"></script>
 
-    <!-- Profile Management Script -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Default Profile State (Matches Screenshot)
-            const DEFAULT_PROFILE = {
-                name: 'Gandham Ajay',
-                email: 'gandhamajay107@gmail.com',
-                phone: '-',
-                college: '-',
-                avatarUrl: ''
-            };
 
-            // DOM Elements
-            const nameDisplay = document.getElementById('profileNameDisplay');
-            const emailDisplay = document.getElementById('profileEmailDisplay');
-            const phoneDisplay = document.getElementById('profilePhoneDisplay');
-            const collegeDisplay = document.getElementById('profileCollegeDisplay');
-            const avatarSilhouette = document.getElementById('avatarSilhouette');
-            const avatarCustomImg = document.getElementById('avatarCustomImg');
-
-            const modal = document.getElementById('editProfileModal');
-            const openModalBtn = document.getElementById('openEditModalBtn');
-            const closeModalBtn = document.getElementById('closeEditModalBtn');
-            const cancelModalBtn = document.getElementById('cancelEditModalBtn');
-            const editForm = document.getElementById('editProfileForm');
-
-            const inputName = document.getElementById('editInputName');
-            const inputEmail = document.getElementById('editInputEmail');
-            const inputPhone = document.getElementById('editInputPhone');
-            const inputCollege = document.getElementById('editInputCollege');
-            const avatarFileInput = document.getElementById('avatarFileInput');
-            const resetAvatarBtn = document.getElementById('resetAvatarBtn');
-
-            const toast = document.getElementById('profileToast');
-            const toastText = document.getElementById('profileToastText');
-            let toastTimer;
-
-            let currentProfile = { ...DEFAULT_PROFILE };
-            let pendingAvatarUrl = undefined;
-
-            // Load saved profile data from localStorage
-            function loadProfile() {
-                try {
-                    const saved = localStorage.getItem('pravaah_user_profile');
-                    if (saved) {
-                        const parsed = JSON.parse(saved);
-                        currentProfile = { ...DEFAULT_PROFILE, ...parsed };
-                    }
-                } catch (e) {
-                    console.warn('Could not read user profile from localStorage:', e);
-                }
-                renderProfile();
-                renderPasses();
-            }
-
-            // Render Profile into DOM
-            function renderProfile() {
-                if (nameDisplay) nameDisplay.textContent = currentProfile.name || '-';
-                if (emailDisplay) emailDisplay.textContent = currentProfile.email || '-';
-                if (phoneDisplay) phoneDisplay.textContent = currentProfile.phone || '-';
-                if (collegeDisplay) collegeDisplay.textContent = currentProfile.college || '-';
-
-                if (currentProfile.avatarUrl) {
-                    avatarCustomImg.src = currentProfile.avatarUrl;
-                    avatarCustomImg.style.display = 'block';
-                    avatarSilhouette.style.display = 'none';
-                } else {
-                    avatarCustomImg.src = '';
-                    avatarCustomImg.style.display = 'none';
-                    avatarSilhouette.style.display = 'block';
-                }
-            }
-
-            // Render Passes
-            function renderPasses() {
-                const passesContainer = document.getElementById('passesContainer');
-                if (!passesContainer) return;
-
-                try {
-                    const savedPasses = localStorage.getItem('pravaah_user_passes');
-                    if (savedPasses) {
-                        const passes = JSON.parse(savedPasses);
-                        if (Array.isArray(passes) && passes.length > 0) {
-                            passesContainer.innerHTML = `
-                                <div class="user-passes-grid">
-                                    ${passes.map(p => `
-                                        <div class="user-pass-card">
-                                            <span class="pass-card-type">${p.type || 'FESTIVAL PASS'}</span>
-                                            <h4 class="pass-card-name">${p.name || 'Delegate Pass'}</h4>
-                                            <span class="pass-card-status">● Active Pass</span>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            `;
-                            return;
-                        }
-                    }
-                } catch (e) {
-                    console.warn('Could not read passes from localStorage:', e);
-                }
-
-                // Default Empty State matching screenshot
-                passesContainer.innerHTML = '<p class="no-passes-text">No passes found</p>';
-            }
-
-            // Show Toast Notification
-            function showToast(message) {
-                if (!toast) return;
-                clearTimeout(toastTimer);
-                if (toastText) toastText.textContent = message;
-                toast.classList.add('show');
-                toastTimer = setTimeout(() => {
-                    toast.classList.remove('show');
-                }, 3000);
-            }
-
-            // Modal Controls
-            function openModal() {
-                inputName.value = currentProfile.name || '';
-                inputEmail.value = currentProfile.email || '';
-                inputPhone.value = currentProfile.phone || '';
-                inputCollege.value = currentProfile.college || '';
-                pendingAvatarUrl = undefined;
-                modal.classList.add('active');
-                modal.setAttribute('aria-hidden', 'false');
-            }
-
-            function closeModal() {
-                modal.classList.remove('active');
-                modal.setAttribute('aria-hidden', 'true');
-                pendingAvatarUrl = undefined;
-            }
-
-            if (openModalBtn) openModalBtn.addEventListener('click', openModal);
-            if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
-            if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
-
-            // Close on backdrop click
-            if (modal) {
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) closeModal();
-                });
-            }
-
-            // Handle Avatar File Upload
-            if (avatarFileInput) {
-                avatarFileInput.addEventListener('change', (e) => {
-                    const file = e.target.files && e.target.files[0];
-                    if (file) {
-                        if (file.size > 2 * 1024 * 1024) {
-                            showToast('Photo size must be under 2MB');
-                            return;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = (event) => {
-                            pendingAvatarUrl = event.target.result;
-                            showToast('Photo selected! Click Save to apply.');
-                        };
-                        reader.readAsDataURL(file);
-                    }
-                });
-            }
-
-            // Handle Reset to Default Avatar
-            if (resetAvatarBtn) {
-                resetAvatarBtn.addEventListener('click', () => {
-                    pendingAvatarUrl = '';
-                    showToast('Avatar reset to default silhouette.');
-                });
-            }
-
-            // Save Profile Changes
-            if (editForm) {
-                editForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const newName = inputName.value.trim();
-                    const newEmail = inputEmail.value.trim();
-                    const newPhone = inputPhone.value.trim() || '-';
-                    const newCollege = inputCollege.value.trim() || '-';
-
-                    if (!newName) {
-                        showToast('Please enter your full name');
-                        return;
-                    }
-
-                    currentProfile.name = newName;
-                    currentProfile.email = newEmail;
-                    currentProfile.phone = newPhone;
-                    currentProfile.college = newCollege;
-
-                    if (pendingAvatarUrl !== undefined) {
-                        currentProfile.avatarUrl = pendingAvatarUrl;
-                    }
-
-                    try {
-                        localStorage.setItem('pravaah_user_profile', JSON.stringify(currentProfile));
-                    } catch (err) {
-                        console.warn('LocalStorage save failed:', err);
-                    }
-
-                    renderProfile();
-                    closeModal();
-                    showToast('Profile details updated successfully!');
-                });
-            }
-
-            // Initialize on page load
-            loadProfile();
-
-            // Cosmic Nav Wheel active indicator pill alignment
-            const activeNav = document.querySelector('.nav-item.active');
-            const pill = document.getElementById('nav-indicator-pill');
-            if (activeNav && pill) {
-                const updateNavPill = () => {
-                    pill.style.left = `${activeNav.offsetLeft}px`;
-                    pill.style.width = `${activeNav.offsetWidth}px`;
-                };
-                updateNavPill();
-                setTimeout(updateNavPill, 120);
-                window.addEventListener('resize', updateNavPill);
-            }
-        });
-    </script>
+  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script type="module" src="src/js/pravaah-profile.js?v=12"></script>
+  <script type='module' src='src/js/contact-menu.js?v=6'></script>
 </body>
 </html>

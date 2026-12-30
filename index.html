@@ -35,6 +35,8 @@
     } catch (e) {}
   </script>
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
 </head>
 <body>
 
@@ -312,6 +314,8 @@
     </nav>
   </header>
 
+
+
   <main>
     <!-- HERO -->
     <section class="hero" id="home">
@@ -512,7 +516,7 @@
   <script src="src/js/campus-data/campus.js"></script>
   <script src="src/js/campus-data/event-locations.js"></script>
   <script src="src/js/campus-map.js"></script>
-  <script src="src/js/glitch-nav.js"></script>
+  <script src="src/js/glitch-nav.js?v=2"></script>
   <script>
     // Ensure Three.js scene dynamically recalculates its layout and camera range when portal entrance completes
     const portalTransitionObserver = new MutationObserver((mutations) => {
@@ -556,5 +560,7 @@
       if (backdrop) backdrop.addEventListener('click', (e) => { e.preventDefault(); closeMenu(); });
     })();
   </script>
+  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script type='module' src='src/js/contact-menu.js?v=6'></script>
 </body>
 </html>

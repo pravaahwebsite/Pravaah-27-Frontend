@@ -13,6 +13,9 @@
     <link rel="stylesheet" href="src/css/style.css?v=2.4">
     <link rel="stylesheet" href="src/css/register.css?v=2.3">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
+  <link rel='stylesheet' href='src/css/pass-checkout.css?v=12'>
 </head>
 <body class="register-fullscreen-body">
 
@@ -270,14 +273,10 @@
                 </button>
                 <button class="chamber-tab-btn" role="tab" aria-selected="false" data-wall="1">
                     <span class="tab-index">02</span>
-                    <span class="tab-name">IDENTITY</span>
+                    <span class="tab-name">DIRECTIVES</span>
                 </button>
                 <button class="chamber-tab-btn" role="tab" aria-selected="false" data-wall="2">
                     <span class="tab-index">03</span>
-                    <span class="tab-name">DIRECTIVES</span>
-                </button>
-                <button class="chamber-tab-btn" role="tab" aria-selected="false" data-wall="3">
-                    <span class="tab-index">04</span>
                     <span class="tab-name">PORTAL</span>
                 </button>
             </div>
@@ -324,6 +323,11 @@
                         <!-- Wall Header -->
                         <div class="wall-header-section">
                             <h1 class="wall-title">REGISTRATION</h1>
+                        </div>
+
+                        <div class="pass-checkout-shortcut">
+                            <button type="button" class="disabled-payment-btn" data-open-pass-checkout>Configure pass</button>
+                            <p class="payment-live-note" data-checkout-open-status role="status"></p>
                         </div>
 
                         <!-- Spacious 4-Pass Showcase (Clean Panoramic Row) -->
@@ -378,55 +382,9 @@
                 </section>
 
                 <!-- ========================================================
-                     WALL 02 [RIGHT - 90°]: DELEGATE IDENTITY MATRIX
+                     WALL 02 [RIGHT - 90°]: FESTIVAL PROTOCOLS & RULES
                      ======================================================== -->
-                <section class="room-wall wall-right" id="wall-2" data-wall="1" role="tabpanel">
-                    <div class="wall-content-wrapper">
-                        
-                        <div class="wall-header-section">
-                            <div class="wall-badge">✦ CREDENTIAL REGISTRY ✦</div>
-                            <h2 class="wall-title">DELEGATE INFORMATION</h2>
-                            <p class="wall-subtitle">Input your delegate identity credentials to initialize festival pass clearance.</p>
-                        </div>
-
-                        <div class="delegate-console-layout">
-                            <form id="delegateForm" class="delegate-form-row" onsubmit="return false;">
-                                <div class="form-pod">
-                                    <label for="reg-fullname" class="form-pod-label"><i class="fa-solid fa-user"></i> FULL NAME *</label>
-                                    <input type="text" id="reg-fullname" name="fullname" class="form-pod-input" required placeholder="e.g. Alex Mercer">
-                                </div>
-
-                                <div class="form-pod">
-                                    <label for="reg-email" class="form-pod-label"><i class="fa-solid fa-envelope"></i> EMAIL ADDRESS *</label>
-                                    <input type="email" id="reg-email" name="email" class="form-pod-input" required placeholder="e.g. alex@institution.edu">
-                                </div>
-
-                                <div class="form-pod">
-                                    <label for="reg-phone" class="form-pod-label"><i class="fa-solid fa-phone"></i> PHONE NUMBER *</label>
-                                    <input type="tel" id="reg-phone" name="phone" class="form-pod-input" required placeholder="e.g. +91 98765 43210">
-                                </div>
-
-                                <div class="form-pod">
-                                    <label for="reg-college" class="form-pod-label"><i class="fa-solid fa-building-columns"></i> COLLEGE / INSTITUTION *</label>
-                                    <input type="text" id="reg-college" name="college" class="form-pod-input" required placeholder="e.g. IIT Bhubaneswar">
-                                </div>
-
-                                <div class="delegate-prep-banner">
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                    <span>These details are for registration preparation only. Online registration and payment will open when official pass sales go live.</span>
-                                </div>
-                            </form>
-                        </div>
-
-
-
-                    </div>
-                </section>
-
-                <!-- ========================================================
-                     WALL 03 [REAR - 180°]: FESTIVAL PROTOCOLS & RULES
-                     ======================================================== -->
-                <section class="room-wall wall-back" id="wall-3" data-wall="2" role="tabpanel">
+                <section class="room-wall wall-right" id="wall-3" data-wall="1" role="tabpanel">
                     <div class="wall-content-wrapper">
                         
                         <div class="wall-header-section">
@@ -467,15 +425,15 @@
                 </section>
 
                 <!-- ========================================================
-                     WALL 04 [LEFT - 270°]: PASS SUMMARY & PORTAL
+                     WALL 03 [REAR - 180°]: PASS SUMMARY & PORTAL
                      ======================================================== -->
-                <section class="room-wall wall-left" id="wall-4" data-wall="3" role="tabpanel">
+                <section class="room-wall wall-back" id="wall-4" data-wall="2" role="tabpanel">
                     <div class="wall-content-wrapper">
                         
                         <div class="wall-header-section">
                             <div class="wall-badge">✦ FESTIVAL PASS CONFIRMATION ✦</div>
                             <h2 class="wall-title">PASS SUMMARY & PAYMENT</h2>
-                            <p class="wall-subtitle">Confirm your pass specification and proceed to the official festival registration portal.</p>
+                            <p class="wall-subtitle">Choose your days and events, add participants, and review your total before paying.</p>
                         </div>
 
                         <div class="clearance-showcase">
@@ -490,14 +448,69 @@
                                 </div>
                             </div>
 
-                            <!-- Coming Soon Payment Action -->
+                            <a class="checkout-change-pass" href="register.html"><span aria-hidden="true">←</span> Choose a different pass</a>
                             <div class="payment-action-hub">
-                                <button type="button" class="disabled-payment-btn" disabled>
-                                    <i class="fa-solid fa-lock"></i>
-                                    <span>PAYMENT & REGISTRATION PORTAL — COMING SOON</span>
+                                <button type="button" class="disabled-payment-btn" data-open-pass-checkout>
+                                    <i class="fa-solid fa-ticket"></i>
+                                    <span>Choose days, events and participants</span>
                                 </button>
-                                <p class="payment-live-note">Online registration and payment gateway will open after official pass sales go live.</p>
+                                <p class="payment-live-note" data-checkout-open-status role="status"></p>
                             </div>
+  <section class="pravaah-auth pass-checkout pass-checkout-inline" id="pass-checkout" aria-labelledby="checkout-title" hidden>
+
+    <header class="checkout-heading">
+      <div class="checkout-mode" id="checkout-mode" hidden></div>
+      <h2 id="checkout-title">Selected pass</h2>
+      <p></p>
+    </header>
+    <form>
+      <div class="checkout-layout legacy-checkout">
+        <div class="checkout-options">
+          <select name="passType" aria-label="Pass type" hidden></select>
+          <fieldset id="checkout-days"><legend>Select Days</legend></fieldset>
+          <div id="checkout-events"></div>
+        </div>
+        <div class="checkout-details" id="checkout-details" hidden>
+          <label class="checkout-count-title" for="checkout-count">Number of Participants</label>
+          <div class="checkout-stepper">
+            <button type="button" data-count-step="-1" aria-label="Remove participant">−</button>
+            <input id="checkout-count" name="participantCount" type="number" min="0" max="10" value="0" readonly>
+            <button type="button" data-count-step="1" aria-label="Add participant">+</button>
+          </div>
+          <div id="checkout-participants"></div>
+        </div>
+      </div>
+      <fieldset id="checkout-upi" hidden disabled>
+        <legend class="upi-sr-only">UPI payment</legend>
+        <div class="upi-payment-panel">
+          <h3><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Complete Payment</h3>
+          <p class="upi-payment-summary"><span id="checkout-upi-pass"></span><strong id="checkout-upi-amount"></strong></p>
+          <div class="upi-qr-viewport">
+            <img src="assets/images/pravaah-payment-qr.png" alt="Scan this PhonePe QR to pay Kethavath Ganesh">
+          </div>
+          <p>Scan with your UPI app. Verify the recipient and pay the exact amount above.</p>
+          <div class="upi-proof-controls">
+            <p>After payment, upload your confirmation screenshot.</p>
+            <label class="upi-upload" for="checkout-proof"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Upload Payment Screenshot</label>
+            <input class="upi-sr-only" id="checkout-proof" type="file" name="paymentProof" accept="image/png,image/jpeg" required>
+            <p id="checkout-proof-status" role="status">No file selected</p>
+            <label>12-digit UPI reference (UTR)
+              <input name="utr" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" autocomplete="off" required>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <div class="checkout-review">
+        <div><span class="checkout-summary-label">Order total</span><p id="checkout-total" role="status"></p></div>
+        <button class="auth-action primary" type="submit">Continue to UPI</button>
+      </div>
+      <div id="checkout-payment-footer" class="upi-payment-footer" hidden>
+        <button type="button" class="upi-cancel" data-upi-cancel>Back to pass details</button>
+        <p>Need help? <a href="contact.html">Contact Support</a></p>
+      </div>
+      <p class="auth-status" id="checkout-status" role="status"></p>
+    </form>
+  </section>
 
                         </div>
 
@@ -517,15 +530,28 @@
             </div>
             <div class="hud-wall-indicators" id="roomChamberPills">
                 <button class="wall-pill-dot active" data-wall="0" title="Wall 01 - Passes"></button>
-                <button class="wall-pill-dot" data-wall="1" title="Wall 02 - Identity"></button>
-                <button class="wall-pill-dot" data-wall="2" title="Wall 03 - Directives"></button>
-                <button class="wall-pill-dot" data-wall="3" title="Wall 04 - Portal"></button>
+
+                <button class="wall-pill-dot" data-wall="1" title="Wall 02 - Directives"></button>
+                <button class="wall-pill-dot" data-wall="2" title="Wall 03 - Portal"></button>
             </div>
         </footer>
 
     </main>
 
-    <script src="src/js/glitch-nav.js"></script>
-    <script src="src/js/register.js"></script>
+    <script src="src/js/glitch-nav.js?v=2"></script>
+    <script src="src/js/register.js?v=5"></script>
+  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script type='module' src='src/js/contact-menu.js?v=6'></script>
+
+  <dialog class="pravaah-auth pass-result" id="pass-payment-result" aria-labelledby="payment-result-title">
+    <button type="button" class="auth-close" aria-label="Close payment status">×</button>
+    <div class="checkout-result-icon" aria-hidden="true"><i class="fa-solid fa-ticket"></i></div>
+    <h2 id="payment-result-title">Payment status</h2>
+    <p role="status"></p>
+    <p class="checkout-reference" data-order-reference hidden></p>
+    <button class="auth-action secondary" type="button" data-confirm-payment>Check payment</button>
+    <a class="auth-action primary checkout-view-passes" data-view-passes href="profile.html" hidden>View my passes</a>
+  </dialog>
+  <script type="module" src="src/js/pass-checkout.js?v=12"></script>
 </body>
 </html>
