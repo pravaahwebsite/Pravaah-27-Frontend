@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="src/css/style.css?v=2.5">
-    <link rel="stylesheet" href="src/css/accommodation.css?v=2.0">
+    <link rel="stylesheet" href="src/css/accommodation.css?v=2.2">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
 <body class="subpage-body accom-page-body">
@@ -558,6 +558,18 @@
 
                     </div><!-- /.room-chamber -->
 
+                    <!-- Bottom PREV / NEXT Navigation Buttons (Registration-style) -->
+                    <div class="accom-wall-nav" aria-label="Accommodation section navigation">
+                        <button class="room-3d-arrow arrow-left" id="accomPrevBtn" type="button" aria-label="Previous Page" disabled>
+                            <i class="fa-solid fa-chevron-left"></i>
+                            <span class="arrow-text">PREV</span>
+                        </button>
+                        <button class="room-3d-arrow arrow-right" id="accomNextBtn" type="button" aria-label="Next Page">
+                            <span class="arrow-text">NEXT</span>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
                 </div><!-- /.room-viewport -->
 
             </div><!-- /.room-sticky-stage -->
@@ -610,6 +622,6 @@
     </footer>
 
     <script src="src/js/glitch-nav.js?v=2.0"></script>
-    <script src="src/js/accommodation.js?v=2.0"></script>
+    <script src="src/js/accommodation.js?v=2.1"></script>
 </body>
 </html>

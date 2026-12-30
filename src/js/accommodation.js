@@ -23,16 +23,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ==========================================================================
-       2. SCROLL-DRIVEN 4-WALL RIGID ROOM ROTATION ENGINE
+       2. 4-WALL RIGID ROOM ROTATION ENGINE (PREV / NEXT Button Driven)
        ========================================================================== */
     const TOTAL_WALLS = 4;
     let currentWallIndex = 1;
     let isGestureLocked = false;
 
-    const track = document.getElementById("roomScrollTrack");
     const stage = document.getElementById("roomStickyStage");
     const chamber = document.getElementById("roomChamber");
     const wallFaces = document.querySelectorAll(".room-wall-face[data-wall-index]");
+    const prevBtn = document.getElementById("accomPrevBtn");
+    const nextBtn = document.getElementById("accomNextBtn");
 
     const isRoomActive = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isDesktop3D = isRoomActive;
@@ -54,11 +55,17 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    function updateNavButtons() {
+        if (prevBtn) prevBtn.disabled = currentWallIndex <= 1;
+        if (nextBtn) nextBtn.disabled = currentWallIndex >= TOTAL_WALLS;
+    }
+
     function setWall(targetIndex) {
         if (targetIndex < 1 || targetIndex > TOTAL_WALLS) return;
 
         const wallChanged = targetIndex !== currentWallIndex;
         currentWallIndex = targetIndex;
+        updateNavButtons();
 
         if (chamber && isDesktop3D()) {
             if (wallChanged) {
@@ -67,10 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 rotateTimer = setTimeout(finishRotation, 700);
             }
             // Turning right: room rotates by +90deg per wall index
-            // Index 1 (Wall 1 front): 0deg
-            // Index 2 (Wall 2 front): 90deg (Wall 2 from right moves to front, Wall 1 moves to left)
-            // Index 3 (Wall 3 front): 180deg (Wall 3 from right moves to front, Wall 2 moves to left)
-            // Index 4 (Wall 4 front): 270deg (Wall 4 from right moves to front, Wall 3 moves to left)
             const rotAngle = (currentWallIndex - 1) * 90;
             chamber.style.transform = `translateZ(var(--cam-z)) rotateY(${rotAngle}deg)`;
         }
@@ -79,188 +82,69 @@ document.addEventListener("DOMContentLoaded", () => {
         wallFaces.forEach(face => {
             const idx = parseInt(face.getAttribute("data-wall-index"), 10);
             if (idx === currentWallIndex) {
-                // Active front wall: always visible, full content readable
                 face.classList.add("active-wall");
                 face.classList.remove("is-side-wall");
             } else {
-                // Side/non-front walls: hide content layer, reveal ambient decorative grid
                 face.classList.remove("active-wall");
                 face.classList.add("is-side-wall");
             }
         });
-    }
 
-    // Smooth scroll helper with callback
-    function smoothScrollTo(targetY, onComplete) {
-        window.scrollTo({
-            top: targetY,
-            behavior: 'smooth'
-        });
-
-        if (onComplete) {
-            setTimeout(onComplete, 700);
-        }
-    }
-
-    // Direct navigation helper to target wall (Desktop & Mobile safe)
-    function goToWall(targetIndex) {
-        if (targetIndex < 1 || targetIndex > TOTAL_WALLS) return;
-
-        setWall(targetIndex);
-
-        if (isDesktop3D() && track) {
-            const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-            let targetY = 0;
-            if (targetIndex === 1) targetY = 0;
-            else if (targetIndex === 2) targetY = maxScroll * 0.35;
-            else if (targetIndex === 3) targetY = maxScroll * 0.62;
-            else if (targetIndex === 4) targetY = maxScroll * 0.88;
-
-            isGestureLocked = true;
-            smoothScrollTo(targetY, () => { isGestureLocked = false; });
-        } else {
-            // Mobile fallback: scroll directly to target section
+        // Reduced-motion fallback: bring chosen section into view
+        if (!isDesktop3D()) {
             const targetSection = document.getElementById(`wall-${targetIndex}`);
             if (targetSection) {
-                targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                targetSection.scrollIntoView({ behavior: 'auto', block: 'start' });
             }
         }
     }
 
-    // Fail-safe Pinning & Scroll Progress Synchronizer for 4 Walls (cached layout + rAF throttled)
-    let cachedMaxScroll = 1;
-    let cachedWinH = window.innerHeight;
-    let currentPinMode = '';
-    let scrollRafPending = false;
-
-    function measureTrack() {
-        cachedWinH = window.innerHeight;
-        cachedMaxScroll = track ? Math.max(1, track.offsetHeight - cachedWinH) : 1;
+    // Wire PREV / NEXT buttons (exact same function as Registration page)
+    if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+            if (currentWallIndex > 1) {
+                setWall(currentWallIndex - 1);
+            }
+        });
     }
 
-    function updatePinningAndRotation() {
-        scrollRafPending = false;
-        if (!isDesktop3D() || !track || !stage) {
-            if (stage && currentPinMode !== 'reset') {
-                currentPinMode = 'reset';
-                stage.style.position = '';
-                stage.style.top = '';
-                stage.style.left = '';
-                stage.style.width = '';
-                stage.style.height = '';
+    if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+            if (currentWallIndex < TOTAL_WALLS) {
+                setWall(currentWallIndex + 1);
             }
-            if (chamber) {
-                chamber.style.transform = '';
-            }
-            return;
-        }
-
-        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = cachedMaxScroll;
-        const stageHeightVal = window.innerWidth <= 900 ? '100dvh' : `${cachedWinH}px`;
-
-        if (scrollY < maxScroll) {
-            if (currentPinMode !== 'fixed') {
-                currentPinMode = 'fixed';
-                stage.style.position = 'fixed';
-                stage.style.top = '0px';
-                stage.style.left = '0px';
-                stage.style.width = '100%';
-                stage.style.height = stageHeightVal;
-            }
-
-            const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-            let targetWall = 1;
-            if (progress < 0.25) targetWall = 1;
-            else if (progress < 0.50) targetWall = 2;
-            else if (progress < 0.75) targetWall = 3;
-            else targetWall = 4;
-
-            if (!isGestureLocked && targetWall !== currentWallIndex) {
-                setWall(targetWall);
-            }
-        } else {
-            if (currentPinMode !== 'absolute') {
-                currentPinMode = 'absolute';
-                stage.style.position = 'absolute';
-                stage.style.top = `${maxScroll}px`;
-                stage.style.left = '0px';
-                stage.style.width = '100%';
-                stage.style.height = stageHeightVal;
-            }
-
-            if (!isGestureLocked && currentWallIndex !== 4) {
-                setWall(4);
-            }
-        }
+        });
     }
-
-    function onAccomScroll() {
-        if (scrollRafPending) return;
-        scrollRafPending = true;
-        requestAnimationFrame(updatePinningAndRotation);
-    }
-
-    // Passive rAF-throttled scroll listener — native scrolling drives wall rotation without blocking wheel
-    window.addEventListener("scroll", onAccomScroll, { passive: true });
 
     // Initial setup
-    measureTrack();
     setWall(1);
-    updatePinningAndRotation();
-    setTimeout(() => { measureTrack(); updatePinningAndRotation(); }, 60);
 
     /* ==========================================================================
-       3. KEYBOARD CHAMBER NAVIGATION (4 Walls)
+       3. KEYBOARD LEFT/RIGHT NAVIGATION (No scroll-to-next-wall)
        ========================================================================== */
     window.addEventListener("keydown", (e) => {
-        if (!isDesktop3D() || isGestureLocked || !track) return;
+        if (!isDesktop3D() || isGestureLocked) return;
 
         // Do not intercept keystrokes when typing or interacting with form inputs/controls
         if (e.target && (e.target.matches("input, select, textarea, button") || e.target.isContentEditable)) {
             return;
         }
 
-        const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-
-        if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
-            if (currentWallIndex === 1) {
+        if (e.key === "ArrowRight") {
+            if (currentWallIndex < TOTAL_WALLS) {
                 e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.35, () => { isGestureLocked = false; });
-            } else if (currentWallIndex === 2) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.62, () => { isGestureLocked = false; });
-            } else if (currentWallIndex === 3) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.88, () => { isGestureLocked = false; });
-            } else if (currentWallIndex === 4) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll + 180, () => { isGestureLocked = false; });
+                setWall(currentWallIndex + 1);
             }
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
-            if (currentWallIndex === 4) {
+        } else if (e.key === "ArrowLeft") {
+            if (currentWallIndex > 1) {
                 e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.62, () => { isGestureLocked = false; });
-            } else if (currentWallIndex === 3) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(maxScroll * 0.35, () => { isGestureLocked = false; });
-            } else if (currentWallIndex === 2) {
-                e.preventDefault();
-                isGestureLocked = true;
-                smoothScrollTo(0, () => { isGestureLocked = false; });
+                setWall(currentWallIndex - 1);
             }
         }
     });
 
     /* ==========================================================================
-       5. TOUCH SWIPE GESTURES (4 Walls)
-       Reliable, single-swipe room rotation for mobile devices
+       4. HORIZONTAL-ONLY TOUCH SWIPE (Vertical scroll NEVER switches walls)
        ========================================================================== */
     let touchStartX = 0;
     let touchStartY = 0;
@@ -269,30 +153,16 @@ document.addEventListener("DOMContentLoaded", () => {
     let isTrackingTouch = false;
     let touchInitiatedOnForm = false;
 
-    // Single clear threshold for swipe detection (px)
-    const SWIPE_THRESHOLD = 40;
-    // Lock duration matching mobile 3D room rotation transition (ms)
+    const SWIPE_THRESHOLD = 45;
     const SWIPE_LOCK_DURATION = 500;
 
-    // Rotate exactly one wall on mobile and sync scroll track AFTER animation settles (prevents compositor stutter)
-    function navigateWallMobile(targetWall) {
+    function navigateWallSwipe(targetWall) {
         if (targetWall < 1 || targetWall > TOTAL_WALLS) return;
         if (isGestureLocked || targetWall === currentWallIndex) return;
 
         isGestureLocked = true;
         setWall(targetWall);
-
         setTimeout(() => {
-            if (track) {
-                const maxScroll = cachedMaxScroll;
-                let targetY = 0;
-                if (targetWall === 1) targetY = 0;
-                else if (targetWall === 2) targetY = maxScroll * 0.35;
-                else if (targetWall === 3) targetY = maxScroll * 0.62;
-                else if (targetWall === 4) targetY = maxScroll * 0.88;
-
-                window.scrollTo(0, targetY);
-            }
             isGestureLocked = false;
         }, SWIPE_LOCK_DURATION);
     }
@@ -301,8 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     touchTarget.addEventListener("touchstart", (e) => {
         if (!isDesktop3D() || e.touches.length !== 1) return;
 
-        // Never intercept touch on navigation drawers, dock, or headers
-        if (e.target && e.target.closest("#mobile-bottom-nav, #mobile-side-menu, #mobile-menu-backdrop, #cosmic-nav-wheel, nav")) {
+        if (e.target && e.target.closest("#mobile-bottom-nav, #mobile-side-menu, #mobile-menu-backdrop, #cosmic-nav-wheel, .accom-wall-nav, nav")) {
             isTrackingTouch = false;
             return;
         }
@@ -312,121 +181,32 @@ document.addEventListener("DOMContentLoaded", () => {
         touchCurrentX = touchStartX;
         touchCurrentY = touchStartY;
         isTrackingTouch = true;
-
-        // Check if touch started on an editable form control
         touchInitiatedOnForm = !!(e.target && e.target.closest("input, select, textarea"));
     }, { passive: true });
 
     touchTarget.addEventListener("touchmove", (e) => {
         if (!isTrackingTouch || e.touches.length !== 1) return;
-
         touchCurrentX = e.touches[0].clientX;
         touchCurrentY = e.touches[0].clientY;
+    }, { passive: true });
 
-        const diffX = touchStartX - touchCurrentX;
-        const diffY = touchStartY - touchCurrentY;
-        const absX = Math.abs(diffX);
-        const absY = Math.abs(diffY);
-
-        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = cachedMaxScroll;
-
-        // When inside the 3D room, prevent background document scrolling once an intentional swipe begins
-        if (scrollY < maxScroll && !touchInitiatedOnForm) {
-            const panel = e.target && e.target.closest(".wall-glass-panel");
-            const hasVerticalScroll = panel && (panel.scrollHeight > panel.clientHeight + 10);
-
-            if (hasVerticalScroll) {
-                // If primarily horizontal, cancel native scroll to turn the room cleanly
-                if (absX > absY && absX > 15) {
-                    if (e.cancelable) e.preventDefault();
-                } else if (absY > 15) {
-                    // If vertical, only prevent native scroll when panel is at boundary
-                    const atTop = panel.scrollTop <= 2;
-                    const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4;
-                    if ((diffY < 0 && atTop) || (diffY > 0 && atBottom)) {
-                        if (e.cancelable) e.preventDefault();
-                    }
-                }
-            } else {
-                // Panel does not scroll: lock document scroll so 3D room swipe is immediate and solid
-                if ((absX > 10 || absY > 10) && e.cancelable) {
-                    e.preventDefault();
-                }
-            }
-        }
-    }, { passive: false });
-
-    touchTarget.addEventListener("touchend", (e) => {
+    touchTarget.addEventListener("touchend", () => {
         if (!isTrackingTouch) return;
         isTrackingTouch = false;
-
-        // Ignore if currently locked during transition animation
-        if (isGestureLocked) return;
+        if (isGestureLocked || touchInitiatedOnForm) return;
 
         const diffX = touchStartX - touchCurrentX;
         const diffY = touchStartY - touchCurrentY;
         const absX = Math.abs(diffX);
         const absY = Math.abs(diffY);
 
-        // If touch was on form input and barely moved, let the native focus/click happen
-        if (touchInitiatedOnForm && absX < 15 && absY < 15) {
-            return;
-        }
+        // Only turn wall on a clear horizontal swipe; never on vertical scroll
+        if (absX < SWIPE_THRESHOLD || absX <= absY * 1.25) return;
 
-        // Single clear threshold check
-        const maxDistance = Math.max(absX, absY);
-        if (maxDistance < SWIPE_THRESHOLD) {
-            return;
-        }
-
-        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const maxScroll = track ? Math.max(1, track.offsetHeight - window.innerHeight) : 0;
-
-        let isForward = false;
-        let isBackward = false;
-
-        if (absX >= absY) {
-            // Horizontal swipe: Left = Forward, Right = Backward
-            if (diffX > 0) isForward = true;
-            else if (diffX < 0) isBackward = true;
-        } else {
-            // Vertical swipe: Up = Forward, Down = Backward
-            const panel = e.target && e.target.closest(".wall-glass-panel");
-            const hasVerticalScroll = panel && (panel.scrollHeight > panel.clientHeight + 10);
-
-            if (hasVerticalScroll) {
-                const atTop = panel.scrollTop <= 4;
-                const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 6;
-                if (diffY > 0 && atBottom) isForward = true;
-                else if (diffY < 0 && atTop) isBackward = true;
-            } else {
-                if (diffY > 0) isForward = true;
-                else if (diffY < 0) isBackward = true;
-            }
-        }
-
-        if (isForward) {
-            // One clean swipe moves exactly one wall forward
-            if (currentWallIndex < TOTAL_WALLS) {
-                navigateWallMobile(currentWallIndex + 1);
-            } else if (currentWallIndex === TOTAL_WALLS && scrollY < maxScroll) {
-                // On Wall 4, advance to footer
-                if (track) {
-                    isGestureLocked = true;
-                    smoothScrollTo(maxScroll + 180, () => {
-                        isGestureLocked = false;
-                    });
-                }
-            }
-        } else if (isBackward) {
-            // One clean swipe moves exactly one wall backward
-            if (scrollY >= maxScroll) {
-                // In footer, swipe backward returns to Wall 4
-                navigateWallMobile(TOTAL_WALLS);
-            } else if (currentWallIndex > 1) {
-                navigateWallMobile(currentWallIndex - 1);
-            }
+        if (diffX > 0 && currentWallIndex < TOTAL_WALLS) {
+            navigateWallSwipe(currentWallIndex + 1);
+        } else if (diffX < 0 && currentWallIndex > 1) {
+            navigateWallSwipe(currentWallIndex - 1);
         }
     }, { passive: true });
 
@@ -663,27 +443,5 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
-
-    /* ==========================================================================
-       8. WINDOW RESIZE HANDLER (ignores tiny mobile URL-bar height jitter)
-       ========================================================================== */
-    let lastResizeW = window.innerWidth;
-    let lastResizeH = window.innerHeight;
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        if (w <= 900 && w === lastResizeW && Math.abs(h - lastResizeH) < 120) {
-            return;
-        }
-        lastResizeW = w;
-        lastResizeH = h;
-        if (resizeTimer) clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            measureTrack();
-            currentPinMode = '';
-            updatePinningAndRotation();
-        }, 80);
-    }, { passive: true });
 
 });
