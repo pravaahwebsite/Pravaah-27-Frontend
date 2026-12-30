@@ -66,6 +66,8 @@
         var ny = e.clientY / window.innerHeight * 2 - 1;
         title.style.setProperty('--ry', (nx * 9).toFixed(2) + 'deg');
         title.style.setProperty('--rx', (-ny * 6).toFixed(2) + 'deg');
+        title.style.setProperty('--dx', (-nx * 3.5).toFixed(2));
+        title.style.setProperty('--dy', (3 - ny * 2.5).toFixed(2));
       });
     }
 
