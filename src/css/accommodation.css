@@ -1767,3 +1767,6 @@ body.subpage-body.accom-page-body .subpage-main.accom-main-container,
 }
 
 #stay-retry { margin-top: .6rem; }
+
+.stay-sign-in { text-align: center; }
+.stay-sign-in .stay-submit { margin-top: .65rem; }

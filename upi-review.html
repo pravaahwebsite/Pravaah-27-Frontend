@@ -5,10 +5,10 @@
 <title>UPI payment review · PRAVAAH</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="src/css/style.css?v=2.4">
-<link rel="stylesheet" href="src/css/pravaah-auth.css?v=11">
+<link rel="stylesheet" href="src/css/pravaah-auth.css?v=13">
 <script defer src="src/js/glitch-nav.js?v=2"></script>
 <style>
-  .review-page { width: min(100% - 2rem, 62rem); min-height: 100svh; margin-inline: auto; padding-block: clamp(2rem, 9vh, 6rem); font: 1rem/1.55 "Space Grotesk", sans-serif; color: #eef4ff; }
+  .review-page { width: min(100% - 2rem, 62rem); min-height: 100svh; margin-inline: auto; padding-block: clamp(4.75rem, 9vh, 6rem) 2rem; font: 1rem/1.55 "Space Grotesk", sans-serif; color: #eef4ff; }
   .review-page header { display: block; position: static; padding: 0 0 1.8rem; border-bottom: 1px solid #365069; background: none; }
   .review-page h1 { font: 750 clamp(1.65rem, 5vw, 3rem)/1.2 Orbitron, sans-serif; margin-block: 1.25rem .6rem; }
   .review-page h2 { font: 700 1.05rem/1.4 Orbitron, sans-serif; }
@@ -43,6 +43,16 @@
 <body class="subpage-body">
 <div class="global-bg-layer subpage-bg"></div>
 <div class="subpage-grid-overlay"></div>
+<details class="review-mobile-menu">
+  <summary class="mobile-top-menu-btn" aria-label="Site menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </summary>
+  <nav aria-label="Staff navigation">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="profile.html">Profile</a>
+  </nav>
+</details>
 <main class="review-page">
   <header>
     <a class="review-back" href="dashboard.html"><span aria-hidden="true">←</span> Dashboard</a>
@@ -67,7 +77,7 @@
   </div>
 </main>
 <script type="module">
-  import { request, sessionKey } from "./src/js/pravaah-auth.js?v=13";
+  import { request, sessionKey } from "./src/js/pravaah-auth.js?v=14";
   import { apiBaseUrl } from "./src/js/auth-config.js";
   const output = document.querySelector("#review-orders");
   const status = document.querySelector("#review-status");

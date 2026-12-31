@@ -303,3 +303,14 @@
   color: #ffadb5;
   font-size: 1.05rem;
 }
+
+#wall-4 [data-checkout-secure][hidden],
+.checkout-access[hidden] { display: none !important; }
+.checkout-access {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3rem) 1rem;
+  text-align: center;
+}
+.checkout-access .disabled-payment-btn { margin-top: 1rem; }
+.checkout-access .payment-live-note:empty { display: none; }

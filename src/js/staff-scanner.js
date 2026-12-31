@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=13";
+import { request, sessionKey } from "./pravaah-auth.js?v=14";
 
 const form = document.querySelector("#staff-scan-form");
 const camera = document.querySelector("#staff-camera");

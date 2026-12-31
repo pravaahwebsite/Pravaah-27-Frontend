@@ -1,5 +1,5 @@
 import { apiBaseUrl } from "./auth-config.js";
-import { request, sessionKey } from "./pravaah-auth.js?v=13";
+import { request, sessionKey } from "./pravaah-auth.js?v=14";
 
 const trigger = document.querySelector("#staff-sponsor-inquiries");
 const dialog = document.querySelector("#staff-sponsor-dialog");

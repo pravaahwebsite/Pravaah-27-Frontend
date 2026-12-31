@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=13";
+import { request, sessionKey } from "./pravaah-auth.js?v=14";
 
 const result = document.querySelector("#pass-payment-result");
 const title = result.querySelector("h2");

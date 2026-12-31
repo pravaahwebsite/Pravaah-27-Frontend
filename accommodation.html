@@ -11,11 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="src/css/style.css?v=2.5">
-    <link rel="stylesheet" href="src/css/accommodation.css?v=2.7">
+    <link rel="stylesheet" href="src/css/accommodation.css?v=2.7.1">
     <link rel="stylesheet" href="src/css/pass-checkout.css?v=14">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
-  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
-  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=13'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=8'>
 </head>
 <body class="subpage-body accom-page-body">
 
@@ -438,7 +438,11 @@
                             <div class="wall-glass-panel wall-content wall-form-panel" id="wall-4" data-panel-index="4">
                                 <div class="stay-registration">
                                     <h2 class="wall-section-title stay-title">Accommodation registration</h2>
-                                    <form id="accommodationBookingForm" class="stay-form">
+                                    <div class="stay-saved stay-sign-in" id="stay-sign-in">
+                                        <h3>Sign in to register for accommodation</h3>
+                                        <button class="stay-submit" type="button" aria-haspopup="dialog">Sign in</button>
+                                    </div>
+                                    <form id="accommodationBookingForm" class="stay-form" hidden>
                                         <fieldset class="stay-step">
                                             <legend>Select hostel</legend>
                                             <div class="stay-options">
@@ -589,7 +593,7 @@
 
     <script src="src/js/glitch-nav.js?v=2.0"></script>
     <script src="src/js/accommodation.js?v=2.2"></script>
-  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script type='module' src='src/js/pravaah-auth.js?v=14'></script>
   <dialog id="stay-payment-dialog" class="pravaah-auth pass-checkout" aria-labelledby="stay-payment-heading">
     <button class="auth-close" type="button" aria-label="Close payment" data-close-payment>×</button>
     <form id="stay-payment-form">
@@ -602,7 +606,7 @@
       <p class="auth-status" id="stay-payment-status" role="status"></p>
     </form>
   </dialog>
-  <script type="module" src="src/js/accommodation-registration.js?v=6"></script>
+  <script type="module" src="src/js/accommodation-registration.js?v=7"></script>
   <script type='module' src='src/js/contact-menu.js?v=6'></script>
 </body>
 </html>

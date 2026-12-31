@@ -5,6 +5,9 @@ const isHomePage = location.pathname.endsWith("/index.html") || location.pathnam
 document.body.classList.toggle("pravaah-auth-home", isHomePage);
 const markup = document.createElement("template");
 markup.innerHTML = `
+  <a class="pravaah-header-logo" href="index.html" aria-label="PRAVAAH home">
+    <img src="assets/images/pravaah_footer_logo.png" width="105" height="70" alt="">
+  </a>
   <button class="pravaah-auth-trigger" id="pravaah-sign-in" type="button" aria-haspopup="dialog" aria-controls="pravaah-auth" hidden><svg class="pravaah-auth-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M3 12h13m-5-5 5 5-5 5"/></svg><span>Sign in</span></button>
   <dialog class="pravaah-auth" id="pravaah-auth" aria-labelledby="pravaah-auth-title">
     <button class="auth-close" type="button" aria-label="Close sign-in dialog">×</button>
@@ -48,14 +51,6 @@ markup.innerHTML = `
 `;
 document.body.append(markup.content);
 const trigger = document.querySelector("#pravaah-sign-in");
-const account = location.pathname.endsWith("/profile.html") ? document.createElement("button") : null;
-if (account) {
-  account.type = "button";
-  account.className = "pravaah-profile-account";
-  account.textContent = "Manage sign-in";
-  account.hidden = true;
-  document.querySelector("main").prepend(account);
-}
 const dialog = document.querySelector("#pravaah-auth");
 const signOutDialog = document.querySelector("#pravaah-signout");
 const cancelSignOut = signOutDialog.querySelector("[data-cancel-signout]");
@@ -146,7 +141,6 @@ function render() {
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.setAttribute("aria-controls", "pravaah-auth");
   }
-  if (account) account.hidden = !user;
 }
 
 function notifySessionChange() {
@@ -230,7 +224,6 @@ trigger.addEventListener("click", () => {
   if (user) openSignOutDialog();
   else openDialog();
 });
-account?.addEventListener("click", openDialog);
 dialog.querySelector(".auth-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("close", () => {
   pendingGoogleToken = undefined;

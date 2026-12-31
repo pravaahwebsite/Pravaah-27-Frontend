@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="src/css/style.css?v=2.4">
     <link rel="stylesheet" href="src/css/register.css?v=2.3">
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
-  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
-  <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
-  <link rel='stylesheet' href='src/css/pass-checkout.css?v=14'>
+  <link rel='stylesheet' href='src/css/pravaah-auth.css?v=13'>
+  <link rel='stylesheet' href='src/css/contact-menu.css?v=8'>
+  <link rel='stylesheet' href='src/css/pass-checkout.css?v=15'>
 </head>
 <body class="register-fullscreen-body">
 
@@ -430,13 +430,20 @@
                 <section class="room-wall wall-back" id="wall-4" data-wall="2" role="tabpanel">
                     <div class="wall-content-wrapper">
                         
-                        <div class="wall-header-section">
+                        <div class="checkout-access" id="checkout-access">
+                            <h2 class="wall-title">Sign in to access passes and payment</h2>
+                            <p class="wall-subtitle">You must sign in to view your pass summary, select events, or make a payment.</p>
+                            <button type="button" class="disabled-payment-btn" aria-haspopup="dialog">Sign in</button>
+                            <p class="payment-live-note" id="checkout-access-status" role="status"></p>
+                        </div>
+
+                        <div class="wall-header-section" data-checkout-secure hidden>
                             <div class="wall-badge">✦ FESTIVAL PASS CONFIRMATION ✦</div>
                             <h2 class="wall-title">PASS SUMMARY & PAYMENT</h2>
                             <p class="wall-subtitle">Choose your days and events, add participants, and review your total before paying.</p>
                         </div>
 
-                        <div class="clearance-showcase">
+                        <div class="clearance-showcase" data-checkout-secure hidden>
                             <!-- Live Selected Pass Details -->
                             <div class="hologram-ticket-box">
                                 <div class="ticket-beacon-light"></div>
@@ -523,7 +530,7 @@
 
     <script src="src/js/glitch-nav.js?v=2"></script>
     <script src="src/js/register.js?v=5"></script>
-  <script type='module' src='src/js/pravaah-auth.js?v=13'></script>
+  <script type='module' src='src/js/pravaah-auth.js?v=14'></script>
   <script type='module' src='src/js/contact-menu.js?v=6'></script>
 
   <dialog class="pravaah-auth pass-result" id="pass-payment-result" aria-labelledby="payment-result-title">
@@ -535,6 +542,6 @@
     <button class="auth-action secondary" type="button" data-confirm-payment>Check payment</button>
     <a class="auth-action primary checkout-view-passes" data-view-passes href="profile.html" hidden>View my passes</a>
   </dialog>
-  <script type="module" src="src/js/pass-checkout.js?v=14"></script>
+  <script type="module" src="src/js/pass-checkout.js?v=16"></script>
 </body>
 </html>

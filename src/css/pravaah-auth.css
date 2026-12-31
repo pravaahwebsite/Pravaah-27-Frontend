@@ -74,21 +74,39 @@
   padding-inline: 16px;
   box-shadow: 0 4px 16px #0007;
 }
-.pravaah-auth-trigger[hidden], .pravaah-profile-account[hidden],
-html:not(.portal-entered-fast) body.pravaah-auth-home:not(.portal-entered) .pravaah-auth-trigger {
+.pravaah-auth-trigger[hidden],
+html:not(.portal-entered-fast) body.pravaah-auth-home:not(.portal-entered) :is(.pravaah-auth-trigger, .pravaah-header-logo) {
   display: none;
 }
-.pravaah-profile-account {
+.pravaah-header-logo {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(16px + env(safe-area-inset-left, 0px));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(84px, 24vw);
+  height: 44px;
+  border-radius: .5rem;
+}
+.pravaah-header-logo img {
   display: block;
-  margin: 0 0 1rem auto;
-  color: var(--present, #22d3ee);
-  background: #0a101e;
-  border: 1px solid currentColor;
-  padding: .55rem .9rem;
-  border-radius: .7rem;
-  cursor: pointer;
+  width: 100%;
+  height: 36px;
+  object-fit: contain;
+}
+.pravaah-header-logo:focus-visible {
+  outline: 2px solid #89f7ff;
+  outline-offset: 2px;
 }
 @media (max-width: 900px) {
+  .pravaah-header-logo {
+    width: min(80px, 23vw);
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+  }
   .pravaah-auth-trigger {
     top: calc(12px + env(safe-area-inset-top, 0px));
     right: calc(12px + env(safe-area-inset-right, 0px));
@@ -270,4 +288,33 @@ body .staff-nav-item.is-visible { max-inline-size: 10rem; opacity: 1; pointer-ev
 }
 @media (prefers-reduced-motion: reduce) {
   body .staff-nav-item, .side-menu-links .staff-nav-item { transition: none; }
+}
+.review-mobile-menu { display: none; }
+@media (max-width: 900px) {
+  .review-mobile-menu { display: block; }
+  .review-mobile-menu summary { list-style: none; }
+  .review-mobile-menu summary::-webkit-details-marker { display: none; }
+  .review-mobile-menu nav {
+    position: fixed;
+    top: calc(65px + env(safe-area-inset-top, 0px));
+    left: 14px;
+    z-index: 1250;
+    display: grid;
+    min-width: 10rem;
+    padding: .4rem;
+    border: 1px solid #42718c;
+    border-radius: .7rem;
+    background: #0a1424;
+  }
+  .review-mobile-menu nav a {
+    padding: .65rem;
+    color: #e9fcff;
+    text-decoration: none;
+  }
+}
+@media (max-width: 360px) {
+  .pravaah-auth-trigger {
+    gap: .3rem;
+    padding-inline: 9px;
+  }
 }

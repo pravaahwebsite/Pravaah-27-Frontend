@@ -81,7 +81,7 @@
     --pravaah-auth-nav-slot: 144px;
     --pravaah-nav-link-padding: clamp(6px, .65vw, 12px);
   }
-  body .nav-wrap { right: var(--pravaah-auth-nav-slot); }
+  body .nav-wrap { left: 126px; right: var(--pravaah-auth-nav-slot); }
   body .nav-wrap .nav { max-width: 100%; }
   body .nav-wrap #nav-links {
     min-width: 0;
@@ -96,8 +96,8 @@
     letter-spacing: .08em;
   }
   body nav.cosmic-nav-wheel {
-    left: calc(50% - var(--pravaah-auth-nav-slot) / 2);
-    max-width: calc(100vw - var(--pravaah-auth-nav-slot) - 24px);
+    left: calc(50% + (126px - var(--pravaah-auth-nav-slot)) / 2);
+    max-width: calc(100vw - var(--pravaah-auth-nav-slot) - 126px);
     padding-inline: 9px;
   }
   body nav.cosmic-nav-wheel .nav-wheel-track {

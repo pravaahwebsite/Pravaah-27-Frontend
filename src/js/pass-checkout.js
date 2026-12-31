@@ -1,8 +1,14 @@
 import { mountUpiPayment } from "./upi-payment-fields.js?v=2";
-import { request, sessionKey } from "./pravaah-auth.js?v=13";
+import { request, sessionKey } from "./pravaah-auth.js?v=14";
 import { showPaymentResult } from "./payment-result.js?v=2";
 
 const dialog = document.querySelector("#pass-checkout");
+const access = document.querySelector("#checkout-access");
+const accessStatus = document.querySelector("#checkout-access-status");
+const secureSections = document.querySelectorAll("[data-checkout-secure]");
+access.querySelector("button").addEventListener("click", () => {
+  document.querySelector("#pravaah-sign-in")?.click();
+});
 const launchButtons = [...document.querySelectorAll("[data-open-pass-checkout]")];
 const requestedPass = new URLSearchParams(location.search).get("pass");
 const form = dialog.querySelector("form");
@@ -32,6 +38,7 @@ dialog.querySelector("[data-upi-cancel]").addEventListener("click", () => {
 });
 let catalog;
 let profile;
+let verifiedToken;
 let previousRequest;
 
 function checkedDays() {
@@ -206,17 +213,16 @@ async function openCheckout(event) {
     return;
   }
   const token = sessionStorage.getItem(sessionKey);
-  if (!token) {
-    document.querySelector("#pravaah-sign-in").click();
+  if (!token || token !== verifiedToken) {
+    showCheckoutAccess(false);
     return;
   }
   launchButtons.forEach((button) => { button.disabled = true; });
   showLaunchStatus("");
   try {
-    [catalog, profile] = await Promise.all([
-      request("/api/passes/catalog", undefined, token),
-      request("/api/me", undefined, token),
-    ]);
+    const options = await request("/api/passes/catalog", undefined, token);
+    if (token !== sessionStorage.getItem(sessionKey)) return;
+    catalog = options;
     const selected = document.querySelector(".pass-tower-card.selected")?.dataset.name;
     const currentPass = requestedPass || selected || pass.value;
     pass.replaceChildren(...Object.keys(catalog.passes).map((name) => new Option(name, name)));
@@ -239,15 +245,46 @@ async function openCheckout(event) {
     dialog.hidden = false;
     dialog.previousElementSibling?.querySelector("button")?.setAttribute("hidden", "");
   } catch (error) {
-    showLaunchStatus(error.message);
+    if (error.status === 401) showCheckoutAccess(false);
+    else showLaunchStatus(error.message);
   } finally {
     launchButtons.forEach((button) => { button.disabled = false; });
   }
 }
 launchButtons.forEach((button) => button.addEventListener("click", openCheckout));
-if (requestedPass && [...document.querySelectorAll(".pass-tower-card")].some((card) => card.dataset.name === requestedPass)) {
-  openCheckout();
+function showCheckoutAccess(allowed) {
+  access.hidden = allowed;
+  for (const section of secureSections) section.hidden = !allowed;
+  if (!allowed) {
+    verifiedToken = undefined;
+    dialog.hidden = true;
+  }
 }
+
+async function initializeCheckoutAccess() {
+  const token = sessionStorage.getItem(sessionKey);
+  if (!token) return;
+  accessStatus.textContent = "Checking your sign-in…";
+  try {
+    const account = await request("/api/me", undefined, token);
+    if (token !== sessionStorage.getItem(sessionKey)) return;
+    profile = account;
+    verifiedToken = token;
+    showCheckoutAccess(true);
+    if (requestedPass && [...document.querySelectorAll(".pass-tower-card")].some((card) => card.dataset.name === requestedPass)) {
+      await openCheckout();
+    }
+  } catch (error) {
+    if (error.status !== 401) accessStatus.textContent = error.message;
+  } finally {
+    if (accessStatus.textContent === "Checking your sign-in…") accessStatus.textContent = "";
+  }
+}
+
+window.addEventListener("pravaah:session-changed", () => {
+  if (!sessionStorage.getItem(sessionKey)) showCheckoutAccess(false);
+});
+initializeCheckoutAccess();
 
 pass.addEventListener("change", renderDays);
 for (const button of stepButtons) {
@@ -261,6 +298,10 @@ dayList.addEventListener("change", renderEvents);
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const token = sessionStorage.getItem(sessionKey);
+  if (!token || token !== verifiedToken) {
+    showCheckoutAccess(false);
+    return;
+  }
   const selection = {
     pass_type: pass.value,
     days: checkedDays(),
@@ -298,7 +339,8 @@ form.addEventListener("submit", async (event) => {
     const state = order.status === "approved" ? (catalog.student ? "free" : "approved") : "upi_pending";
     showPaymentResult(state);
   } catch (error) {
-    if (!dialog.hidden) status.textContent = error.message;
+    if (error.status === 401) showCheckoutAccess(false);
+    else if (!dialog.hidden) status.textContent = error.message;
     else showLaunchStatus(error.message);
   } finally {
     submit.disabled = false;

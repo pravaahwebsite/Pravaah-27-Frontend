@@ -1,7 +1,10 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=13";
+import { request, sessionKey } from "./pravaah-auth.js?v=14";
 import { mountUpiPayment } from "./upi-payment-fields.js?v=2";
 
 const form = document.querySelector("#accommodationBookingForm");
+const signIn = document.querySelector("#stay-sign-in");
+const openSignIn = () => document.querySelector("#pravaah-sign-in")?.click();
+signIn.querySelector("button").addEventListener("click", openSignIn);
 const rooms = document.querySelector("#stay-rooms");
 const daySection = document.querySelector("#stay-days");
 const dayOptions = document.querySelector("#stay-day-options");
@@ -182,9 +185,8 @@ form.addEventListener("submit", async (event) => {
   }
   const token = sessionStorage.getItem(sessionKey);
   if (!token) {
-    sessionStorage.setItem(draftKey, JSON.stringify(chosen));
-    status.textContent = "Sign in to submit your request.";
-    document.querySelector("#pravaah-sign-in")?.click();
+    showSignIn();
+    openSignIn();
     return;
   }
   const fields = new FormData(form);
@@ -208,11 +210,48 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+function showSignIn() {
+  form.hidden = true;
+  savedSummary.hidden = true;
+  campusNotice.hidden = true;
+  signIn.hidden = false;
+  status.textContent = "";
+  clearTimeout(holdTimer);
+  if (paymentDialog.open) paymentDialog.close();
+}
+
 async function initialize() {
+  const token = sessionStorage.getItem(sessionKey);
+  if (!token) {
+    showSignIn();
+    return;
+  }
+
+  signIn.hidden = true;
+  status.textContent = "Checking your sign-in…";
   try {
-    catalog = await request("/api/accommodation/catalog");
+    const account = await request("/api/me", undefined, token);
+    if (token !== sessionStorage.getItem(sessionKey)) return;
+
+    const [stayCatalog, booking] = await Promise.all([
+      request("/api/accommodation/catalog"),
+      request("/api/accommodation", undefined, token),
+    ]);
+    if (token !== sessionStorage.getItem(sessionKey)) return;
+
+    catalog = stayCatalog;
     renderDays();
-    const token = sessionStorage.getItem(sessionKey);
+    status.textContent = "";
+    if (account.email.toLowerCase().endsWith("@iitbbs.ac.in")) {
+      campusNotice.hidden = false;
+      if (booking?.status === "approved") showSaved(booking);
+      return;
+    }
+    if (booking) {
+      showSaved(booking);
+      return;
+    }
+
     const draft = sessionStorage.getItem(draftKey);
     if (draft) {
       const saved = JSON.parse(draft);
@@ -222,32 +261,19 @@ async function initialize() {
           : input.value === saved[input.name];
       }
     }
-    renderSelection();
-    if (token) {
-      const [account, booking] = await Promise.allSettled([
-        request("/api/me", undefined, token),
-        request("/api/accommodation", undefined, token),
-      ]);
-      if (account.status === "fulfilled") {
-        if (account.value.email.toLowerCase().endsWith("@iitbbs.ac.in")) {
-          form.hidden = true;
-          campusNotice.hidden = false;
-          if (booking.status === "fulfilled" && booking.value?.status === "approved") showSaved(booking.value);
-          return;
-        }
-        for (const field of ["name", "email", "phone", "college"]) {
-          if (!form.elements[field].value) form.elements[field].value = account.value[field] || "";
-        }
-      }
-      if (booking.status === "fulfilled" && booking.value) {
-        showSaved(booking.value);
-        return;
-      }
+    for (const field of ["name", "email", "phone", "college"]) {
+      form.elements[field].value = account[field] || "";
     }
+    renderSelection();
+    form.hidden = false;
     submit.disabled = false;
   } catch (error) {
-    status.textContent = error.message;
+    if ([401, 403].includes(error.status) || !sessionStorage.getItem(sessionKey)) showSignIn();
+    else status.textContent = error.message;
   }
 }
 
+window.addEventListener("pravaah:session-changed", () => {
+  if (!sessionStorage.getItem(sessionKey)) showSignIn();
+});
 initialize();
