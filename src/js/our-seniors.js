@@ -247,6 +247,7 @@
 
     const ART_W = 1280;
     const ART_H = 760;
+    const PORT_W = 720;
     const TOTAL_PAGES = MEMORIES_PAGES.length;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -752,10 +753,599 @@
         c.restore();
     }
 
+    /* Helper: auto-wrapped glowing Orbitron name inside a card footer */
+    function drawGlowWrappedName(c, text, x, y, maxW, lineH, font, color = PR_CYAN) {
+        c.save();
+        c.font = font;
+        c.fillStyle = color;
+        c.shadowColor = 'rgba(0, 242, 254, 0.55)';
+        c.shadowBlur = 12;
+        const nextY = drawWrappedText(c, String(text || '').toUpperCase(), x, y, maxW, lineH, 'center');
+        c.restore();
+        return nextY;
+    }
+
+    /* Helper: razor-sharp structured member card (matches contact.html aesthetic) */
+    function drawMobileMemberCard(c, src, x, y, w, h, name, role, focusY = 0.20) {
+        const radius = 18;
+        const border = 3;
+        const footerH = clamp(Math.round(h * 0.23), 76, 104);
+        const photoH = Math.max(80, h - footerH);
+
+        // Glowing cyan-blue-purple gradient frame
+        c.save();
+        c.shadowColor = 'rgba(0, 242, 254, 0.34)';
+        c.shadowBlur = 22;
+        c.shadowOffsetY = 8;
+        const grad = c.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, PR_CYAN);
+        grad.addColorStop(0.55, PR_BLUE);
+        grad.addColorStop(1, PR_PURPLE);
+        c.fillStyle = grad;
+        roundRectPath(c, x - border, y - border, w + border * 2, h + border * 2, radius + 2);
+        c.fill();
+        c.restore();
+
+        // Clipped dark card body
+        c.save();
+        roundRectPath(c, x, y, w, h, radius);
+        c.clip();
+
+        // Top photo region
+        drawImageCover(c, src, x, y, w, photoH, 0.5, focusY);
+
+        // Subtle solid obsidian footer (zero text clash over photo)
+        c.fillStyle = '#070516';
+        c.fillRect(x, y + photoH, w, footerH + 2);
+        c.strokeStyle = 'rgba(0, 242, 254, 0.34)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(x, y + photoH + 0.5);
+        c.lineTo(x + w, y + photoH + 0.5);
+        c.stroke();
+
+        // Centered wrapped name & role
+        const nameSize = clamp(Math.round(w * 0.062), 14, 19);
+        const roleSize = clamp(Math.round(w * 0.045), 11.5, 14);
+        const upperName = String(name || '').toUpperCase();
+        c.font = `700 ${nameSize}px "Orbitron", sans-serif`;
+        const twoLine = c.measureText(upperName).width > (w - 22);
+        const nameY = twoLine ? y + photoH + footerH * 0.30 : y + photoH + footerH * 0.38;
+        const lineH = Math.round(nameSize * 1.22);
+        const afterNameY = drawGlowWrappedName(c, upperName, x + w / 2, nameY, w - 20, lineH, `700 ${nameSize}px "Orbitron", sans-serif`);
+        c.fillStyle = PR_TEXT_MUTED;
+        c.font = `500 ${roleSize}px "Inter", sans-serif`;
+        drawTrackedText(c, role, x + w / 2, Math.min(y + h - 14, afterNameY + 6), 0.7, 'center');
+
+        c.restore();
+    }
+
+    /* Helper: structured glowing photo card with optional bottom obsidian caption */
+    function drawMobilePhotoCard(c, src, x, y, w, h, caption = '', focusY = 0.34, radius = 18) {
+        drawNeonFrame(c, x, y, w, h, radius, 3);
+        c.save();
+        roundRectPath(c, x, y, w, h, radius);
+        c.clip();
+        if (caption) {
+            const capH = 44;
+            drawImageCover(c, src, x, y, w, h - capH, 0.5, focusY);
+            c.fillStyle = '#070516';
+            c.fillRect(x, y + h - capH, w, capH + 1);
+            c.strokeStyle = 'rgba(0, 242, 254, 0.28)';
+            c.lineWidth = 1;
+            c.beginPath();
+            c.moveTo(x, y + h - capH + 0.5);
+            c.lineTo(x + w, y + h - capH + 0.5);
+            c.stroke();
+            c.fillStyle = PR_CYAN_SOFT;
+            c.font = '400 26px "Caveat", cursive';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText(caption, x + w / 2, y + h - capH / 2 + 1);
+        } else {
+            drawImageCover(c, src, x, y, w, h, 0.5, focusY);
+        }
+        c.restore();
+    }
+
+    /* Helper: compact frosted glass editorial callout box */
+    function drawMobileGlassBlock(c, x, y, w, h, radius = 18) {
+        c.save();
+        roundRectPath(c, x, y, w, h, radius);
+        c.fillStyle = 'rgba(10, 7, 32, 0.72)';
+        c.fill();
+        c.strokeStyle = 'rgba(0, 242, 254, 0.28)';
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.restore();
+    }
+
+    /* Helper: clean centered section header for mobile pages */
+    function drawMobileHeader(c, cx, topY, kicker, title, script, titleSize = 44) {
+        c.fillStyle = PR_CYAN_SOFT;
+        c.font = '700 13.5px "Orbitron", sans-serif';
+        c.textBaseline = 'middle';
+        drawTrackedText(c, kicker, cx, topY + 12, 2.8, 'center');
+        drawGlowOrbitron(c, title, cx, topY + 62, `900 ${titleSize}px "Orbitron", sans-serif`, PR_CYAN, 'center');
+        drawGlowScript(c, script, cx, topY + 114, 58, PR_PINK, 'center');
+    }
+
     /* ======================================================================
-       7. 12 FULL-PAGE MULTIVERSE EDITORIAL LAYOUTS
+       7A. 12 FULL-HEIGHT DYNAMIC PORTRAIT LAYOUTS (ZERO EMPTY VOID ON PHONES)
+           Coordinate width is locked to 720, height adapts EXACTLY to W/H:
+           On 390×844 phone -> 720×1558 | On 360×740 -> 720×1480
+       ====================================================================== */
+    function renderPortraitPageContent(c, p, W, H) {
+        applyCosmicBase(c, W, H, p.id);
+
+        const scale = W / PORT_W;
+        const CH = H / scale;          // Full virtual height filling 100% of phone screen!
+        const padX = 38;
+        const innerW = PORT_W - padX * 2; // 644
+        const topY = CH > 1150 ? 104 : 84;
+        const botPad = CH > 1150 ? 140 : 114;
+        const safeH = CH - topY - botPad;
+        const gap = clamp(Math.round(safeH * 0.024), 18, 30);
+
+        // Helper mapping proportional vertical bands [0..1] across full safeH
+        const by = (f) => topY + safeH * f;
+        const bh = (f) => safeH * f;
+
+        // Full-bleed edge backdrops for special spreads
+        switch (p.layout) {
+            case 'cover':
+                drawOuterBorder(c, W, H, 'rgba(0, 242, 254, 0.28)', 10);
+                drawOuterBorder(c, W, H, 'rgba(176, 38, 255, 0.18)', 16);
+                break;
+            case 'fullbleed-moody': {
+                drawImageCover(c, p.hero, 0, 0, W, H, 0.5, p.heroFocusY);
+                const g = c.createLinearGradient(0, 0, 0, H);
+                g.addColorStop(0, 'rgba(5, 4, 20, 0.88)');
+                g.addColorStop(0.45, 'rgba(24, 11, 56, 0.42)');
+                g.addColorStop(1, 'rgba(8, 6, 30, 0.90)');
+                c.fillStyle = g;
+                c.fillRect(0, 0, W, H);
+                drawOuterBorder(c, W, H, 'rgba(0, 242, 254, 0.30)', 12);
+                break;
+            }
+            case 'dual-split-torn': {
+                drawTornPhoto(c, p.hero, 0, 0, W, H * 0.31, { bottom: true }, 61, {
+                    border: 0, focusY: p.heroFocusY, shadow: true, amp: 8
+                });
+                const tv = c.createLinearGradient(0, 0, 0, 96);
+                tv.addColorStop(0, 'rgba(5, 4, 20, 0.72)');
+                tv.addColorStop(1, 'rgba(5, 4, 20, 0)');
+                c.fillStyle = tv;
+                c.fillRect(0, 0, W, 96);
+                break;
+            }
+            case 'triptych-collage': {
+                drawImageCover(c, p.hero, 0, 0, W, H * 0.34, 0.5, 0.34);
+                const ov = c.createLinearGradient(0, H * 0.18, 0, H * 0.34);
+                ov.addColorStop(0, 'rgba(13, 8, 38, 0)');
+                ov.addColorStop(1, 'rgba(13, 8, 38, 0.96)');
+                c.fillStyle = ov;
+                c.fillRect(0, H * 0.18, W, H * 0.17);
+                break;
+            }
+            case 'closing-calendar':
+                drawOuterBorder(c, W, H, 'rgba(0, 242, 254, 0.24)', 12);
+                break;
+        }
+
+        c.save();
+        c.scale(scale, scale);
+
+        switch (p.layout) {
+
+            // ── PAGE 1: FULL-HEIGHT COVER ──────────────────────────────────
+            case 'cover': {
+                c.save();
+                c.fillStyle = 'rgba(0, 242, 254, 0.12)';
+                c.strokeStyle = 'rgba(0, 242, 254, 0.50)';
+                c.lineWidth = 1.5;
+                roundRectPath(c, 112, by(0.015), 496, 44, 22);
+                c.fill();
+                c.stroke();
+                c.restore();
+
+                c.fillStyle = PR_CYAN;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, p.kicker, 360, by(0.015) + 22, 1.8, 'center');
+
+                drawGlowOrbitron(c, p.title, 360, by(0.115), '900 72px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawGlowScript(c, p.script, 360, by(0.185), 116, PR_PINK, 'center');
+
+                const heroTop = by(0.22);
+                const heroH = bh(0.58);
+                drawMobilePhotoCard(c, p.hero, padX, heroTop, innerW, heroH, '', p.heroFocusY, 22);
+
+                drawHairlineRule(c, 176, by(0.84), 544, 'rgba(0, 242, 254, 0.50)');
+                c.fillStyle = PR_TEXT;
+                c.font = '600 16.5px "Inter", sans-serif';
+                drawTrackedText(c, p.subtitle, 360, by(0.88), 3.0, 'center');
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 28px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(p.tagline, 360, by(0.925));
+
+                c.fillStyle = 'rgba(219, 231, 255, 0.60)';
+                c.font = '600 13px "Orbitron", sans-serif';
+                drawTrackedText(c, p.edition, 360, by(0.97), 2.8, 'center');
+                break;
+            }
+
+            // ── PAGE 2: EDITORIAL INTRO (Clean 3-Band Magazine Stack) ──────
+            case 'editorial-intro': {
+                const h1 = bh(0.36);
+                drawMobilePhotoCard(c, p.hero, padX, topY, innerW, h1, '', p.heroFocusY, 20);
+
+                const cardY = topY + h1 + gap;
+                const cardH = bh(0.31);
+                drawMobileGlassBlock(c, padX, cardY, innerW, cardH, 20);
+
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13px "Orbitron", sans-serif';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 360, cardY + 38, 3.0, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 360, cardY + cardH * 0.28, '800 46px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawGlowScript(c, p.script, 360, cardY + cardH * 0.44, 64, PR_PINK, 'center');
+                drawHairlineRule(c, 260, cardY + cardH * 0.51, 460, 'rgba(0, 242, 254, 0.40)');
+                c.fillStyle = PR_TEXT;
+                c.font = '400 24px "Inter", sans-serif';
+                drawWrappedText(c, p.body, 360, cardY + cardH * 0.62, innerW - 72, 36, 'center');
+
+                const bY = cardY + cardH + gap;
+                const bH = Math.max(140, (topY + safeH) - bY);
+                drawMobilePhotoCard(c, p.polaroid, padX, bY, innerW, bH, p.polaroidCaption, 0.35, 20);
+                break;
+            }
+
+            // ── PAGE 3: CHIEF COORDINATOR SPOTLIGHT ────────────────────────
+            case 'spotlight-editorial': {
+                const archH = bh(0.38);
+                const archW = Math.min(innerW - 60, archH * 0.86);
+                const ax = (PORT_W - archW) / 2;
+                const ay = topY;
+
+                c.save();
+                c.shadowColor = 'rgba(0, 242, 254, 0.42)';
+                c.shadowBlur = 32;
+                const fg = c.createLinearGradient(ax, ay, ax + archW, ay + archH);
+                fg.addColorStop(0, PR_CYAN);
+                fg.addColorStop(0.55, PR_BLUE);
+                fg.addColorStop(1, PR_PURPLE);
+                c.fillStyle = fg;
+                c.beginPath();
+                c.moveTo(ax, ay + archW / 2);
+                c.arc(ax + archW / 2, ay + archW / 2, archW / 2, Math.PI, 0, false);
+                c.lineTo(ax + archW, ay + archH);
+                c.lineTo(ax, ay + archH);
+                c.closePath();
+                c.fill();
+                c.restore();
+
+                c.save();
+                const ix = ax + 6, iy = ay + 6, iw = archW - 12, ih = archH - 12;
+                c.beginPath();
+                c.moveTo(ix, iy + iw / 2);
+                c.arc(ix + iw / 2, iy + iw / 2, iw / 2, Math.PI, 0, false);
+                c.lineTo(ix + iw, iy + ih);
+                c.lineTo(ix, iy + ih);
+                c.closePath();
+                c.clip();
+                drawImageCover(c, p.portrait, ix, iy, iw, ih, 0.5, p.portraitFocusY);
+                c.restore();
+
+                const midY = ay + archH + gap;
+                const midH = bh(0.31);
+                drawMobileGlassBlock(c, padX, midY, innerW, midH, 20);
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13px "Orbitron", sans-serif';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 360, midY + 34, 3.0, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 360, midY + midH * 0.27, '900 46px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawGlowScript(c, p.script, 360, midY + midH * 0.42, 60, PR_PINK, 'center');
+                drawHairlineRule(c, 220, midY + midH * 0.49, 500, 'rgba(0, 242, 254, 0.45)');
+                drawGlowOrbitron(c, p.name.toUpperCase(), 360, midY + midH * 0.59, '800 25px "Orbitron", sans-serif', '#ffffff', 'center', 1.4);
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '600 13.5px "Inter", sans-serif';
+                drawTrackedText(c, p.role, 360, midY + midH * 0.68, 3.0, 'center');
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 24.5px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.quote, 360, midY + midH * 0.79, innerW - 76, 33, 'center');
+
+                const botY = midY + midH + gap;
+                const botH = Math.max(130, (topY + safeH) - botY);
+                drawMobilePhotoCard(c, p.polaroid, padX, botY, innerW, botH, p.polaroidCaption, 0.40, 20);
+                break;
+            }
+
+            // ── PAGE 4: SPONSORSHIP & TREASURY (Structured Banner + 2+1 Grid)
+            case 'trio-polaroid': {
+                drawMobileHeader(c, 360, topY, `${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]}`, p.script, 44);
+                const bannerY = topY + 148;
+                const bannerH = bh(0.20);
+                drawMobilePhotoCard(c, p.banner, padX, bannerY, innerW, bannerH, '', p.bannerFocusY, 18);
+
+                const gridY = bannerY + bannerH + gap;
+                const availH = (topY + safeH) - gridY;
+                const rowH = (availH - gap) / 2;
+                const colW = (innerW - 22) / 2;
+
+                drawMobileMemberCard(c, p.people[0].src, padX, gridY, colW, rowH, p.people[0].name, p.people[0].role);
+                drawMobileMemberCard(c, p.people[1].src, padX + colW + 22, gridY, colW, rowH, p.people[1].name, p.people[1].role);
+                // Centered bottom member card matching exact width of top row cards
+                drawMobileMemberCard(c, p.people[2].src, (PORT_W - colW * 1.18) / 2, gridY + rowH + gap, colW * 1.18, rowH, p.people[2].name, p.people[2].role);
+                break;
+            }
+
+            // ── PAGE 5: FULL-BLEED MOODY NIGHT ─────────────────────────────
+            case 'fullbleed-moody': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 14px "Orbitron", sans-serif';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 360, by(0.06), 3.6, 'center');
+
+                drawGlowOrbitron(c, p.title[0], 360, by(0.16), '900 88px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawGlowOrbitron(c, p.title[1], 360, by(0.24), '900 88px "Orbitron", sans-serif', '#ffffff', 'center');
+                drawGlowScript(c, p.script, 360, by(0.32), 98, PR_PINK, 'center');
+
+                drawHairlineRule(c, 220, by(0.37), 500, 'rgba(0, 242, 254, 0.70)');
+                c.fillStyle = 'rgba(219, 231, 255, 0.94)';
+                c.font = 'italic 400 28px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.caption, 360, by(0.42), innerW - 60, 39, 'center');
+
+                const pY = by(0.54);
+                const pH = (topY + safeH) - pY;
+                drawMobilePhotoCard(c, p.polaroid, padX, pY, innerW, pH, p.polaroidCaption, 0.35, 22);
+                break;
+            }
+
+            // ── PAGE 6: PUBLICITY (Top Full-Bleed Torn + 2 Equal Cards) ────
+            case 'dual-split-torn': {
+                const startY = Math.max(topY, CH * 0.33);
+                drawMobileHeader(c, 360, startY, `${p.numeral}  ·  ${p.kicker}`, p.title, p.script, 52);
+
+                const colW = (innerW - 22) / 2;
+                const cardsY = startY + 162;
+                const maxCardsH = (topY + safeH) - cardsY - 90;
+                const cardsH = clamp(maxCardsH, 260, 456);
+                const extraY = Math.max(0, (maxCardsH - cardsH) * 0.38);
+                drawMobileMemberCard(c, p.people[0].src, padX, cardsY + extraY, colW, cardsH, p.people[0].name, p.people[0].role);
+                drawMobileMemberCard(c, p.people[1].src, padX + colW + 22, cardsY + extraY, colW, cardsH, p.people[1].name, p.people[1].role);
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 23.5px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 360, cardsY + extraY + cardsH + 40, innerW - 60, 32, 'center');
+                break;
+            }
+
+            // ── PAGE 7: MOMENTS IN MOTION (Clean Editorial Bento Grid) ─────
+            case 'scrapbook-mosaic': {
+                drawMobileHeader(c, 360, topY, `${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]}`, p.script, 42);
+
+                const topPhotoY = topY + 148;
+                const topPhotoH = bh(0.30);
+                drawMobilePhotoCard(c, p.photoMain, padX, topPhotoY, innerW, topPhotoH, p.mainCaption, 0.34, 20);
+
+                const rowY = topPhotoY + topPhotoH + gap;
+                const rowH = Math.max(220, (topY + safeH) - rowY - 84);
+                const colW = (innerW - 22) / 2;
+                drawMobilePhotoCard(c, p.photoCutout, padX, rowY, colW, rowH, p.marginTag, 0.30, 18);
+                drawMobilePhotoCard(c, p.photoSide, padX + colW + 22, rowY, colW, rowH, p.sideCaption, 0.34, 18);
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 23px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 360, rowY + rowH + 34, innerW - 50, 31, 'center');
+                break;
+            }
+
+            // ── PAGE 8: EVENTS COORDINATORS (Exact Symmetrical 2×2 Grid) ───
+            case 'trio-editorial-strip': {
+                drawMobileHeader(c, 360, topY, `${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]}`, p.script, 44);
+
+                const gridY = topY + 154;
+                const availH = (topY + safeH) - gridY;
+                const rowH = clamp((availH - gap) / 2, 240, 480);
+                const gridTop = gridY + Math.max(0, (availH - (rowH * 2 + gap)) * 0.45);
+                const colW = (innerW - 22) / 2;
+
+                drawMobileMemberCard(c, p.people[0].src, padX, gridTop, colW, rowH, p.people[0].name, p.people[0].role);
+                drawMobileMemberCard(c, p.people[1].src, padX + colW + 22, gridTop, colW, rowH, p.people[1].name, p.people[1].role);
+                drawMobileMemberCard(c, p.people[2].src, padX, gridTop + rowH + gap, colW, rowH, p.people[2].name, p.people[2].role);
+                drawMobilePhotoCard(c, p.strip, padX + colW + 22, gridTop + rowH + gap, colW, rowH, 'events team', p.stripFocusY, 18);
+                break;
+            }
+
+            // ── PAGE 9: WORLDS UNBOUND (Full-Bleed Top + 2-Col Gallery) ────
+            case 'triptych-collage': {
+                const startY = Math.max(topY, CH * 0.36);
+                drawMobileHeader(c, 360, startY, `${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]}`, p.script, 46);
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 24px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.body, 360, startY + 166, innerW - 56, 33, 'center');
+
+                const galY = startY + 258;
+                const galH = Math.max(200, (topY + safeH) - galY);
+                const colW = (innerW - 22) / 2;
+                drawMobilePhotoCard(c, p.strip, padX, galY, colW, galH, 'startup expo', 0.42, 18);
+                drawMobilePhotoCard(c, p.polaroid, padX + colW + 22, galY, colW, galH, p.polaroidCaption, 0.34, 18);
+                break;
+            }
+
+            // ── PAGE 10: WEB, DESIGN & MEDIA (Banner + Crisp 2+1 Neon Rings)
+            case 'studio-grid': {
+                drawMobileHeader(c, 360, topY, `SECTION ${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]}`, p.script, 32);
+
+                const bannerY = topY + 144;
+                const bannerH = bh(0.24);
+                drawMobilePhotoCard(c, p.banner, padX, bannerY, innerW, bannerH, '', p.bannerFocusY, 18);
+
+                const ringZoneY = bannerY + bannerH + gap;
+                const ringZoneH = (topY + safeH) - ringZoneY - 52;
+                const r = clamp(Math.round(Math.min(innerW * 0.16, ringZoneH * 0.18)), 64, 96);
+                const row1Y = ringZoneY + r + 14;
+                const row2Y = ringZoneY + ringZoneH * 0.72;
+
+                const positions = [
+                    { cx: 198, cy: row1Y },
+                    { cx: 522, cy: row1Y },
+                    { cx: 360, cy: row2Y }
+                ];
+                p.people.forEach((person, i) => {
+                    const slot = positions[i];
+                    drawNeonRingPortrait(c, person.src, slot.cx, slot.cy, r);
+                    const ny = drawGlowWrappedName(c, person.name, slot.cx, slot.cy + r + 26, 260, 19, '700 15px "Orbitron", sans-serif');
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 12.5px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, slot.cx, ny + 5, 0.8, 'center');
+                });
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 22px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 360, topY + safeH - 28, innerW - 60, 28, 'center');
+                break;
+            }
+
+            // ── PAGE 11: HOSPITALITY & LOGISTICS (Balanced 2-Tier Grid) ────
+            case 'hospitality-collage': {
+                drawMobileHeader(c, 360, topY, `${p.numeral}  ·  ${p.kicker}`, `${p.title[0]} ${p.title[1]} ${p.title[2]}`, p.script, 36);
+
+                const colW = (innerW - 22) / 2;
+                const gY = topY + 154;
+                const gH = clamp(bh(0.28), 180, 360);
+                drawMobilePhotoCard(c, p.groupTop, padX, gY, colW, gH, 'welcoming guests', 0.34, 18);
+                drawMobilePhotoCard(c, p.groupBottom, padX + colW + 22, gY, colW, gH, 'quiet dedication', 0.34, 18);
+
+                const cY = gY + gH + gap;
+                const maxCH = (topY + safeH) - cY - 92;
+                const cH = clamp(maxCH, 260, 468);
+                const extraY = Math.max(0, (maxCH - cH) * 0.38);
+                drawMobileMemberCard(c, p.people[0].src, padX, cY + extraY, colW, cH, p.people[0].name, p.people[0].role);
+                drawMobileMemberCard(c, p.people[1].src, padX + colW + 22, cY + extraY, colW, cH, p.people[1].name, p.people[1].role);
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 22.5px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 360, cY + extraY + cH + 40, innerW - 56, 30, 'center');
+                break;
+            }
+
+            // ── PAGE 12: CLOSING SAVE-THE-DATE CALENDAR COLLAGE ────────────
+            case 'closing-calendar': {
+                const colW = (innerW - 22) / 2;
+                const pH = bh(0.22);
+                drawMobilePhotoCard(c, p.photoLeft, padX, topY, colW, pH, 'unforgettable nights', 0.42, 18);
+                drawMobilePhotoCard(c, p.photoRight, padX + colW + 22, topY, colW, pH, p.polaroidCaption, 0.44, 18);
+
+                const headY = topY + pH + gap + 8;
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                drawTrackedText(c, p.kicker, 360, headY + 12, 3.0, 'center');
+                drawGlowScript(c, p.script, 360, headY + 68, 78, PR_PINK, 'center');
+                drawGlowOrbitron(c, p.title, 360, headY + 124, '900 50px "Orbitron", sans-serif', PR_CYAN, 'center', 2.8);
+
+                const calY = headY + 162;
+                const maxCalH = (topY + safeH) - calY - 126;
+                const calH = clamp(maxCalH, 320, 470);
+                const calW = innerW - 20;
+                const calX = padX + 10;
+                const shiftY = Math.max(0, (maxCalH - calH) * 0.38);
+                const cTop = calY + shiftY;
+
+                c.save();
+                c.shadowColor = 'rgba(0, 242, 254, 0.30)';
+                c.shadowBlur = 30;
+                roundRectPath(c, calX, cTop, calW, calH, 20);
+                c.fillStyle = 'rgba(8, 6, 30, 0.90)';
+                c.fill();
+                c.strokeStyle = 'rgba(0, 242, 254, 0.48)';
+                c.lineWidth = 1.6;
+                c.stroke();
+                c.restore();
+
+                drawGlowOrbitron(c, FEST_CALENDAR_CONFIG.monthLabel.toUpperCase(), 360, cTop + 46, '700 20px "Orbitron", sans-serif', PR_CYAN, 'center', 3.4);
+                drawHairlineRule(c, calX + 40, cTop + 74, calX + calW - 40, 'rgba(0, 242, 254, 0.28)');
+
+                const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+                const gridLeft = calX + 54;
+                const gridRight = calX + calW - 54;
+                const colStep = (gridRight - gridLeft) / 6;
+
+                c.fillStyle = 'rgba(219, 231, 255, 0.62)';
+                c.font = '700 14px "Orbitron", sans-serif';
+                c.textAlign = 'center';
+                c.textBaseline = 'middle';
+                days.forEach((d, idx) => c.fillText(d, gridLeft + idx * colStep, cTop + 108));
+
+                const firstDay = new Date(FEST_CALENDAR_CONFIG.year, FEST_CALENDAR_CONFIG.monthIndex, 1).getDay();
+                const monOffset = (firstDay + 6) % 7;
+                const daysInMonth = new Date(FEST_CALENDAR_CONFIG.year, FEST_CALENDAR_CONFIG.monthIndex + 1, 0).getDate();
+                const highlightSet = new Set(FEST_CALENDAR_CONFIG.highlightDays);
+                const rowStep = clamp((calH - 160) / 4, 46, 68);
+
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const pos = monOffset + (day - 1);
+                    const row = Math.floor(pos / 7);
+                    const col = pos % 7;
+                    const dx = gridLeft + col * colStep;
+                    const dy = cTop + 154 + row * rowStep;
+
+                    if (highlightSet.has(day)) {
+                        c.save();
+                        const hg = c.createLinearGradient(dx - 20, dy - 20, dx + 20, dy + 20);
+                        hg.addColorStop(0, PR_CYAN);
+                        hg.addColorStop(0.55, PR_BLUE);
+                        hg.addColorStop(1, PR_PURPLE);
+                        c.fillStyle = hg;
+                        c.shadowColor = 'rgba(0, 242, 254, 0.80)';
+                        c.shadowBlur = 18;
+                        c.beginPath();
+                        c.arc(dx, dy, 23, 0, Math.PI * 2);
+                        c.fill();
+                        c.fillStyle = '#050414';
+                        c.font = '800 16.5px "Orbitron", sans-serif';
+                        c.fillText(String(day), dx, dy + 0.5);
+                        c.restore();
+                    } else {
+                        c.fillStyle = PR_TEXT;
+                        c.font = '500 17.5px "Inter", sans-serif';
+                        c.fillText(String(day), dx, dy + 0.5);
+                    }
+                }
+
+                const footY = cTop + calH + 38;
+                drawGlowOrbitron(c, FEST_CALENDAR_CONFIG.dateRangeText, 360, footY, '700 18px "Orbitron", sans-serif', '#ffffff', 'center', 2.8);
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 24.5px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(FEST_CALENDAR_CONFIG.tagline, 360, footY + 38);
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '600 13px "Orbitron", sans-serif';
+                drawTrackedText(c, FEST_CALENDAR_CONFIG.venueText, 360, footY + 72, 2.8, 'center');
+                break;
+            }
+        }
+
+        c.restore();
+
+        // Compact top-right folio label on mobile
+        c.save();
+        c.fillStyle = 'rgba(219, 231, 255, 0.62)';
+        c.font = '600 10px "Orbitron", sans-serif';
+        c.textBaseline = 'middle';
+        drawTrackedText(c, `${String(p.id).padStart(2, '0')} / ${TOTAL_PAGES}`, W - 18, 28, 1.8, 'right');
+        c.restore();
+    }
+
+    /* ======================================================================
+       7B. 12 FULL-PAGE MULTIVERSE EDITORIAL LAYOUTS (Landscape / Desktop)
        ====================================================================== */
     function renderPageContent(c, p, W, H) {
+        if (W / H < 1.05) {
+            renderPortraitPageContent(c, p, W, H);
+            return;
+        }
         applyCosmicBase(c, W, H, p.id);
 
         const scale = Math.min(W / ART_W, H / ART_H);

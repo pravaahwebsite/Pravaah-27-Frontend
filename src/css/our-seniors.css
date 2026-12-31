@@ -565,17 +565,54 @@ body {
    7. RESPONSIVE ADJUSTMENTS
    -------------------------------------------------------------------------- */
 @media (max-width: 720px) {
+    .album-floating-top {
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+        gap: 8px;
+    }
+
+    .floating-brand {
+        padding: 7px 12px;
+        gap: 6px;
+    }
+
+    .floating-brand-text {
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+    }
+
+    .floating-menu-btn {
+        width: 34px;
+        height: 34px;
+    }
+
+    /* Move arrows cleanly to the bottom flanking the counter so nothing covers photos/text */
     .flipbook-arrow {
+        top: auto;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        transform: none;
         width: 44px;
         height: 44px;
     }
 
     .flipbook-arrow-prev {
-        left: 10px;
+        left: max(16px, env(safe-area-inset-left));
     }
 
     .flipbook-arrow-next {
-        right: 14px;
+        right: max(18px, env(safe-area-inset-right));
+    }
+
+    .flipbook-arrow:hover:not(:disabled) {
+        transform: scale(1.06);
+    }
+
+    .flipbook-arrow:active:not(:disabled) {
+        transform: scale(0.94);
+    }
+
+    .flipbook-arrow.is-hidden {
+        transform: scale(0.84);
     }
 
     .flipbook-caption,
@@ -586,8 +623,21 @@ body {
     .album-floating-bottom-left {
         left: 50%;
         transform: translateX(-50%);
-        bottom: max(12px, env(safe-area-inset-bottom));
+        bottom: max(18px, env(safe-area-inset-bottom));
         padding: 7px 14px;
+        gap: 10px;
+    }
+
+    .flipbook-progress {
+        width: 58px;
+    }
+
+    .edge-stack-right {
+        width: 6px;
+    }
+
+    .edge-stack-bottom {
+        height: 4px;
     }
 }
 
