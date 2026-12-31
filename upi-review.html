@@ -104,12 +104,17 @@
     return element;
   }
 
-  function renderOrder({ payment, pass_type: type, participant_count: count, days }) {
+  function renderOrder({ payment, pass_type: type, participant_count: count, days, room_type: room, category }) {
     const card = add(output, "article", "");
     card.className = "review-card";
     const details = add(card, "div", "");
     add(details, "h3", `${type} · ${count} participant${count === 1 ? "" : "s"}`);
     if (days?.length) add(details, "p", days.map((day) => `Day ${day}`).join(" · "));
+    if (type === "Accommodation") {
+      const hostels = { boys: "Boys Hostel", girls: "Girls Hostel" };
+      const roomTypes = { single: "Single Room", common: "Common Room" };
+      add(details, "p", [hostels[category], roomTypes[room]].filter(Boolean).join(" · "));
+    }
     add(details, "p", `UTR ${payment.upi_utr} · Expected ${rupees.format(payment.amount)}`);
     const creditAmount = payment.verified_credit;
     const matched = creditAmount != null && Number(creditAmount) === Number(payment.amount);
@@ -135,7 +140,9 @@
         }, token);
         card.remove();
         empty.hidden = output.childElementCount > 0;
-        status.textContent = approved ? "Payment approved and passes issued." : "Payment rejected.";
+        status.textContent = approved
+          ? (type === "Accommodation" ? "Payment approved and accommodation confirmed." : "Payment approved and passes issued.")
+          : "Payment rejected.";
       } catch (error) {
         status.textContent = error.message;
         if (error.status === 409) {
@@ -148,7 +155,7 @@
       }
     }
     approve.addEventListener("click", () => {
-      if (window.confirm("Have you checked the payer against the recipient’s payment records?")) review(true);
+      if (window.confirm("Does the screenshot show both the amount paid and the 12-digit UTR? Confirm that both match the recipient's records and that you checked the payer.")) review(true);
     });
     reject.addEventListener("click", () => {
       if (window.confirm("Reject this payment submission?")) review(false);

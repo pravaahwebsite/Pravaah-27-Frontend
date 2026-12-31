@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="src/css/style.css?v=2.4">
   <link rel="stylesheet" href="src/css/pravaah-auth.css?v=11">
   <link rel="stylesheet" href="src/css/contact-menu.css?v=7">
-  <link rel="stylesheet" href="src/css/staff-dashboard-template.css?v=4">
+  <link rel="stylesheet" href="src/css/staff-dashboard-template.css?v=7">
 </head>
 <body class="subpage-body staff-dashboard-page">
 
@@ -286,9 +286,11 @@
   </section>
   <section class="wide" id="staff-stay" hidden>
     <div class="head"><h2>Accommodation</h2>
-      <select id="staff-stay-day" aria-label="Stay day">
-        <option value="">All days</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
+      <div class="head"><select id="staff-stay-day" aria-label="Stay day">
+        <option value="">All days</option><option value="0">Day 0</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option>
       </select>
+        <button type="button" data-records="accommodation" aria-haspopup="dialog">View requests</button>
+      </div>
     </div>
     <div class="stats" id="staff-stay-stats"></div>
     <div class="cards room-gauges" id="staff-stay-ring"></div><p id="staff-stay-note" class="mute"></p>
@@ -371,7 +373,7 @@
     <p class="staff-status" id="staff-transfer-status" role="status"></p>
   </dialog>
   <script defer src="src/js/glitch-nav.js?v=2"></script>
-  <script type="module" src="src/js/staff-dashboard.js?v=9"></script>
+  <script type="module" src="src/js/staff-dashboard.js?v=12"></script>
   <script type="module" src="src/js/sponsor-inquiries.js?v=1"></script>
   <script type="module" src="src/js/contact-menu.js?v=6"></script>
   <script type="module" src="src/js/staff-scanner.js"></script>

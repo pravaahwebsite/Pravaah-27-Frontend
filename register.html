@@ -15,7 +15,7 @@
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
   <link rel='stylesheet' href='src/css/pravaah-auth.css?v=11'>
   <link rel='stylesheet' href='src/css/contact-menu.css?v=7'>
-  <link rel='stylesheet' href='src/css/pass-checkout.css?v=12'>
+  <link rel='stylesheet' href='src/css/pass-checkout.css?v=14'>
 </head>
 <body class="register-fullscreen-body">
 
@@ -482,23 +482,6 @@
       </div>
       <fieldset id="checkout-upi" hidden disabled>
         <legend class="upi-sr-only">UPI payment</legend>
-        <div class="upi-payment-panel">
-          <h3><i class="fa-solid fa-credit-card" aria-hidden="true"></i> Complete Payment</h3>
-          <p class="upi-payment-summary"><span id="checkout-upi-pass"></span><strong id="checkout-upi-amount"></strong></p>
-          <div class="upi-qr-viewport">
-            <img src="assets/images/pravaah-payment-qr.png" alt="Scan this PhonePe QR to pay Kethavath Ganesh">
-          </div>
-          <p>Scan with your UPI app. Verify the recipient and pay the exact amount above.</p>
-          <div class="upi-proof-controls">
-            <p>After payment, upload your confirmation screenshot.</p>
-            <label class="upi-upload" for="checkout-proof"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> Upload Payment Screenshot</label>
-            <input class="upi-sr-only" id="checkout-proof" type="file" name="paymentProof" accept="image/png,image/jpeg" required>
-            <p id="checkout-proof-status" role="status">No file selected</p>
-            <label>12-digit UPI reference (UTR)
-              <input name="utr" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" autocomplete="off" required>
-            </label>
-          </div>
-        </div>
       </fieldset>
       <div class="checkout-review">
         <div><span class="checkout-summary-label">Order total</span><p id="checkout-total" role="status"></p></div>
@@ -552,6 +535,6 @@
     <button class="auth-action secondary" type="button" data-confirm-payment>Check payment</button>
     <a class="auth-action primary checkout-view-passes" data-view-passes href="profile.html" hidden>View my passes</a>
   </dialog>
-  <script type="module" src="src/js/pass-checkout.js?v=12"></script>
+  <script type="module" src="src/js/pass-checkout.js?v=14"></script>
 </body>
 </html>

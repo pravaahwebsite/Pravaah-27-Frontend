@@ -156,3 +156,8 @@ dialog.staff-sponsor-dialog { width: min(48rem, calc(100% - 1.5rem)); }
 .sponsor-inquiry-message { white-space: pre-wrap; margin-block: .65rem; }
 .sponsor-inquiry-actions { margin-top: .65rem; }
 .staff-sponsor-dialog .sponsor-inquiry-actions button { width: auto; }
+
+.staff-accommodation-record { overflow-wrap: anywhere; }
+.staff-accommodation-record strong { color: #eef4ff; }
+.staff-accommodation-record p { color: #abc2df; margin: .2rem 0 0; }
+

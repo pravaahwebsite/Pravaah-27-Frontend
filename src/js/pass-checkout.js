@@ -1,3 +1,4 @@
+import { mountUpiPayment } from "./upi-payment-fields.js?v=2";
 import { request, sessionKey } from "./pravaah-auth.js?v=13";
 import { showPaymentResult } from "./payment-result.js?v=2";
 
@@ -19,66 +20,7 @@ const submit = dialog.querySelector("button[type=submit]");
 const upi = dialog.querySelector("#checkout-upi");
 const layout = dialog.querySelector(".checkout-layout");
 const paymentFooter = dialog.querySelector("#checkout-payment-footer");
-const paymentProof = form.elements.paymentProof;
-const utrInput = form.elements.utr;
-const proofStatus = dialog.querySelector("#checkout-proof-status");
-let ocrLibrary;
-
-function findUtr(text) {
-  const labeled = text.match(/(?:UTR|UPI\s*(?:REF(?:ERENCE)?|TRANSACTION)\s*(?:ID|NO\.?|NUMBER)?)[\s:#-]*([0-9][0-9\s-]{10,26}[0-9])/i);
-  const digits = labeled?.[1].replace(/\D/g, "");
-  if (digits?.length === 12) return digits;
-  const candidates = [...new Set([...text.matchAll(/\b[0-9]{12}\b/g)].map(([value]) => value))];
-  return candidates.length === 1 ? candidates[0] : "";
-}
-
-function loadOcr() {
-  if (window.Tesseract) return Promise.resolve(window.Tesseract);
-  ocrLibrary ??= new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR unavailable"));
-    script.onerror = () => reject(new Error("OCR unavailable"));
-    document.head.append(script);
-  }).catch((error) => {
-    ocrLibrary = undefined;
-    throw error;
-  });
-  return ocrLibrary;
-}
-
-paymentProof.addEventListener("change", async () => {
-  const file = paymentProof.files[0];
-  if (!file) {
-    proofStatus.textContent = "No file selected";
-    return;
-  }
-  if (!["image/png", "image/jpeg"].includes(file.type) || file.size > 3 * 1024 * 1024) {
-    paymentProof.value = "";
-    proofStatus.textContent = "Choose a PNG or JPG screenshot up to 3 MB.";
-    return;
-  }
-  proofStatus.textContent = "Reading screenshot… You can also enter the UTR below.";
-  const entered = utrInput.value;
-  let worker;
-  try {
-    const ocr = await loadOcr();
-    worker = await ocr.createWorker("eng");
-    const result = await worker.recognize(file);
-    if (paymentProof.files[0] !== file) return;
-    const detected = findUtr(result.data.text);
-    if (detected && !entered && !utrInput.value) {
-      utrInput.value = detected;
-      proofStatus.textContent = "Reference found. Check it against your payment receipt.";
-    } else {
-      proofStatus.textContent = `${file.name} · Check or enter the UTR below.`;
-    }
-  } catch {
-    if (paymentProof.files[0] === file) proofStatus.textContent = `${file.name} · Enter the UTR below.`;
-  } finally {
-    if (worker) await worker.terminate().catch(() => {});
-  }
-});
+const payment = mountUpiPayment(upi, "checkout");
 
 dialog.querySelector("[data-upi-cancel]").addEventListener("click", () => {
   upi.hidden = true;
@@ -289,9 +231,7 @@ async function openCheckout(event) {
     upi.hidden = true;
     upi.disabled = true;
     layout.hidden = false;
-    form.elements.utr.value = "";
-    form.elements.paymentProof.value = "";
-    proofStatus.textContent = "No file selected";
+    payment.reset();
     paymentFooter.hidden = true;
     people.replaceChildren();
     renderDays();
@@ -337,8 +277,7 @@ form.addEventListener("submit", async (event) => {
     const policy = catalog.passes[selection.pass_type];
     const unit = policy.price ?? selection.days.reduce((sum, day) => sum + policy.prices[day], 0);
     const amount = unit * selection.participants.length;
-    dialog.querySelector("#checkout-upi-pass").textContent = selection.pass_type;
-    dialog.querySelector("#checkout-upi-amount").textContent = currency.format(amount);
+    payment.setSummary(selection.pass_type, currency.format(amount));
     paymentFooter.hidden = false;
     submit.textContent = "Confirm Payment";
     upi.scrollIntoView({ block: "nearest" });
@@ -353,18 +292,7 @@ form.addEventListener("submit", async (event) => {
   submit.disabled = true;
   status.textContent = "Preparing checkout…";
   try {
-    if (!catalog.student) {
-      const file = form.elements.paymentProof.files[0];
-      if (!file || file.size > 3 * 1024 * 1024 || !["image/png", "image/jpeg"].includes(file.type)) {
-        throw new Error("Choose a PNG or JPEG screenshot up to 3 MB.");
-      }
-      selection.upi_proof = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
-        reader.onerror = () => reject(new Error("Could not read the payment screenshot."));
-        reader.readAsDataURL(file);
-      });
-    }
+    if (!catalog.student) Object.assign(selection, await payment.receipt());
     const order = await request("/api/passes/checkout", { checkout_id: previousRequest.id, ...selection }, token);
     dialog.hidden = true;
     const state = order.status === "approved" ? (catalog.student ? "free" : "approved") : "upi_pending";

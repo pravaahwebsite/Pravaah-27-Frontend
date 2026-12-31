@@ -138,8 +138,8 @@ function showRoomGauges(groups, unclassified) {
       description.textContent = "Room information unavailable.";
     } else {
       const value = data.capacity == null ? data.assigned : `${data.assigned}/${data.capacity}`;
-      showRing(dial, gauge(data.assigned, data.capacity), value, data.capacity == null ? "assigned" : "filled");
-      description.textContent = `Day ${data.day} · ${data.requested} requests · ${data.assigned} assigned`;
+      showRing(dial, gauge(data.assigned, data.capacity), value, data.capacity == null ? "confirmed" : "filled");
+      description.textContent = `Day ${data.day} · ${data.requested} requests · ${data.assigned} confirmed`;
       if (data.capacity == null) description.textContent += " · capacity unset";
     }
     item.append(name, dial, description);
@@ -174,6 +174,32 @@ function scanText(scan) {
 function passText(match) {
   return `${match.name} · ${match.pass_type} · ${match.days.map((value) => `Day ${value}`).join(", ")} · ${match.status}`;
 }
+
+function showAccommodationRecord(row, item) {
+  row.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = item.name;
+  const stay = document.createElement("p");
+  const hostels = { boys: "Boys Hostel", girls: "Girls Hostel" };
+  const rooms = { single: "Single Room", common: "Common Room" };
+  stay.textContent = [
+    hostels[item.category],
+    rooms[item.room_type],
+    item.days.map((value) => `Day ${value}`).join(", "),
+    ({
+      approved: "Confirmed booking", pending: "Awaiting payment review",
+      reserved: "Payment slot held", expired: "Payment hold expired",
+      rejected: "Payment rejected", legacy_assigned: "Previously assigned", unpaid: "Awaiting payment",
+    })[item.status],
+    item.quoted_amount == null ? "" : formatRupees.format(item.quoted_amount),
+  ].filter(Boolean).join(" · ");
+  const contact = document.createElement("p");
+  contact.textContent = [item.email, item.phone, item.college].filter(Boolean).join(" · ");
+  row.append(title, stay, contact);
+  row.className = "staff-accommodation-record";
+
+}
+
 
 async function loadDashboard() {
   const requestId = ++latestRequest;
@@ -217,7 +243,7 @@ async function loadDashboard() {
     if (data.pass_types) showPassBreakdown(data.pass_types);
     stayPanel.hidden = data.stay_requests === undefined;
     if (!stayPanel.hidden) {
-      fillMetrics(byId("staff-stay-stats"), [["Requests", data.stay_requests], ["With a room", data.assigned_rooms], ["Waiting for a room", data.stay_requests - data.assigned_rooms]]);
+      fillMetrics(byId("staff-stay-stats"), [["Requests", data.stay_requests], ["Confirmed bookings", data.assigned_rooms], ["Awaiting confirmation", data.stay_requests - data.assigned_rooms]]);
       showRoomGauges(data.room_gauges ?? {}, data.unclassified_stays ?? 0);
     }
     eventPanel.hidden = !data.events;
@@ -292,6 +318,7 @@ async function loadRecords(offset) {
   const message = byId("staff-records-status");
   const params = new URLSearchParams({ offset });
   if (recordKind === "scans" && day.value) params.set("day", day.value);
+  if (recordKind === "accommodation" && stayDay.value) params.set("day", stayDay.value);
   recordsPrevious.disabled = recordsNext.disabled = true;
   message.textContent = "Loading records…";
   list.replaceChildren();
@@ -304,10 +331,13 @@ async function loadRecords(offset) {
     nextRecordOffset = data.next_offset;
     recordsPrevious.disabled = !offset;
     recordsNext.disabled = data.next_offset == null;
-    message.textContent = data.items.length ? `Records ${offset + 1}–${offset + data.items.length}` : "No records in this view.";
+    message.textContent = data.items.length
+      ? `Records ${offset + 1}–${offset + data.items.length}`
+      : recordKind === "accommodation" ? "No accommodation requests for this day filter." : "No records in this view.";
     for (const item of data.items) {
       const row = document.createElement("li");
-      row.textContent = recordKind === "scans" ? scanText(item) : passText(item);
+      if (recordKind === "accommodation") showAccommodationRecord(row, item);
+      else row.textContent = recordKind === "scans" ? scanText(item) : passText(item);
       list.append(row);
     }
   } catch (error) {
@@ -318,7 +348,9 @@ async function loadRecords(offset) {
 for (const button of document.querySelectorAll("[data-records]")) {
   button.addEventListener("click", () => {
     recordKind = button.dataset.records;
-    byId("staff-records-title").textContent = recordKind === "scans" ? "Gate and event logs" : "Pass records";
+    byId("staff-records-title").textContent = {
+      scans: "Gate and event logs", passes: "Pass records", accommodation: "Accommodation requests",
+    }[recordKind];
     recordsDialog.showModal();
     loadRecords(0);
   });

@@ -275,3 +275,31 @@
 .upi-payment-footer .upi-cancel { border: 1px solid #a77996; color: #ffdeec; background: #3c253c; }
 .upi-payment-footer a { color: #89f7ff; }
 .upi-payment-footer p { margin: 0; }
+#stay-payment-dialog { width: min(94vw, 48rem); }
+#stay-payment-dialog .checkout-review {
+  display: flex;
+  justify-content: center;
+  border: 0;
+  background: none;
+}
+#stay-payment-dialog .checkout-review button { width: auto; min-width: 12rem; padding-inline: 1rem; }
+
+.upi-proof-controls .upi-proof-warning {
+  box-sizing: border-box;
+  width: 100%;
+  margin: .25rem 0;
+  padding: .85rem 1rem;
+  border: 2px solid #ff7b87;
+  border-radius: .65rem;
+  background: #371720;
+  color: #fff0f2;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.upi-proof-warning > strong:first-child {
+  display: block;
+  margin-bottom: .3rem;
+  color: #ffadb5;
+  font-size: 1.05rem;
+}
