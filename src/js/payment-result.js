@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 
 const result = document.querySelector("#pass-payment-result");
 const title = result.querySelector("h2");
@@ -43,7 +43,7 @@ export async function checkPayment(orderId, token) {
 }
 
 async function checkCurrentOrder() {
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   const orderId = currentOrder;
   if (!token || !orderId) return;
   const checkId = ++operation;
@@ -66,7 +66,7 @@ result.querySelector(".auth-close").addEventListener("click", () => result.close
 const lookups = [...document.querySelectorAll("[data-check-recent-payment]")];
 for (const button of lookups) {
   button.addEventListener("click", async () => {
-    const token = sessionStorage.getItem(sessionKey);
+    const token = localStorage.getItem(sessionKey);
     if (!token) {
       document.querySelector("#pravaah-sign-in").click();
       return;

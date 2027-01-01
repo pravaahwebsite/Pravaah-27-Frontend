@@ -1,4 +1,4 @@
-import { request } from "./pravaah-auth.js?v=14";
+import { request } from "./pravaah-auth.js?v=15";
 
 const form = document.querySelector("#becomeSponsorForm");
 const fileInput = form.elements.proposalFile;

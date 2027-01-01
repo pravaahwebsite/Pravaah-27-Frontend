@@ -1,5 +1,5 @@
 import { apiBaseUrl } from "./auth-config.js";
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 
 const trigger = document.querySelector("#staff-sponsor-inquiries");
 const dialog = document.querySelector("#staff-sponsor-dialog");
@@ -30,7 +30,7 @@ function addDownload(parent, inquiry, token) {
       const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error("Could not download the proposal.");
       const blob = await response.blob();
-      if (!dialog.open || token !== sessionStorage.getItem(sessionKey)) return;
+      if (!dialog.open || token !== localStorage.getItem(sessionKey)) return;
       const extensions = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg" };
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -95,7 +95,7 @@ function renderInquiry(inquiry, token) {
 
 async function loadPage(newOffset) {
   const attempt = ++generation;
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   previous.disabled = next.disabled = true;
   results.setAttribute("aria-busy", "true");
   status.textContent = "Loading sponsor inquiries…";

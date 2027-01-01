@@ -77,7 +77,7 @@
   </div>
 </main>
 <script type="module">
-  import { request, sessionKey } from "./src/js/pravaah-auth.js?v=14";
+  import { request, sessionKey } from "./src/js/pravaah-auth.js?v=15";
   import { apiBaseUrl } from "./src/js/auth-config.js";
   const output = document.querySelector("#review-orders");
   const status = document.querySelector("#review-status");
@@ -86,7 +86,7 @@
   const loader = document.querySelector("#review-loader");
   const loaderRing = document.querySelector("#cosmic-page-loader .circular-dotted-loader-container");
   if (loaderRing) loader.append(loaderRing.cloneNode(true));
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
   const historyView = new URLSearchParams(location.search).get("view") === "history";
   const date = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });

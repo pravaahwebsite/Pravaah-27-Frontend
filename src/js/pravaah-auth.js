@@ -43,6 +43,7 @@ markup.innerHTML = `
     </div>
     <h2 id="pravaah-signout-title">Sign out</h2>
     <p id="pravaah-signout-copy">Are you sure you want to sign out?</p>
+    <p class="auth-status" id="pravaah-signout-status" role="status"></p>
     <div class="auth-signout-actions">
       <button class="auth-action secondary" type="button" data-cancel-signout autofocus>Cancel</button>
       <button class="auth-action primary" type="button" data-confirm-signout>Sign out</button>
@@ -55,6 +56,7 @@ const dialog = document.querySelector("#pravaah-auth");
 const signOutDialog = document.querySelector("#pravaah-signout");
 const cancelSignOut = signOutDialog.querySelector("[data-cancel-signout]");
 const confirmSignOut = signOutDialog.querySelector("[data-confirm-signout]");
+const signOutStatus = signOutDialog.querySelector("#pravaah-signout-status");
 const form = dialog.querySelector("form");
 const modes = [...dialog.querySelectorAll("[data-mode]")];
 const password = form.elements.password;
@@ -64,6 +66,11 @@ const google = dialog.querySelector(".auth-google");
 const signOut = dialog.querySelector(".auth-sign-out");
 const status = dialog.querySelector(".auth-status");
 export const sessionKey = "pravaah.authToken";
+const previousToken = sessionStorage.getItem(sessionKey);
+if (previousToken && !localStorage.getItem(sessionKey)) {
+  localStorage.setItem(sessionKey, previousToken);
+}
+sessionStorage.removeItem(sessionKey);
 let mode = "login";
 let pendingGoogleToken;
 let user;
@@ -199,7 +206,7 @@ function showHomeNotice() {
 }
 
 function finish(result) {
-  sessionStorage.setItem(sessionKey, result.access_token);
+  localStorage.setItem(sessionKey, result.access_token);
   user = result.user;
   notifySessionChange();
   pendingGoogleToken = undefined;
@@ -311,7 +318,16 @@ google.addEventListener("click", async () => {
 });
 
 async function endSession() {
-  sessionStorage.removeItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
+  if (token) {
+    try {
+      await request("/api/auth/logout", undefined, token, "POST");
+    } catch (error) {
+      if (error.status !== 401) throw error;
+    }
+    if (localStorage.getItem(sessionKey) === token) localStorage.removeItem(sessionKey);
+  }
+  signOutDialog.close();
   user = undefined;
   notifySessionChange();
   mode = "login";
@@ -322,26 +338,43 @@ async function endSession() {
   goHomeWithNotice("signed-out");
 }
 function openSignOutDialog() {
+  signOutStatus.textContent = "";
   signOutDialog.showModal();
   cancelSignOut.focus();
 }
 
 signOut.addEventListener("click", openSignOutDialog);
 cancelSignOut.addEventListener("click", () => signOutDialog.close());
-confirmSignOut.addEventListener("click", () => {
-  signOutDialog.close();
-  endSession();
+signOutDialog.addEventListener("cancel", (event) => {
+  if (confirmSignOut.disabled) event.preventDefault();
+});
+confirmSignOut.addEventListener("click", async () => {
+  confirmSignOut.disabled = true;
+  cancelSignOut.disabled = true;
+  signOutStatus.textContent = "Signing out…";
+  try {
+    await endSession();
+  } catch {
+    signOutStatus.textContent = "Could not sign out. Please try again.";
+  } finally {
+    confirmSignOut.disabled = false;
+    cancelSignOut.disabled = false;
+  }
 });
 
-const token = sessionStorage.getItem(sessionKey);
+window.addEventListener("storage", (event) => {
+  if (event.key === sessionKey) location.reload();
+});
+
+const token = localStorage.getItem(sessionKey);
 if (token) {
   request("/api/me", undefined, token).then((profile) => {
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
     user = profile;
     render();
   }).catch((error) => {
-    if ([401, 403].includes(error.status) && token === sessionStorage.getItem(sessionKey)) {
-      sessionStorage.removeItem(sessionKey);
+    if ([401, 403].includes(error.status) && token === localStorage.getItem(sessionKey)) {
+      localStorage.removeItem(sessionKey);
       render();
       notifySessionChange();
     }
