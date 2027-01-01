@@ -1859,46 +1859,49 @@
                 break;
             }
 
-            // PAGE 7 — EVENTS SCRAPBOOK MOSAIC
+            // PAGE 7 — EVENTS SCRAPBOOK MOSAIC (Strict non-overlapping left text column + right 3-photo mosaic)
             case 'scrapbook-mosaic': {
+                const textX = 48;
+                const textMaxW = 364;
+
                 c.fillStyle = PR_CYAN_SOFT;
                 c.font = '700 13.5px "Orbitron", sans-serif';
-                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 52, 86, 2.6, 'left');
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, textX + 2, 86, 2.4, 'left');
 
-                drawGlowOrbitron(c, p.title[0], 48, 168, '900 56px "Orbitron", sans-serif', PR_CYAN, 'left');
-                drawGlowOrbitron(c, p.title[1], 48, 232, '900 56px "Orbitron", sans-serif', PR_CYAN, 'left');
-                drawGlowScript(c, p.script, 54, 302, 58, PR_PINK, 'left');
+                drawFittedOrbitron(c, p.title[0], textX, 166, textMaxW, 52, 34, 900, PR_CYAN, 'left');
+                drawFittedOrbitron(c, p.title[1], textX, 224, textMaxW, 52, 34, 900, PR_CYAN, 'left');
+                drawGlowScript(c, p.script, textX + 4, 290, 46, PR_PINK, 'left');
 
                 c.save();
                 c.fillStyle = PR_CYAN_SOFT;
                 c.shadowColor = 'rgba(0, 242, 254, 0.6)';
                 c.shadowBlur = 14;
-                c.font = '600 56px "Caveat", cursive';
-                c.translate(58, 516);
-                c.rotate(-0.07);
+                c.font = '600 50px "Caveat", cursive';
+                c.translate(textX + 6, 496);
+                c.rotate(-0.06);
                 c.fillText(p.marginTag, 0, 0);
                 c.restore();
 
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 400 22px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.note, 56, 574, 330, 31, 'left');
+                c.font = 'italic 400 21px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, textX + 4, 554, textMaxW - 8, 30, 'left');
 
-                // Natural ratios: group6 (1.50), Fashion_show (1.43), group7 (1.50) — zero overlap
-                drawPolaroid(c, p.photoMain, 584, 300, 366, 244, -2.8, p.mainCaption, {
+                // Natural ratios: group6 (1.50), Fashion_show (1.43), group7 (1.50) — zero overlap with text or each other
+                drawPolaroid(c, p.photoMain, 640, 216, 336, 224, -2.0, p.mainCaption, {
                     pad: 10,
-                    chin: 44,
+                    chin: 42,
                     focusY: 0.34,
                     tapeAngle: 9
                 });
-                drawTornPhoto(c, p.photoCutout, 796, 42, 446, 312, { left: true, bottom: true, top: true, right: true }, 77, {
+                drawTornPhoto(c, p.photoCutout, 846, 52, 390, 273, { left: true, bottom: true, top: true, right: true }, 77, {
                     border: 5,
                     focusY: 0.36,
                     shadow: true,
                     amp: 6
                 });
-                drawPolaroid(c, p.photoSide, 924, 564, 408, 272, 2.4, p.sideCaption, {
+                drawPolaroid(c, p.photoSide, 846, 552, 396, 264, 2.0, p.sideCaption, {
                     pad: 10,
-                    chin: 44,
+                    chin: 42,
                     focusY: 0.35,
                     tapeAngle: -8
                 });
