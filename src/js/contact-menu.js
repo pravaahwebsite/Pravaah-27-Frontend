@@ -1,7 +1,8 @@
 const contactPath = 'contact.html';
 const seniorsPath = 'memories.html';
-const currentPage = location.pathname.split('/').pop();
-const onContactPage = [contactPath, seniorsPath].includes(currentPage);
+const currentPage = (location.pathname.split('/').pop() || '').toLowerCase();
+const currentPageNorm = currentPage.replace(/\.html$/, '');
+const onContactPage = ['contact', 'memories'].includes(currentPageNorm);
 
 function links() {
   const group = document.createElement('div');
@@ -12,7 +13,7 @@ function links() {
   ]) {
     const link = document.createElement('a');
     link.href = path;
-    if (currentPage === path) link.setAttribute('aria-current', 'page');
+    if (currentPageNorm === path.replace(/\.html$/, '')) link.setAttribute('aria-current', 'page');
     const label = document.createElement('span');
     label.textContent = name;
     link.append(label);
