@@ -1,5 +1,5 @@
 const contactPath = 'contact.html';
-const seniorsPath = 'our-seniors.html';
+const seniorsPath = 'memories.html';
 const currentPage = location.pathname.split('/').pop();
 const onContactPage = [contactPath, seniorsPath].includes(currentPage);
 

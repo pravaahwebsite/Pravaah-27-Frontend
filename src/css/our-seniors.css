@@ -33,19 +33,13 @@
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
 html,
-body {
+body.album-body {
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    min-height: 100vh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
     background: linear-gradient(180deg, #050414 0%, #0d0826 35%, #180b38 70%, #08061e 100%);
     font-family: var(--font-sans);
     color: var(--pr-text);
@@ -66,16 +60,17 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   1. FULL-VIEWPORT ALBUM STAGE (100vw × 100svh)
+   1. FULL-VIEWPORT ALBUM STAGE (100% × 100svh, footer scrolls cleanly below)
    -------------------------------------------------------------------------- */
 .album-viewport {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
+    position: relative;
+    width: 100%;
     height: 100vh;
     height: 100svh;
+    flex-shrink: 0;
     overflow: hidden;
     outline: none;
+    z-index: 1;
     background: linear-gradient(180deg, #050414 0%, #0d0826 35%, #180b38 70%, #08061e 100%);
 }
 
@@ -104,7 +99,7 @@ body {
    2. TACTILE COSMIC STACKED PAGE EDGES (Right / Left / Bottom borders)
    -------------------------------------------------------------------------- */
 .edge-stack {
-    position: fixed;
+    position: absolute;
     pointer-events: none;
     z-index: 6;
     transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
@@ -164,7 +159,7 @@ body {
 
 /* Edge hover cyan/violet peel affordance */
 .peel-cue {
-    position: fixed;
+    position: absolute;
     top: 0;
     bottom: 0;
     width: 84px;
@@ -189,102 +184,11 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   3. MINIMAL FLOATING TOP-LEFT BRAND & MENU PILL (Cyber Glass)
-   -------------------------------------------------------------------------- */
-.album-floating-top {
-    position: fixed;
-    top: max(16px, env(safe-area-inset-top));
-    left: max(18px, env(safe-area-inset-left));
-    z-index: 25;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.floating-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 8px 16px;
-    border-radius: 999px;
-    text-decoration: none;
-    color: var(--pr-cyan);
-    background: var(--glass-bg);
-    border: 1.5px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.floating-brand:hover {
-    transform: translateY(-2px);
-    background: var(--pr-cyan);
-    color: #050414;
-    box-shadow: 0 0 26px var(--pr-cyan-glow);
-}
-
-.floating-brand-arrow {
-    font-size: 0.95rem;
-    line-height: 1;
-}
-
-.floating-brand-text {
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    text-shadow: 0 0 12px rgba(0, 242, 254, 0.55);
-}
-
-.floating-brand:hover .floating-brand-text {
-    text-shadow: none;
-}
-
-.floating-menu-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1.5px solid var(--glass-border);
-    background: var(--glass-bg);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4.5px;
-    cursor: pointer;
-    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-}
-
-.floating-menu-btn span {
-    display: block;
-    width: 14px;
-    height: 1.6px;
-    background: var(--pr-cyan);
-    border-radius: 2px;
-    transition: background 0.25s ease;
-}
-
-.floating-menu-btn:hover {
-    transform: translateY(-2px) scale(1.06);
-    background: var(--pr-cyan);
-    box-shadow: 0 0 22px var(--pr-cyan-glow);
-}
-
-.floating-menu-btn:hover span {
-    background: #050414;
-}
-
-/* --------------------------------------------------------------------------
-   4. FLOATING LEFT & RIGHT GLOWING ARROW BUTTONS
+   3. FLOATING LEFT & RIGHT GLOWING ARROW BUTTONS
       Page 1: ONLY right (>) | Pages 2–11: BOTH | Page 12: ONLY left (<)
    -------------------------------------------------------------------------- */
 .flipbook-arrow {
-    position: fixed;
+    position: absolute;
     top: 50%;
     transform: translateY(-50%);
     z-index: 30;
@@ -363,10 +267,10 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   5. MINIMAL FLOATING COUNTER, NEON PROGRESS BAR & HINT
+   4. MINIMAL FLOATING COUNTER, NEON PROGRESS BAR & HINT
    -------------------------------------------------------------------------- */
 .album-floating-bottom-left {
-    position: fixed;
+    position: absolute;
     left: max(18px, env(safe-area-inset-left));
     bottom: max(16px, env(safe-area-inset-bottom));
     z-index: 25;
@@ -387,7 +291,7 @@ body {
     align-items: baseline;
     gap: 4px;
     font-family: var(--font-display);
-    font-size: 0.84rem;
+    font-size: 0.90rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     color: var(--pr-cyan);
@@ -427,7 +331,7 @@ body {
 }
 
 .album-floating-bottom-right {
-    position: fixed;
+    position: absolute;
     right: max(22px, env(safe-area-inset-right));
     bottom: max(18px, env(safe-area-inset-bottom));
     z-index: 24;
@@ -439,9 +343,9 @@ body {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     font-family: var(--font-display);
-    font-size: 0.58rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--pr-muted);
     transition: opacity 0.6s ease;
@@ -453,143 +357,13 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   6. SLIDE-OVER NAVIGATION DRAWER (Matching Pravaah Cyber Theme)
+   5. RESPONSIVE ADJUSTMENTS
    -------------------------------------------------------------------------- */
-.studio-drawer-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 4, 20, 0.62);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    z-index: 90;
-}
-
-.studio-drawer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: min(300px, 84vw);
-    background: linear-gradient(180deg, #07051b 0%, #100a2c 55%, #160c36 100%);
-    color: var(--pr-text);
-    border-right: 1px solid rgba(0, 242, 254, 0.28);
-    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 242, 254, 0.12);
-    z-index: 100;
-    padding: 24px 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-    transform: translateX(-100%);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.studio-drawer.is-open {
-    transform: translateX(0);
-}
-
-.studio-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: 16px;
-    border-bottom: 1px solid rgba(0, 242, 254, 0.22);
-}
-
-.drawer-brand-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.drawer-brand-mark {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.14em;
-    color: var(--pr-cyan);
-    text-shadow: 0 0 14px rgba(0, 242, 254, 0.65);
-    line-height: 1;
-}
-
-.drawer-brand-sub {
-    font-size: 0.56rem;
-    letter-spacing: 0.26em;
-    color: var(--pr-muted);
-}
-
-.studio-drawer-close {
-    width: 36px;
-    height: 36px;
-    border: 1.5px solid rgba(0, 242, 254, 0.55);
-    border-radius: 50%;
-    background: rgba(8, 6, 30, 0.8);
-    font-size: 1.35rem;
-    line-height: 1;
-    color: var(--pr-cyan);
-    cursor: pointer;
-    transition: background 0.22s ease, color 0.22s ease;
-}
-
-.studio-drawer-close:hover {
-    background: var(--pr-cyan);
-    color: #050414;
-}
-
-.studio-drawer-links {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.studio-drawer-links a {
-    text-decoration: none;
-    color: var(--pr-muted);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 12px 4px;
-    border-bottom: 1px solid rgba(219, 231, 255, 0.08);
-    transition: color 0.22s ease, padding-left 0.22s ease, text-shadow 0.22s ease;
-}
-
-.studio-drawer-links a:hover,
-.studio-drawer-links a.is-active {
-    color: var(--pr-cyan);
-    padding-left: 8px;
-    text-shadow: 0 0 14px rgba(0, 242, 254, 0.65);
-}
-
-/* --------------------------------------------------------------------------
-   7. RESPONSIVE ADJUSTMENTS
-   -------------------------------------------------------------------------- */
-@media (max-width: 720px) {
-    .album-floating-top {
-        top: max(12px, env(safe-area-inset-top));
-        left: max(12px, env(safe-area-inset-left));
-        gap: 8px;
-    }
-
-    .floating-brand {
-        padding: 7px 12px;
-        gap: 6px;
-    }
-
-    .floating-brand-text {
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-    }
-
-    .floating-menu-btn {
-        width: 34px;
-        height: 34px;
-    }
-
-    /* Move arrows cleanly to the bottom flanking the counter so nothing covers photos/text */
+@media (max-width: 900px) {
+    /* Keep arrows and counter pill clear of the fixed mobile bottom nav (58px) */
     .flipbook-arrow {
         top: auto;
-        bottom: max(14px, env(safe-area-inset-bottom));
+        bottom: calc(74px + env(safe-area-inset-bottom, 0px));
         transform: none;
         width: 44px;
         height: 44px;
@@ -623,7 +397,7 @@ body {
     .album-floating-bottom-left {
         left: 50%;
         transform: translateX(-50%);
-        bottom: max(18px, env(safe-area-inset-bottom));
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
         padding: 7px 14px;
         gap: 10px;
     }
@@ -637,7 +411,7 @@ body {
     }
 
     .edge-stack-bottom {
-        height: 4px;
+        display: none;
     }
 }
 
@@ -645,7 +419,6 @@ body {
     .flipbook-arrow,
     .flipbook-progress-fill,
     .edge-stack,
-    .studio-drawer,
     .album-floating-bottom-right {
         transition: none !important;
     }

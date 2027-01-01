@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PRAVAAH</title>
+    <meta name="description" content="Pravaah Memories &amp; Our Seniors full-page interactive 3D editorial flipbook — IIT Bhubaneswar.">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=4">
+    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=4">
+
+    <!-- Editorial & Pravaah Cyber Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;800;900&family=Pinyon+Script&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Shared Site Styles -->
+    <link rel="stylesheet" href="src/css/style.css?v=2.4">
+    <link rel="stylesheet" href="src/css/pravaah-auth.css?v=13">
+    <link rel="stylesheet" href="src/css/contact-menu.css?v=8">
+
+    <!-- Page Styles -->
+    <link rel="stylesheet" href="src/css/our-seniors.css">
+
+    <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
+</head>
+<body class="subpage-body album-body">
+
+    <!-- =========================================================
+         COSMIC NAV WHEEL (Consistent across all pages)
+         ========================================================= -->
+    <nav class="cosmic-nav-wheel" id="cosmic-nav-wheel">
+        <div class="nav-wheel-track">
+            <div class="nav-indicator-pill" id="nav-indicator-pill"></div>
+            <div class="nav-hover-pill" id="nav-hover-pill"></div>
+
+            <a href="index.html" class="nav-item">HOME</a>
+            <div class="nav-divider"></div>
+            <a href="events.html" class="nav-item">EVENTS</a>
+            <div class="nav-divider"></div>
+            <a href="register.html" class="nav-item">REGISTER</a>
+            <div class="nav-divider"></div>
+            <a href="accommodation.html" class="nav-item">ACCOMMODATION</a>
+            <div class="nav-divider"></div>
+            <a href="photo-gallery.html" class="nav-item">PHOTO GALLERY</a>
+            <div class="nav-divider"></div>
+            <a href="sponsors.html" class="nav-item">SPONSORS</a>
+            <div class="nav-divider"></div>
+            <a href="contact.html" class="nav-item">CONTACT US</a>
+            <div class="nav-divider"></div>
+            <a href="memories.html" class="nav-item active" aria-current="page">OUR SENIORS</a>
+            <div class="nav-divider"></div>
+            <a href="profile.html" class="nav-item">PROFILE</a>
+        </div>
+        <div class="nav-wheel-glow"></div>
+    </nav>
+
+    <!-- =========================================================
+         MOBILE TOP-LEFT MENU BUTTON (PHONE VIEWPORTS ONLY)
+         ========================================================= -->
+    <button type="button" class="mobile-top-menu-btn" id="mobile-menu-trigger" aria-label="Open Side Menu">
+        <div class="top-menu-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </div>
+    </button>
+
+    <!-- =========================================================
+         MOBILE BOTTOM NAVIGATION (TECHFEST-STYLE DOCK)
+         ========================================================= -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-track">
+            <a href="index.html" class="bottom-nav-item" data-nav="home">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/>
+                    </svg>
+                </div>
+                <span class="nav-label">HOME</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="events.html" class="bottom-nav-item" data-nav="events">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </div>
+                <span class="nav-label">EVENTS</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="register.html" class="bottom-nav-item" data-nav="register">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                        <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                        <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                        <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                    </svg>
+                </div>
+                <span class="nav-label">REGISTER</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="photo-gallery.html" class="bottom-nav-item" data-nav="gallery">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                </div>
+                <span class="nav-label">GALLERY</span>
+                <span class="nav-active-pip"></span>
+            </a>
+
+            <a href="profile.html" class="bottom-nav-item" data-nav="profile">
+                <div class="nav-icon-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <span class="nav-label">PROFILE</span>
+                <span class="nav-active-pip"></span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" aria-hidden="true"></div>
+
+    <aside class="mobile-side-menu" id="mobile-side-menu" aria-label="Mobile Directory Navigation" aria-hidden="true">
+        <div class="side-menu-header">
+            <div class="side-menu-brand">
+                <span class="side-brand-title">PRAVAAH '27</span>
+            </div>
+            <button type="button" class="side-menu-close-btn" id="mobile-menu-close" aria-label="Close Side Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="side-menu-body">
+            <nav class="side-menu-links">
+                <a href="index.html" class="side-menu-link" data-nav="home">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">HOME</span>
+                        <span class="side-link-desc">Main Gateway & Highlights</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="events.html" class="side-menu-link" data-nav="events">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">EVENTS</span>
+                        <span class="side-link-desc">Tech, Cult, Gaming & E-Cell</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="register.html" class="side-menu-link" data-nav="register">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">REGISTER</span>
+                        <span class="side-link-desc">Entry Passes & Hackathons</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="accommodation.html" class="side-menu-link" data-nav="accommodation">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">ACCOMMODATION</span>
+                        <span class="side-link-desc">Stay, Hostels & Travel</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="photo-gallery.html" class="side-menu-link" data-nav="gallery">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">PHOTO GALLERY</span>
+                        <span class="side-link-desc">Fest Archives & Memories</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="sponsors.html" class="side-menu-link" data-nav="sponsors">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">SPONSORS</span>
+                        <span class="side-link-desc">Multiverse Partners</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="contact.html" class="side-menu-link" data-nav="contact">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">CONTACT US</span>
+                        <span class="side-link-desc">Team Leads & Query Desk</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="memories.html" class="side-menu-link active" data-nav="seniors" aria-current="page">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">OUR SENIORS</span>
+                        <span class="side-link-desc">Former Leads & Mentors</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+
+                <a href="profile.html" class="side-menu-link" data-nav="profile">
+                    <div class="side-link-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="side-link-info">
+                        <span class="side-link-title">PROFILE</span>
+                        <span class="side-link-desc">My Passport & Badges</span>
+                    </div>
+                    <span class="side-link-chevron">›</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- FULL-PAGE INTERACTIVE 3D ALBUM VIEWPORT -->
+    <main class="album-viewport" id="flipbook-shell" aria-label="Pravaah'26 Memories Full-Page Flipbook" tabindex="0">
+
+        <!-- Full-Bleed Real-Time 3D Paper-Curl Canvas -->
+        <canvas id="flipbook-canvas" class="flipbook-canvas" role="img" aria-label="Pravaah'26 Memories interactive 3D photobook"></canvas>
+
+        <!-- Tactile Physical Book Stacked Edges Along Screen Borders -->
+        <div class="edge-stack edge-stack-left" id="edge-left" aria-hidden="true"></div>
+        <div class="edge-stack edge-stack-right" id="edge-right" aria-hidden="true"></div>
+        <div class="edge-stack edge-stack-bottom" id="edge-bottom" aria-hidden="true"></div>
+
+        <!-- Subtle Edge Hover Peel Cues -->
+        <div class="peel-cue peel-cue-left" id="peel-cue-left" aria-hidden="true"></div>
+        <div class="peel-cue peel-cue-right" id="peel-cue-right" aria-hidden="true"></div>
+
+        <!-- Floating Left Arrow Button (Hidden on Page 1) -->
+        <button
+            type="button"
+            class="flipbook-arrow flipbook-arrow-prev is-hidden"
+            id="btn-prev-page"
+            aria-label="Previous page"
+            title="Previous page (Left arrow key)"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+
+        <!-- Floating Right Arrow Button (Hidden on Page 12) -->
+        <button
+            type="button"
+            class="flipbook-arrow flipbook-arrow-next"
+            id="btn-next-page"
+            aria-label="Next page"
+            title="Next page (Right arrow key)"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+
+        <!-- Minimal Floating Counter & Progress (Bottom-Left) -->
+        <div class="album-floating-bottom-left">
+            <div class="flipbook-counter">
+                <span id="page-current">01</span>
+                <span class="counter-sep">/</span>
+                <span id="page-total">12</span>
+            </div>
+            <div class="flipbook-progress" aria-hidden="true">
+                <div class="flipbook-progress-fill" id="flipbook-progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Minimal Floating Interaction Hint (Bottom-Right) -->
+        <div class="album-floating-bottom-right" id="flipbook-hint">
+            Drag page edge to peel · ← → keys
+        </div>
+
+        <!-- Screen Reader Announcement -->
+        <div class="sr-only" id="flipbook-live" aria-live="polite" aria-atomic="true"></div>
+    </main>
+
+    <!-- Shared Full-Width Footer as on Other Pages -->
+    <footer class="pravaah-full-footer">
+        <div class="pravaah-footer-container">
+            <div class="footer-col-brand">
+                <a href="index.html" class="footer-brand-logo-link" aria-label="Pravaah 2026 Home">
+                    <img src="assets/images/pravaah_footer_logo.png" alt="PRAVAAH" class="footer-brand-logo-img">
+                </a>
+                <a href="register.html" class="footer-btn-register">Register Now</a>
+            </div>
+            <div class="footer-col-links">
+                <h4 class="footer-col-title">Explore More</h4>
+                <ul class="footer-nav-list">
+                    <li><a href="events.html">Events</a></li>
+                    <li><a href="photo-gallery.html">Gallery</a></li>
+                    <li><a href="sponsors.html">Brochure</a></li>
+                </ul>
+            </div>
+            <div class="footer-col-contact">
+                <h4 class="footer-col-title">Reach Out to Us</h4>
+                <ul class="footer-nav-list">
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+                <div class="footer-social-row">
+                    <a href="https://www.instagram.com/iitbbs.pravaah/?hl=en" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/company/pravaah-iit-bhubaneswar/posts/?feedView=all" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="LinkedIn">
+                        <i class="fa-brands fa-linkedin-in"></i>
+                    </a>
+                    <a href="https://youtube.com/@pravaahiitbbs?si=9zFAqSFCleCCECZ_" target="_blank" rel="noopener noreferrer" class="footer-social-box" aria-label="YouTube">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom-divider"></div>
+        <div class="footer-bottom-credits">
+            <span class="credits-brand">@PRAVAAH'27 IIT BHUBANESWAR</span>
+            <span class="credits-separator">|</span>
+            <span class="credits-team">MADE WITH 💜 BY WEB TEAM</span>
+        </div>
+    </footer>
+
+    <script src="src/js/glitch-nav.js?v=2"></script>
+    <!-- Standalone Full-Page 3D Flipbook Engine -->
+    <script src="src/js/our-seniors.js"></script>
+    <script type='module' src='src/js/pravaah-auth.js?v=14'></script>
+    <script type='module' src='src/js/contact-menu.js?v=6'></script>
+</body>
+</html>

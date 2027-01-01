@@ -307,7 +307,7 @@
                 if (href.includes('events')) theme = 'portals';
                 else if (href.includes('photo-gallery')) theme = 'gallery';
                 else if (href.includes('register')) theme = 'calendar';
-                else if (href.includes('accommodation') || href.includes('contact') || href.includes('our-seniors')) theme = 'team';
+                else if (href.includes('accommodation') || href.includes('contact') || href.includes('memories')) theme = 'team';
                 else if (href.includes('sponsors')) theme = 'about';
                 wheel.setAttribute('data-active-theme', theme);
             }
@@ -506,7 +506,7 @@
                     }
                 });
 
-                const subpages = ['accommodation.html', 'sponsors.html', 'contact.html', 'our-seniors.html', 'become-sponsor.html'];
+                const subpages = ['accommodation.html', 'sponsors.html', 'contact.html', 'memories.html', 'become-sponsor.html'];
                 menuTriggers.forEach(btn => {
                     if (subpages.includes(normalizedPath)) {
                         btn.classList.add('has-active-subpage');
