@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="src/css/contact-menu.css?v=8">
 
     <!-- Page Styles -->
-    <link rel="stylesheet" href="src/css/our-seniors.css?v=3">
+    <link rel="stylesheet" href="src/css/our-seniors.css?v=4">
 
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
@@ -366,9 +366,36 @@
         </div>
     </footer>
 
+    <!-- Enlarged Photo Lightbox Modal with Download -->
+    <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged memory photo" aria-hidden="true" hidden>
+        <div class="photo-lightbox-backdrop" id="photo-lightbox-backdrop"></div>
+        <div class="photo-lightbox-content">
+            <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" aria-label="Close photo preview" title="Close (Esc)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+            <div class="photo-lightbox-frame">
+                <img id="photo-lightbox-img" class="photo-lightbox-img" src="" alt="Enlarged memory photo">
+            </div>
+            <div class="photo-lightbox-bar">
+                <span class="photo-lightbox-caption" id="photo-lightbox-caption" hidden></span>
+                <a id="photo-lightbox-download" class="photo-lightbox-download" href="#" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Download</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <script src="src/js/glitch-nav.js?v=3"></script>
     <!-- Standalone Full-Page 3D Flipbook Engine -->
-    <script src="src/js/our-seniors.js?v=7"></script>
+    <script src="src/js/our-seniors.js?v=9"></script>
     <script type='module' src='src/js/pravaah-auth.js?v=14'></script>
     <script type='module' src='src/js/contact-menu.js?v=8'></script>
 </body>

@@ -234,7 +234,7 @@
     ];
 
     /* ======================================================================
-       2B. EDITABLE 2025 EDITION DATA — 5 PAGES, 12 UNIQUE PHOTOS (NO REPEATS)
+       2B. EDITABLE 2025 EDITION DATA — 5 PAGES, 11 UNIQUE PHOTOS (NO REPEATS)
            Uses cropped, color-corrected, web-optimized WebP copies in
            assets/Pravaah25/edited/ (originals untouched in assets/Pravaah25/).
        ====================================================================== */
@@ -295,14 +295,13 @@
         },
         {
             id: 5,
-            label: '1st Edition Celebration — 2025',
+            label: '1st Edition Archive — 2025',
             layout: 'closing-2025',
-            kicker: '1ST EDITION CELEBRATION',
+            kicker: '1ST EDITION ARCHIVE',
             script: 'thank you',
-            title: '2025',
+            title: 'THANK YOU, 2025',
             photoTop: { src: 'assets/Pravaah25/edited/steps-squad.webp', ratio: 1.777, label: '2025 PHOTO 10', caption: 'always smiling' },
-            photoBottom: { src: 'assets/Pravaah25/edited/cake-edition1.webp', ratio: 1.116, label: '2025 PHOTO 11', caption: '1st edition cake' },
-            body: 'From our first group picture to cutting the 1st Edition cake — thank you to everyone who made Pravaah’25 possible.',
+            body: 'Thank you to everyone who showed up and made Pravaah’25 unforgettable.',
             footerTag: 'PRAVAAH’25  ·  IIT BHUBANESWAR'
         }
     ];
@@ -357,6 +356,13 @@
     const drawerBackdrop = document.getElementById('studio-drawer-backdrop');
     const drawerClose = document.getElementById('studio-drawer-close');
 
+    const lightbox = document.getElementById('photo-lightbox');
+    const lightboxBackdrop = document.getElementById('photo-lightbox-backdrop');
+    const lightboxClose = document.getElementById('photo-lightbox-close');
+    const lightboxImg = document.getElementById('photo-lightbox-img');
+    const lightboxCaption = document.getElementById('photo-lightbox-caption');
+    const lightboxDownload = document.getElementById('photo-lightbox-download');
+
     /* ======================================================================
        5. STATE
        ====================================================================== */
@@ -377,6 +383,7 @@
 
     let dragPointerId = null;
     let dragStartX = 0;
+    let dragStartY = 0;
     let dragLastX = 0;
     let dragLastTime = 0;
     let dragVelocity = 0;
@@ -386,6 +393,8 @@
     const imageCache = new Map();
     const pageCache = new Map();
     const pageDirty = new Set();
+    const pageHitboxes = new Map();
+    let activeHitboxList = null;
 
     function cacheKey(idx, year = activeYear) {
         return `${year}:${idx}`;
@@ -455,7 +464,7 @@
         collectPageImageUrls(ACTIVE_PAGES[idx]).forEach(ensureImage);
     }
 
-    function drawImageCover(c, src, x, y, w, h, focusX = 0.5, focusY = 0.35, placeholderLabel = '') {
+    function drawImageCover(c, src, x, y, w, h, focusX = 0.5, focusY = 0.35, placeholderLabel = '', skipHitbox = false, caption = '') {
         const entry = src ? ensureImage(src) : null;
         if (entry && entry.status === 'ok' && entry.img.naturalWidth > 0) {
             const img = entry.img;
@@ -470,6 +479,19 @@
                 sy = (img.naturalHeight - sh) * focusY;
             }
             c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+
+            if (!skipHitbox && activeHitboxList && w > 12 && h > 12 && typeof c.getTransform === 'function') {
+                const m = c.getTransform();
+                const toCss = (lx, ly) => ({
+                    x: (m.a * lx + m.c * ly + m.e) / dpr,
+                    y: (m.b * lx + m.d * ly + m.f) / dpr
+                });
+                activeHitboxList.push({
+                    src,
+                    caption: caption || '',
+                    quad: [toCss(x, y), toCss(x + w, y), toCss(x + w, y + h), toCss(x, y + h)]
+                });
+            }
         } else {
             const grad = c.createLinearGradient(x, y, x + w, y + h);
             grad.addColorStop(0, '#0d0924');
@@ -542,7 +564,7 @@
         chamferPath(c, x, y, w, h, cut);
         c.clip();
         const capH = caption ? 38 : 0;
-        drawImageCover(c, src, x, y, w, h - capH, 0.5, focusY, placeholderLabel);
+        drawImageCover(c, src, x, y, w, h - capH, 0.5, focusY, placeholderLabel, false, caption);
         if (caption) {
             c.fillStyle = 'rgba(7, 5, 22, 0.94)';
             c.fillRect(x, y + h - capH, w, capH + 1);
@@ -598,7 +620,7 @@
             c.save();
             roundRectPath(c, fx, fy, slotW, slotH, 6);
             c.clip();
-            drawImageCover(c, frame.src, fx, fy, slotW, slotH, 0.5, 0.35, frame.label);
+            drawImageCover(c, frame.src, fx, fy, slotW, slotH, 0.5, 0.35, frame.label, false, frame.caption);
             c.restore();
             c.save();
             c.strokeStyle = 'rgba(139, 92, 246, 0.55)';
@@ -812,7 +834,7 @@
         c.save();
         roundRectPath(c, px, py, w, h, 8);
         c.clip();
-        drawImageCover(c, src, px, py, w, h, 0.5, focusY);
+        drawImageCover(c, src, px, py, w, h, 0.5, focusY, '', false, caption);
         c.restore();
 
         if (caption) {
@@ -1094,7 +1116,7 @@
         // Solid dark backdrop behind photo edge (only visible if cardW > fitted.w)
         c.fillStyle = '#070516';
         c.fillRect(cardX, cardY, cardW, photoH + 1);
-        drawImageCover(c, src, cardX + (cardW - fitted.w) * 0.5, cardY, fitted.w, photoH, 0.5, focusY);
+        drawImageCover(c, src, cardX + (cardW - fitted.w) * 0.5, cardY, fitted.w, photoH, 0.5, focusY, '', false, role ? `${name} — ${role}` : name);
 
         // Solid obsidian footer (zero text clash over photo)
         c.fillStyle = '#070516';
@@ -1132,7 +1154,7 @@
         c.save();
         roundRectPath(c, f.x, f.y, f.w, f.h, radius);
         c.clip();
-        drawImageCover(c, src, f.x, f.y, f.w, f.photoH, 0.5, focusY);
+        drawImageCover(c, src, f.x, f.y, f.w, f.photoH, 0.5, focusY, '', false, caption);
         if (caption) {
             c.fillStyle = '#070516';
             c.fillRect(f.x, f.y + f.photoH, f.w, capH + 1);
@@ -1202,7 +1224,7 @@
                 drawOuterBorder(c, W, H, 'rgba(176, 38, 255, 0.18)', 14);
                 break;
             case 'fullbleed-moody': {
-                drawImageCover(c, p.hero, 0, 0, W, H, 0.5, p.heroFocusY);
+                drawImageCover(c, p.hero, 0, 0, W, H, 0.5, p.heroFocusY, '', true);
                 const g = c.createLinearGradient(0, 0, 0, H);
                 g.addColorStop(0, 'rgba(5, 4, 20, 0.90)');
                 g.addColorStop(0.45, 'rgba(10, 8, 30, 0.66)');
@@ -1710,23 +1732,34 @@
 
             case 'filmstrip-2025': {
                 const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 42);
-                const bodyFont = '400 22.5px "Inter", sans-serif';
-                const bodyLines = countWrappedLines(c, p.body, innerW - 60, bodyFont);
-                const cardH = 34 + bodyLines * 32 + 24;
+                const bodyFont = 'italic 500 23px "Cormorant Garamond", serif';
+                const bodyLines = countWrappedLines(c, p.body, innerW - 56, bodyFont);
+                const cardH = 30 + bodyLines * 32 + 22;
                 const availH = Math.max(300, safeBottom - afterHead - cardH - gap * 2);
-                const slotH = Math.floor((availH - 28) / 3);
 
-                p.frames.forEach((frame, i) => {
-                    const f = fitCardRect(frame.src, padX, afterHead + gap + i * (slotH + 14), innerW, slotH, 38, frame.ratio || 1.99);
-                    drawChamferedPhoto(c, frame.src, f.x, f.y, f.w, f.h, 16, 0.35, frame.label, frame.caption);
-                });
+                const rowGap = 18;
+                const colGap = 18;
+                const colW = (innerW - colGap) / 2;
+                const heroSlotH = Math.round((availH - rowGap) * 0.60);
+                const pairSlotH = availH - rowGap - heroSlotH;
+
+                const heroFitted = fitCardRect(p.frames[2].src, padX, 0, innerW, heroSlotH, 42, p.frames[2].ratio || 2.115);
+                const pairH = Math.min(pairSlotH, Math.round(colW / 1.859) + 42);
+                const totalBlockH = heroFitted.h + rowGap + pairH;
+                const startY = afterHead + gap + Math.max(0, (availH - totalBlockH) * 0.5);
+
+                // Asymmetric 1 hero + 2 side-by-side layout (matches desktop showcase grid, 0% crop)
+                drawMobilePhotoCard(c, p.frames[2].src, padX, startY, innerW, heroFitted.h, p.frames[2].caption, 0.35, 20, p.frames[2].ratio || 2.115);
+                const pairY = startY + heroFitted.h + rowGap;
+                drawMobilePhotoCard(c, p.frames[0].src, padX, pairY, colW, pairH, p.frames[0].caption, 0.35, 18, p.frames[0].ratio || 1.989);
+                drawMobilePhotoCard(c, p.frames[1].src, padX + colW + colGap, pairY, colW, pairH, p.frames[1].caption, 0.35, 18, p.frames[1].ratio || 1.859);
 
                 const cardY = safeBottom - cardH;
                 drawMobileGlassBlock(c, padX, cardY, innerW, cardH, 20);
                 c.fillStyle = PR_TEXT;
                 c.font = bodyFont;
                 c.textBaseline = 'middle';
-                drawWrappedText(c, p.body, 360, cardY + 34, innerW - 60, 32, 'center');
+                drawWrappedText(c, p.body, 360, cardY + 30, innerW - 56, 32, 'center');
                 break;
             }
 
@@ -1777,25 +1810,29 @@
             }
 
             case 'closing-2025': {
-                const colW = (innerW - 22) / 2;
-                const photoSlotH = Math.min(310, Math.round(safeH * 0.36));
-                const pt = fitCardRect(p.photoTop.src, padX, topY + 6, colW, photoSlotH, 38, p.photoTop.ratio || 1.78);
-                const pb = fitCardRect(p.photoBottom.src, padX + colW + 22, topY + 6, colW, photoSlotH, 38, p.photoBottom.ratio || 1.12);
-                drawChamferedPhoto(c, p.photoTop.src, pt.x, pt.y, pt.w, pt.h, 16, 0.35, p.photoTop.label, p.photoTop.caption);
-                drawChamferedPhoto(c, p.photoBottom.src, pb.x, pb.y, pb.w, pb.h, 16, 0.50, p.photoBottom.label, p.photoBottom.caption);
-
-                const cardY = Math.max(pt.y + pt.h, pb.y + pb.h) + 26;
-                const cardH = Math.max(240, safeBottom - cardY - 8);
-                drawMobileGlassBlock(c, padX, cardY, innerW, cardH, 22);
                 c.textBaseline = 'middle';
-                drawFittedTrackedText(c, p.kicker, 360, cardY + 42, innerW - 40, 15, 11.5, '"Orbitron", sans-serif', 700, 2.2, 'center', PR_CYAN_SOFT);
-                drawGlowScript(c, p.script, 360, cardY + cardH * 0.34, 88, PR_PINK, 'center');
-                drawGlowOrbitron(c, p.title, 360, cardY + cardH * 0.52, '900 72px "Orbitron", sans-serif', PR_CYAN, 'center', 4.0);
-                drawHairlineRule(c, 180, cardY + cardH * 0.64, 540, 'rgba(176, 38, 255, 0.62)');
+                const kickerY = topY + 20;
+                drawFittedTrackedText(c, p.kicker, 360, kickerY, innerW - 24, 15, 11.5, '"Orbitron", sans-serif', 700, 2.4, 'center', PR_CYAN_SOFT);
+                const headY = kickerY + 52;
+                drawFittedOrbitron(c, p.title, 360, headY, innerW - 12, 54, 28, 900, PR_CYAN, 'center');
+                const ruleY = headY + 40;
+                drawHairlineRule(c, 160, ruleY, 560, 'rgba(176, 38, 255, 0.62)');
+
+                const bodyFont = 'italic 500 24.5px "Cormorant Garamond", serif';
+                const bodyLineH = 34;
+                const bodyLines = countWrappedLines(c, p.body, innerW - 56, bodyFont);
+                const botReserve = bodyLines * bodyLineH + 62;
+
+                const photoTopY = ruleY + 26;
+                const photoSlotH = Math.max(240, safeBottom - photoTopY - botReserve - 20);
+                const fitted = drawMobilePhotoCard(c, p.photoTop.src, padX, photoTopY, innerW, photoSlotH, p.photoTop.caption, 0.35, 22, p.photoTop.ratio || 1.777);
+
+                const bodyY = fitted.y + fitted.h + 36;
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 23.5px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, 360, cardY + cardH * 0.74, innerW - 76, 32, 'center');
-                drawFittedTrackedText(c, p.footerTag, 360, cardY + cardH - 32, innerW - 40, 14, 11, '"Orbitron", sans-serif', 700, 2.2, 'center', PR_CYAN_SOFT);
+                c.font = bodyFont;
+                c.textBaseline = 'middle';
+                const afterBodyY = drawWrappedText(c, p.body, 360, bodyY, innerW - 56, bodyLineH, 'center');
+                drawFittedTrackedText(c, p.footerTag, 360, Math.min(safeBottom - 16, afterBodyY + 24), innerW - 40, 14.5, 11, '"Orbitron", sans-serif', 700, 2.4, 'center', PR_CYAN_SOFT);
                 break;
             }
         }
@@ -1848,7 +1885,7 @@
                 break;
             }
             case 'fullbleed-moody': {
-                drawImageCover(c, p.hero, 0, 0, W, H, 0.5, p.heroFocusY);
+                drawImageCover(c, p.hero, 0, 0, W, H, 0.5, p.heroFocusY, '', true);
                 // Balanced dark scrim tailored for warm-lit group1.webp so photo stays visible while text pops
                 const g = c.createLinearGradient(0, 0, W, 0);
                 g.addColorStop(0, 'rgba(5, 4, 20, 0.86)');
@@ -2497,7 +2534,7 @@
             }
 
             // ==============================================================
-            // 2025 EDITION DESKTOP LAYOUTS (5 Pages, 12 Unique Photos, Exact Ratios)
+            // 2025 EDITION DESKTOP LAYOUTS (5 Pages, 11 Unique Photos, Exact Ratios)
             // ==============================================================
             case 'cover-2025': {
                 drawOuterBorder(c, ART_W, ART_H, 'rgba(176, 38, 255, 0.34)', 18);
@@ -2536,19 +2573,23 @@
 
             case 'filmstrip-2025': {
                 c.fillStyle = PR_CYAN_SOFT;
-                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.font = '700 13px "Orbitron", sans-serif';
                 c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, ART_W / 2, 54, 2.8, 'center');
-                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, ART_W / 2, 114, '900 50px "Orbitron", sans-serif', PR_CYAN, 'center', 2.0);
-                drawGlowScript(c, p.script, ART_W / 2, 168, 56, PR_PINK, 'center');
+                drawTrackedText(c, p.kicker, ART_W / 2, 26, 2.8, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, ART_W / 2, 68, '900 44px "Orbitron", sans-serif', PR_CYAN, 'center', 2.0);
+                drawGlowScript(c, p.script, ART_W / 2, 108, 48, PR_PINK, 'center');
 
-                // Inner slotW ≈ 369.3, slotH = 186 -> ratio = 1.986 (exact match to ~1.99 steps group photos)
-                drawFilmstrip(c, p.frames, 48, 226, 1184, 246);
+                // Asymmetric rounded neon showcase grid (0% crop, exact natural ratios + 42px caption bar)
+                drawMobilePhotoCard(c, p.frames[2].src, 56, 162, 676, 362, p.frames[2].caption, 0.35, 20, p.frames[2].ratio || 2.115);
 
-                drawMobileGlassBlock(c, 180, 558, 920, 128, 18);
+                drawMobileGlassBlock(c, 56, 556, 676, 174, 20);
+                drawHairlineRule(c, 92, 586, 172, 'rgba(0, 242, 254, 0.55)');
                 c.fillStyle = PR_TEXT;
                 c.font = 'italic 500 24px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, ART_W / 2, 608, 820, 34, 'center');
+                drawWrappedText(c, p.body, 92, 624, 604, 34, 'left');
+
+                drawMobilePhotoCard(c, p.frames[0].src, 768, 146, 456, 271, p.frames[0].caption, 0.35, 18, p.frames[0].ratio || 1.989);
+                drawMobilePhotoCard(c, p.frames[1].src, 768, 443, 456, 287, p.frames[1].caption, 0.35, 18, p.frames[1].ratio || 1.859);
                 break;
             }
 
@@ -2606,24 +2647,23 @@
             }
 
             case 'closing-2025': {
-                // Exact ratios: steps-squad (1.777 -> 468×263+38), cake (1.116 -> 320×287+38)
-                drawChamferedPhoto(c, p.photoTop.src, 98, 46, 468, 301, 22, 0.35, p.photoTop.label, p.photoTop.caption);
-                drawChamferedPhoto(c, p.photoBottom.src, 172, 382, 320, 325, 22, 0.50, p.photoBottom.label, p.photoBottom.caption);
-
-                drawMobileGlassBlock(c, 656, 108, 560, 554, 26);
                 c.fillStyle = PR_CYAN_SOFT;
-                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.font = '700 13px "Orbitron", sans-serif';
                 c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, 936, 186, 2.8, 'center');
-                drawGlowScript(c, p.script, 936, 286, 106, PR_PINK, 'center');
-                drawGlowOrbitron(c, p.title, 936, 392, '900 96px "Orbitron", sans-serif', PR_CYAN, 'center', 6.0);
-                drawHairlineRule(c, 770, 462, 1102, 'rgba(176, 38, 255, 0.65)');
+                drawTrackedText(c, p.kicker, ART_W / 2, 34, 2.8, 'center');
+                drawGlowOrbitron(c, p.title, ART_W / 2, 86, '900 54px "Orbitron", sans-serif', PR_CYAN, 'center', 3.2);
+                drawHairlineRule(c, 380, 122, 900, 'rgba(176, 38, 255, 0.58)');
+
+                // Enlarged centerpiece (steps-squad.webp 1.777 -> 840×473 + 42 caption = 840×515)
+                drawMobilePhotoCard(c, p.photoTop.src, 220, 144, 840, 515, p.photoTop.caption, 0.35, 22, p.photoTop.ratio || 1.777);
+
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 23.5px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, 936, 514, 444, 34, 'center');
+                c.font = 'italic 500 24px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(p.body, ART_W / 2, 690);
                 c.fillStyle = PR_CYAN_SOFT;
-                c.font = '700 13.5px "Orbitron", sans-serif';
-                drawTrackedText(c, p.footerTag, 936, 616, 2.6, 'center');
+                c.font = '700 13px "Orbitron", sans-serif';
+                drawTrackedText(c, p.footerTag, ART_W / 2, 730, 2.6, 'center');
                 break;
             }
         }
@@ -2654,7 +2694,11 @@
             const octx = off.getContext('2d');
             octx.setTransform(dpr, 0, 0, dpr, 0, 0);
             octx.clearRect(0, 0, vw, vh);
+            const list = [];
+            activeHitboxList = list;
             renderPageContent(octx, ACTIVE_PAGES[idx], vw, vh);
+            activeHitboxList = null;
+            pageHitboxes.set(key, list);
         }
 
         return off;
@@ -3146,13 +3190,125 @@
     }
 
     /* ======================================================================
-       12. EVENTS
+       12. EVENTS & PHOTO LIGHTBOX
        ====================================================================== */
+    let activeLightboxSrc = '';
+    let activeLightboxFilename = 'pravaah-memory.webp';
+
+    function pointInQuad(px, py, quad) {
+        let inside = false;
+        for (let i = 0, j = quad.length - 1; i < quad.length; j = i++) {
+            const xi = quad[i].x, yi = quad[i].y;
+            const xj = quad[j].x, yj = quad[j].y;
+            const intersect = ((yi > py) !== (yj > py))
+                && (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-6) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+
+    function hitTestPhoto(cssX, cssY) {
+        const list = pageHitboxes.get(cacheKey(currentIndex));
+        if (!list || !list.length) return null;
+        for (let i = list.length - 1; i >= 0; i--) {
+            if (pointInQuad(cssX, cssY, list[i].quad)) return list[i];
+        }
+        return null;
+    }
+
+    function makeDownloadFilename(src, caption) {
+        const cleanSrc = String(src || '').split('?')[0];
+        const base = cleanSrc.split('/').pop() || 'pravaah-memory.webp';
+        const extMatch = base.match(/(\.[a-zA-Z0-9]+)$/);
+        const ext = extMatch ? extMatch[1].toLowerCase() : '.webp';
+        if (caption) {
+            const slug = String(caption).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+            if (slug) return `pravaah-${activeYear}-${slug}${ext}`;
+        }
+        return `pravaah-${activeYear}-${base}`;
+    }
+
+    function openLightbox(src, caption = '') {
+        if (!lightbox || !lightboxImg || !src) return;
+        activeLightboxSrc = src;
+        activeLightboxFilename = makeDownloadFilename(src, caption);
+
+        lightboxImg.src = src;
+        lightboxImg.alt = caption || `Pravaah ${activeYear} memory photo`;
+        if (lightboxCaption) {
+            if (caption) {
+                lightboxCaption.textContent = caption;
+                lightboxCaption.hidden = false;
+            } else {
+                lightboxCaption.textContent = '';
+                lightboxCaption.hidden = true;
+            }
+        }
+        if (lightboxDownload) {
+            lightboxDownload.href = src;
+            lightboxDownload.setAttribute('download', activeLightboxFilename);
+        }
+
+        canvas.classList.remove('is-photo-hover');
+        lightbox.hidden = false;
+        lightbox.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => lightbox.classList.add('is-open'));
+        document.body.style.overflow = 'hidden';
+        if (lightboxClose) lightboxClose.focus({ preventScroll: true });
+    }
+
+    function closeLightbox() {
+        if (!lightbox || lightbox.hidden) return;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        activeLightboxSrc = '';
+        setTimeout(() => {
+            if (!lightbox.classList.contains('is-open')) {
+                lightbox.hidden = true;
+                if (lightboxImg) lightboxImg.src = '';
+            }
+        }, prefersReducedMotion ? 0 : 250);
+    }
+
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxBackdrop) lightboxBackdrop.addEventListener('click', closeLightbox);
+    if (lightboxDownload) {
+        lightboxDownload.addEventListener('click', async (e) => {
+            if (!activeLightboxSrc) return;
+            e.preventDefault();
+            try {
+                const res = await fetch(activeLightboxSrc);
+                if (!res.ok) throw new Error('fetch failed');
+                const blob = await res.blob();
+                const objUrl = URL.createObjectURL(blob);
+                const tmp = document.createElement('a');
+                tmp.href = objUrl;
+                tmp.download = activeLightboxFilename;
+                document.body.appendChild(tmp);
+                tmp.click();
+                tmp.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+            } catch (_) {
+                const fallback = document.createElement('a');
+                fallback.href = activeLightboxSrc;
+                fallback.download = activeLightboxFilename;
+                document.body.appendChild(fallback);
+                fallback.click();
+                fallback.remove();
+            }
+        });
+    }
+
     btnNext.addEventListener('click', goNext);
     btnPrev.addEventListener('click', goPrev);
 
     window.addEventListener('keydown', (e) => {
         if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        if (lightbox && !lightbox.hidden) {
+            if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+            return;
+        }
         if (drawer && drawer.classList.contains('is-open')) {
             if (e.key === 'Escape') closeDrawer();
             return;
@@ -3176,6 +3332,7 @@
         dragActivated = false;
         dragPointerId = e.pointerId;
         dragStartX = e.clientX;
+        dragStartY = e.clientY;
         dragLastX = e.clientX;
         dragLastTime = performance.now();
         dragVelocity = 0;
@@ -3190,7 +3347,15 @@
     });
 
     canvas.addEventListener('pointermove', (e) => {
-        if (!isDragging || e.pointerId !== dragPointerId) return;
+        if (!isDragging) {
+            if (!isAnimating && e.pointerType === 'mouse') {
+                const rect = canvas.getBoundingClientRect();
+                const hit = hitTestPhoto(e.clientX - rect.left, e.clientY - rect.top);
+                canvas.classList.toggle('is-photo-hover', !!hit);
+            }
+            return;
+        }
+        if (e.pointerId !== dragPointerId) return;
         const dx = e.clientX - dragStartX;
         const now = performance.now();
         const dt = Math.max(1, now - dragLastTime);
@@ -3206,6 +3371,7 @@
 
             dragActivated = true;
             hasInteracted = true;
+            canvas.classList.remove('is-photo-hover');
             canvas.classList.add('is-dragging');
             turnFrontIdx = dragTargetDir === 1 ? currentIndex : currentIndex - 1;
             turnUnderIdx = dragTargetDir === 1 ? currentIndex + 1 : currentIndex;
@@ -3226,10 +3392,23 @@
         renderFrame();
     });
 
+    canvas.addEventListener('pointerleave', () => {
+        canvas.classList.remove('is-photo-hover');
+    });
+
     canvas.addEventListener('pointerup', (e) => {
         if (!isDragging || e.pointerId !== dragPointerId) return;
         try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (!dragActivated) { isDragging = false; return; }
+        if (!dragActivated) {
+            isDragging = false;
+            const moved = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+            if (moved < 10) {
+                const rect = canvas.getBoundingClientRect();
+                const hit = hitTestPhoto(e.clientX - rect.left, e.clientY - rect.top);
+                if (hit) openLightbox(hit.src, hit.caption);
+            }
+            return;
+        }
         const commit = dragTargetDir === 1
             ? (turnProgress >= 0.30 || dragVelocity < -0.42)
             : (turnProgress <= 0.70 || dragVelocity > 0.42);
