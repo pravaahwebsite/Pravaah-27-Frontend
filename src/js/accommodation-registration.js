@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 import { mountUpiPayment } from "./upi-payment-fields.js?v=2";
 
 const form = document.querySelector("#accommodationBookingForm");
@@ -149,7 +149,7 @@ paymentForm.addEventListener("submit", async (event) => {
     const stay = await request("/api/accommodation/payment", {
       payment_id: activeStay.payment_id,
       ...proof,
-    }, sessionStorage.getItem(sessionKey));
+    }, localStorage.getItem(sessionKey));
     payment.reset();
     showSaved(stay);
   } catch (error) {
@@ -183,7 +183,7 @@ form.addEventListener("submit", async (event) => {
     status.textContent = "Select a hostel, room type, and at least one stay day.";
     return;
   }
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!token) {
     showSignIn();
     openSignIn();
@@ -221,7 +221,7 @@ function showSignIn() {
 }
 
 async function initialize() {
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!token) {
     showSignIn();
     return;
@@ -231,13 +231,13 @@ async function initialize() {
   status.textContent = "Checking your sign-in…";
   try {
     const account = await request("/api/me", undefined, token);
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
 
     const [stayCatalog, booking] = await Promise.all([
       request("/api/accommodation/catalog"),
       request("/api/accommodation", undefined, token),
     ]);
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
 
     catalog = stayCatalog;
     renderDays();
@@ -268,12 +268,12 @@ async function initialize() {
     form.hidden = false;
     submit.disabled = false;
   } catch (error) {
-    if ([401, 403].includes(error.status) || !sessionStorage.getItem(sessionKey)) showSignIn();
+    if ([401, 403].includes(error.status) || !localStorage.getItem(sessionKey)) showSignIn();
     else status.textContent = error.message;
   }
 }
 
 window.addEventListener("pravaah:session-changed", () => {
-  if (!sessionStorage.getItem(sessionKey)) showSignIn();
+  if (!localStorage.getItem(sessionKey)) showSignIn();
 });
 initialize();

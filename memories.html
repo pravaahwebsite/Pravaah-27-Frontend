@@ -256,28 +256,16 @@
     <!-- FULL-PAGE INTERACTIVE 3D ALBUM VIEWPORT -->
     <main class="album-viewport" id="flipbook-shell" aria-label="Pravaah Memories Full-Page Flipbook" tabindex="0">
 
-        <!-- Year Switcher Bar (2026 / 2025) -->
-        <div class="year-switcher-bar" role="tablist" aria-label="Select Memories Edition Year">
-            <button
-                type="button"
-                class="year-tab-btn is-active"
-                id="year-btn-2026"
-                data-year="2026"
-                role="tab"
-                aria-selected="true"
-            >2026</button>
-            <button
-                type="button"
-                class="year-tab-btn"
-                id="year-btn-2025"
-                data-year="2025"
-                role="tab"
-                aria-selected="false"
-            >2025</button>
+        <!-- Year Switcher Bar -->
+        <div class="memories-year-bar" role="group" aria-label="Select Memories Year">
+            <div class="memories-year-track">
+                <button type="button" class="memories-year-btn is-active" data-year="2026" aria-pressed="true">2026</button>
+                <button type="button" class="memories-year-btn" data-year="2025" aria-pressed="false">2025</button>
+            </div>
         </div>
 
         <!-- Full-Bleed Real-Time 3D Paper-Curl Canvas -->
-        <canvas id="flipbook-canvas" class="flipbook-canvas" role="img" aria-label="Pravaah'26 Memories interactive 3D photobook"></canvas>
+        <canvas id="flipbook-canvas" class="flipbook-canvas" role="img" aria-label="Pravaah Memories interactive 3D photobook"></canvas>
 
         <!-- Tactile Physical Book Stacked Edges Along Screen Borders -->
         <div class="edge-stack edge-stack-left" id="edge-left" aria-hidden="true"></div>

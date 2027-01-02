@@ -1,6 +1,6 @@
 import { mountUpiPayment } from "./upi-payment-fields.js?v=2";
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
-import { showPaymentResult } from "./payment-result.js?v=2";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
+import { showPaymentResult } from "./payment-result.js?v=3";
 
 const dialog = document.querySelector("#pass-checkout");
 const access = document.querySelector("#checkout-access");
@@ -212,7 +212,7 @@ async function openCheckout(event) {
     location.assign(target.href);
     return;
   }
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!token || token !== verifiedToken) {
     showCheckoutAccess(false);
     return;
@@ -221,7 +221,7 @@ async function openCheckout(event) {
   showLaunchStatus("");
   try {
     const options = await request("/api/passes/catalog", undefined, token);
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
     catalog = options;
     const selected = document.querySelector(".pass-tower-card.selected")?.dataset.name;
     const currentPass = requestedPass || selected || pass.value;
@@ -262,12 +262,12 @@ function showCheckoutAccess(allowed) {
 }
 
 async function initializeCheckoutAccess() {
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!token) return;
   accessStatus.textContent = "Checking your sign-in…";
   try {
     const account = await request("/api/me", undefined, token);
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
     profile = account;
     verifiedToken = token;
     showCheckoutAccess(true);
@@ -282,7 +282,7 @@ async function initializeCheckoutAccess() {
 }
 
 window.addEventListener("pravaah:session-changed", () => {
-  if (!sessionStorage.getItem(sessionKey)) showCheckoutAccess(false);
+  if (!localStorage.getItem(sessionKey)) showCheckoutAccess(false);
 });
 initializeCheckoutAccess();
 
@@ -297,7 +297,7 @@ dayList.addEventListener("change", renderEvents);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!token || token !== verifiedToken) {
     showCheckoutAccess(false);
     return;

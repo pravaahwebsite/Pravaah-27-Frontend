@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 
 const form = document.querySelector("#staff-scan-form");
 const camera = document.querySelector("#staff-camera");
@@ -103,7 +103,7 @@ form.addEventListener("submit", async (event) => {
   try {
     const body = { qr: form.elements.qr.value.trim(), day: Number(form.elements.day.value), action: form.elements.action.value };
     if (body.action === "event") body.event = eventField.value.trim();
-    const result = await request("/api/scan", body, sessionStorage.getItem(sessionKey));
+    const result = await request("/api/scan", body, localStorage.getItem(sessionKey));
     const action = { entry: "Entry recorded", exit: "Exit recorded", event: "Event attendance recorded" };
     status.textContent = result.participant_name ? `${action[body.action]} for ${result.participant_name}.` : `${action[body.action]}.`;
     form.elements.qr.value = "";

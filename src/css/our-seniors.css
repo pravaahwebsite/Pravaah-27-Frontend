@@ -184,67 +184,66 @@ body.album-body {
 }
 
 /* --------------------------------------------------------------------------
-   2B. YEAR SWITCHER BAR (2026 / 2025) — Centered cleanly below site navbar
+   2B. YEAR SWITCHER BAR (2026 / 2025)
    -------------------------------------------------------------------------- */
-.year-switcher-bar {
+.memories-year-bar {
     position: absolute;
-    top: 70px;
+    top: 74px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 32;
+    z-index: 28;
+    pointer-events: auto;
+}
+
+.memories-year-track {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 4px;
     border-radius: 999px;
-    background: rgba(8, 6, 30, 0.84);
-    border: 1.5px solid rgba(0, 242, 254, 0.44);
-    box-shadow:
-        0 0 22px rgba(0, 242, 254, 0.22),
-        0 0 34px rgba(176, 38, 255, 0.14),
-        0 8px 24px rgba(0, 0, 0, 0.52);
+    background: var(--glass-bg);
+    border: 1.5px solid rgba(0, 242, 254, 0.42);
+    box-shadow: var(--glass-shadow);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
 
-.year-tab-btn {
+.memories-year-btn {
     appearance: none;
-    -webkit-appearance: none;
     border: 1px solid transparent;
     background: transparent;
     color: var(--pr-muted);
     font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    line-height: 1;
-    padding: 8px 22px;
+    letter-spacing: 0.14em;
+    padding: 7px 20px;
     border-radius: 999px;
     cursor: pointer;
+    line-height: 1;
     transition:
-        color 0.24s ease,
-        background 0.24s ease,
-        border-color 0.24s ease,
-        box-shadow 0.24s ease,
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
         transform 0.2s ease;
 }
 
-.year-tab-btn:hover:not(.is-active) {
-    color: var(--pr-cyan);
-    background: rgba(0, 242, 254, 0.10);
-    border-color: rgba(0, 242, 254, 0.30);
+.memories-year-btn:hover {
+    color: #ffffff;
+    border-color: rgba(0, 242, 254, 0.35);
 }
 
-.year-tab-btn.is-active {
+.memories-year-btn.is-active {
     color: #050414;
-    background: linear-gradient(135deg, var(--pr-cyan) 0%, #3b9cff 55%, var(--pr-purple) 100%);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: linear-gradient(90deg, var(--pr-cyan) 0%, #4da6ff 55%, var(--pr-purple) 100%);
+    border-color: rgba(0, 242, 254, 0.8);
     box-shadow:
-        0 0 18px rgba(0, 242, 254, 0.55),
-        0 0 26px rgba(176, 38, 255, 0.28);
+        0 0 18px rgba(0, 242, 254, 0.52),
+        0 0 28px rgba(176, 38, 255, 0.28);
 }
 
-.year-tab-btn:focus-visible {
+.memories-year-btn:focus-visible {
     outline: 2px solid #ffffff;
     outline-offset: 2px;
 }
@@ -426,16 +425,14 @@ body.album-body {
    5. RESPONSIVE ADJUSTMENTS
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
-    .year-switcher-bar {
+    .memories-year-bar {
         top: calc(64px + env(safe-area-inset-top, 0px));
-        gap: 4px;
-        padding: 3px;
     }
 
-    .year-tab-btn {
+    .memories-year-btn {
         font-size: 0.70rem;
-        letter-spacing: 0.14em;
-        padding: 7px 18px;
+        letter-spacing: 0.12em;
+        padding: 6px 16px;
     }
 
     /* Keep arrows and counter pill clear of the fixed mobile bottom nav (58px) */

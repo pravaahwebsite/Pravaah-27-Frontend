@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 
 const byId = (id) => document.getElementById(id);
 const status = byId("profileStatus");
@@ -134,8 +134,8 @@ function closeModal() {
 
 async function loadProfile() {
   const load = ++currentLoad;
-  const token = sessionStorage.getItem(sessionKey);
-  const stillCurrent = () => load === currentLoad && token === sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
+  const stillCurrent = () => load === currentLoad && token === localStorage.getItem(sessionKey);
   profile = undefined;
   renderProfile();
   closeModal();
@@ -155,7 +155,7 @@ async function loadProfile() {
   if (account.status === "rejected" || orders.reason?.status === 401) {
     const error = account.reason || orders.reason;
     if ([401, 403].includes(error.status)) {
-      sessionStorage.removeItem(sessionKey);
+      localStorage.removeItem(sessionKey);
       window.dispatchEvent(new Event("pravaah:session-expired"));
       return;
     }
@@ -212,7 +212,7 @@ byId("resetAvatarBtn").addEventListener("click", () => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   if (!profile || !token) return;
   const photo = draftAvatar;
   save.disabled = true;
@@ -223,7 +223,7 @@ form.addEventListener("submit", async (event) => {
       college: byId("editInputCollege").value.trim(),
       gender: profile.gender ?? "",
     }, token, "PUT");
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
     profile = updated;
     let message = "Profile saved.";
     if (photo !== undefined) {
@@ -239,7 +239,7 @@ form.addEventListener("submit", async (event) => {
     showToast(message);
   } catch (error) {
     if (error.status === 401) {
-      sessionStorage.removeItem(sessionKey);
+      localStorage.removeItem(sessionKey);
       window.dispatchEvent(new Event("pravaah:session-expired"));
     } else showToast(error.message);
   } finally {

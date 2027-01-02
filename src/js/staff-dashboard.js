@@ -1,4 +1,4 @@
-import { request, sessionKey } from "./pravaah-auth.js?v=14";
+import { request, sessionKey } from "./pravaah-auth.js?v=15";
 
 const label = {
   user: "User", scanner: "Scanner", admin: "Admin", superadmin: "SuperAdmin", superaccount: "SuperAccount",
@@ -204,7 +204,7 @@ function showAccommodationRecord(row, item) {
 async function loadDashboard() {
   const requestId = ++latestRequest;
   const available = [roles, primary, overview, passPanel, stayPanel, eventPanel, searchPanel, scanner, scannerJump, paymentReview, paymentHistory, sponsorInquiries, recentPanel, day, badge];
-  const token = sessionStorage.getItem(sessionKey);
+  const token = localStorage.getItem(sessionKey);
   dataLoader.hidden = !token;
   dataLoader.parentElement.setAttribute("aria-busy", String(Boolean(token)));
   if (!token) {
@@ -219,7 +219,7 @@ async function loadDashboard() {
     if (day.value) params.set("day", day.value);
     if (stayDay.value) params.set("stay_day", stayDay.value);
     const data = await request(`/api/admin/dashboard?${params}`, undefined, token);
-    if (requestId !== latestRequest || token !== sessionStorage.getItem(sessionKey)) return;
+    if (requestId !== latestRequest || token !== localStorage.getItem(sessionKey)) return;
     badge.textContent = data.is_primary ? "Primary SuperAccount" : label[data.role];
     badge.hidden = false;
     byId("staff-email").textContent = data.email;
@@ -287,10 +287,10 @@ byId("staff-search-form").addEventListener("submit", async (event) => {
   message.textContent = "Searching…";
   button.disabled = true;
   try {
-    const token = sessionStorage.getItem(sessionKey);
+    const token = localStorage.getItem(sessionKey);
     const query = new URLSearchParams({ q: form.elements.query.value.trim() });
     const matches = await request(`/api/admin/participants?${query}`, undefined, token);
-    if (token !== sessionStorage.getItem(sessionKey)) return;
+    if (token !== localStorage.getItem(sessionKey)) return;
     message.textContent = matches.length ? "" : "No matching passes.";
     for (const match of matches) {
       const row = document.createElement("li");
@@ -324,7 +324,7 @@ async function loadRecords(offset) {
   list.replaceChildren();
   try {
     const data = await request(
-      `/api/admin/records/${recordKind}?${params}`, undefined, sessionStorage.getItem(sessionKey),
+      `/api/admin/records/${recordKind}?${params}`, undefined, localStorage.getItem(sessionKey),
     );
     if (id !== recordRequest || !recordsDialog.open) return;
     recordOffset = offset;
@@ -368,7 +368,7 @@ roleForm.addEventListener("submit", async (event) => {
   message.textContent = "Saving…";
   try {
     const payload = Object.fromEntries(new FormData(roleForm));
-    const result = await request("/api/admin/roles", payload, sessionStorage.getItem(sessionKey), "PUT");
+    const result = await request("/api/admin/roles", payload, localStorage.getItem(sessionKey), "PUT");
     message.textContent = `${result.email} is now ${label[result.role]}.`;
     roleForm.reset();
   } catch (error) {
@@ -390,7 +390,7 @@ transferButton.addEventListener("click", async () => {
   transferButton.disabled = true;
   try {
     const result = await request(
-      "/api/admin/roles/transfer-primary", { email: transferEmail }, sessionStorage.getItem(sessionKey),
+      "/api/admin/roles/transfer-primary", { email: transferEmail }, localStorage.getItem(sessionKey),
     );
     dialog.close();
     primaryForm.reset();
