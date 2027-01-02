@@ -234,91 +234,75 @@
     ];
 
     /* ======================================================================
-       2B. EDITABLE 2025 EDITION DATA (General Highlights — No Team Pages)
-           Replace each empty src / hero string with your 2025 photo paths
-           once ready, e.g. 'assets/images/memories2025/photo1.webp'.
+       2B. EDITABLE 2025 EDITION DATA — 5 PAGES, 12 UNIQUE PHOTOS (NO REPEATS)
+           Uses cropped, color-corrected, web-optimized WebP copies in
+           assets/Pravaah25/edited/ (originals untouched in assets/Pravaah25/).
        ====================================================================== */
     const MEMORIES_PAGES_2025 = [
         {
             id: 1,
             label: "Pravaah'25 — Cover",
             layout: 'cover-2025',
-            kicker: 'IIT BHUBANESWAR  ·  2025 EDITION',
+            kicker: 'IIT BHUBANESWAR  ·  FIRST EDITION',
             title: "PRAVAAH’25",
             script: 'Memories',
-            subtitle: 'THE EDITION  ·  THE ENERGY  ·  THE MEMORIES',
-            tagline: 'Moments from Pravaah’25',
-            hero: '',
+            subtitle: 'THE FIRST EDITION  ·  THE TEAM  ·  THE MEMORIES',
+            tagline: 'Where the Pravaah story began',
+            hero: 'assets/Pravaah25/edited/stage-all.webp',
+            heroRatio: 2.191,
             heroLabel: '2025 COVER PHOTO',
-            heroFocusY: 0.35
+            heroFocusY: 0.40
         },
         {
             id: 2,
-            label: 'Frames We Replay — 2025',
+            label: 'On the Steps — 2025',
             layout: 'filmstrip-2025',
             kicker: 'FLASHBACK  ·  2025',
-            title: ['FRAMES WE', 'STILL REPLAY'],
-            script: 'highlights in motion',
+            title: ['THE PEOPLE', 'BEHIND IT'],
+            script: 'smiles on the steps',
             frames: [
-                { src: '', label: '2025 PHOTO 01', caption: 'opening vibes' },
-                { src: '', label: '2025 PHOTO 02', caption: 'crowd energy' },
-                { src: '', label: '2025 PHOTO 03', caption: 'golden moments' }
+                { src: 'assets/Pravaah25/edited/steps-group1.webp', ratio: 1.989, label: '2025 PHOTO 01', caption: 'the first chapter' },
+                { src: 'assets/Pravaah25/edited/steps-group2.webp', ratio: 1.859, label: '2025 PHOTO 02', caption: 'growing stronger' },
+                { src: 'assets/Pravaah25/edited/steps-group3.webp', ratio: 2.115, label: '2025 PHOTO 03', caption: 'together as one' }
             ],
-            body: 'From the first cheer to the final applause, Pravaah’25 brought the entire campus together in a blur of light, music, and unforgettable memories.'
+            body: 'Before the banners went up and the halls filled out, this group came together to build the very first edition of Pravaah from scratch.'
         },
         {
             id: 3,
-            label: 'Snapshot Wall — 2025',
+            label: 'Circles & Smiles — 2025',
             layout: 'scatter-2025',
             kicker: 'ARCHIVE WALL',
-            title: ['CAPTURED', 'IN TIME'],
-            script: 'candid & unfiltered',
+            title: ['SMALL CIRCLES,', 'BIG HEART'],
+            script: 'friends along the way',
             photos: [
-                { src: '', label: '2025 PHOTO 04', caption: 'the crowd went wild', tilt: -3.2 },
-                { src: '', label: '2025 PHOTO 05', caption: 'stage lights & cheers', tilt: 2.6 },
-                { src: '', label: '2025 PHOTO 06', caption: 'campus after dusk', tilt: 2.4 },
-                { src: '', label: '2025 PHOTO 07', caption: 'one unforgettable fest', tilt: -2.8 }
+                { src: 'assets/Pravaah25/edited/circle-1.webp', ratio: 1.983, label: '2025 PHOTO 04', caption: 'all smiles together', tilt: -2.2 },
+                { src: 'assets/Pravaah25/edited/circle-2.webp', ratio: 1.048, label: '2025 PHOTO 05', caption: 'shoulders & laughter', tilt: 2.0 },
+                { src: 'assets/Pravaah25/edited/circle-3.webp', ratio: 1.033, label: '2025 PHOTO 06', caption: 'the steps crew', tilt: 1.8 },
+                { src: 'assets/Pravaah25/edited/circle-4.webp', ratio: 1.679, label: '2025 PHOTO 07', caption: 'right at the entry', tilt: -2.0 }
             ],
-            note: 'Every snapshot holds a story that still brings back the roar of the auditorium.'
+            note: 'Every group photo holds the friendships that made every long day worth it.'
         },
         {
             id: 4,
-            label: 'Lights, Sound & Soul — 2025',
+            label: 'Together — 2025',
             layout: 'chamfer-split-2025',
-            kicker: 'FEATURE REEL',
-            title: ['LIGHTS, SOUND', '& SOUL'],
-            script: 'unforgettable nights',
-            feature: { src: '', label: '2025 PHOTO 08', caption: 'main stage magic' },
-            insets: [
-                { src: '', label: '2025 PHOTO 09', caption: 'backstage smiles' },
-                { src: '', label: '2025 PHOTO 10', caption: 'electric atmosphere' }
-            ],
-            body: 'Three days when every corridor buzzed, every stage glowed, and strangers turned into lifelong friends.'
+            kicker: 'THE FIRST EDITION',
+            title: ['WHERE IT', 'ALL UNFOLDED'],
+            script: 'the full crew',
+            feature: { src: 'assets/Pravaah25/edited/team-all.webp', ratio: 2.244, label: '2025 PHOTO 08', caption: 'the entire team' },
+            inset: { src: 'assets/Pravaah25/edited/stage-crew.webp', ratio: 2.086, label: '2025 PHOTO 09', caption: 'standing proud on stage' },
+            body: 'From the porch steps to the decorated stage inside — every smile here helped bring Pravaah’s very first edition to life.'
         },
         {
             id: 5,
-            label: 'After Dark — 2025',
-            layout: 'bento-2025',
-            kicker: 'NIGHT ARCHIVE',
-            title: ['NIGHT TO', 'REMEMBER'],
-            script: 'glow & rhythm',
-            tiles: [
-                { src: '', label: '2025 PHOTO 11', caption: 'after dark' },
-                { src: '', label: '2025 PHOTO 12', caption: 'pure energy' },
-                { src: '', label: '2025 PHOTO 13', caption: 'core memories' }
-            ],
-            note: 'Neon skies, echoing songs, and memories etched deep into the campus story.'
-        },
-        {
-            id: 6,
-            label: 'Thank You — 2025',
+            label: '1st Edition Celebration — 2025',
             layout: 'closing-2025',
-            kicker: 'PRAVAAH’25 ARCHIVE',
+            kicker: '1ST EDITION CELEBRATION',
             script: 'thank you',
             title: '2025',
-            photoTop: { src: '', label: '2025 PHOTO 14', caption: 'until next time' },
-            photoBottom: { src: '', label: '2025 PHOTO 15', caption: 'forever Pravaah' },
-            body: 'Thank you to everyone who showed up, cheered loud, and made Pravaah’25 truly unforgettable.',
+            photoTop: { src: 'assets/Pravaah25/edited/steps-squad.webp', ratio: 1.777, label: '2025 PHOTO 10', caption: 'always smiling' },
+            photoBottom: { src: 'assets/Pravaah25/edited/cake-edition1.webp', ratio: 1.116, label: '2025 PHOTO 11', caption: '1st edition cake' },
+            body: 'From our first group picture to cutting the 1st Edition cake — thank you to everyone who made Pravaah’25 possible.',
             footerTag: 'PRAVAAH’25  ·  IIT BHUBANESWAR'
         }
     ];
@@ -433,7 +417,7 @@
                 page[arrKey].forEach((p) => { if (p && p.src) urls.push(p.src); });
             }
         });
-        ['feature', 'photoTop', 'photoBottom'].forEach((objKey) => {
+        ['feature', 'inset', 'photoTop', 'photoBottom'].forEach((objKey) => {
             if (page[objKey] && page[objKey].src) urls.push(page[objKey].src);
         });
         return urls;
@@ -1690,7 +1674,7 @@
                 break;
             }
 
-            // ── 2025 MOBILE PAGES (Distinct Frame Designs, No Team Pages) ──
+            // ── 2025 MOBILE PAGES (5 Pages, 12 Unique Cropped WebPs, Exact Ratios) ──
             case 'cover-2025': {
                 const pillW = Math.min(innerW - 24, 560);
                 const pillX = (PORT_W - pillW) / 2;
@@ -1709,30 +1693,32 @@
                 drawFittedOrbitron(c, p.title, 360, pillY + 104, innerW - 12, 68, 38, 900, PR_CYAN, 'center');
                 drawGlowScript(c, p.script, 360, pillY + 180, 112, PR_PINK, 'center');
 
-                const heroTop = pillY + 222;
-                const heroH = Math.min(Math.round(innerW / 1.50), Math.max(220, safeBottom - 126 - heroTop));
-                drawChamferedPhoto(c, p.hero, padX, heroTop, innerW, heroH, 26, p.heroFocusY, p.heroLabel);
+                const heroSlotTop = pillY + 228;
+                const heroSlotH = Math.max(200, safeBottom - 134 - heroSlotTop);
+                const f = fitCardRect(p.hero, padX, heroSlotTop, innerW, heroSlotH, 0, p.heroRatio || 2.24);
+                drawChamferedPhoto(c, p.hero, f.x, f.y, f.w, f.h, 24, p.heroFocusY, p.heroLabel);
 
-                const ruleY = heroTop + heroH + 34;
+                const ruleY = f.y + f.h + 38;
                 drawHairlineRule(c, 120, ruleY, 600, 'rgba(176, 38, 255, 0.62)');
-                drawFittedTrackedText(c, p.subtitle, 360, ruleY + 34, innerW - 16, 15.5, 11, '"Inter", sans-serif', 600, 1.6, 'center', PR_TEXT);
+                drawFittedTrackedText(c, p.subtitle, 360, ruleY + 34, innerW - 16, 15, 10.5, '"Inter", sans-serif', 600, 1.5, 'center', PR_TEXT);
                 c.fillStyle = PR_TEXT_MUTED;
                 c.font = 'italic 500 28px "Cormorant Garamond", serif';
                 c.textAlign = 'center';
-                c.fillText(p.tagline, 360, ruleY + 76);
+                c.fillText(p.tagline, 360, ruleY + 78);
                 break;
             }
 
             case 'filmstrip-2025': {
                 const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 42);
-                const bodyFont = '400 23px "Inter", sans-serif';
+                const bodyFont = '400 22.5px "Inter", sans-serif';
                 const bodyLines = countWrappedLines(c, p.body, innerW - 60, bodyFont);
-                const cardH = 38 + bodyLines * 34 + 26;
-                const availH = Math.max(280, safeBottom - afterHead - cardH - gap * 2);
-                const tileH = clamp(Math.round((availH - 28) / 3), 120, 220);
+                const cardH = 34 + bodyLines * 32 + 24;
+                const availH = Math.max(300, safeBottom - afterHead - cardH - gap * 2);
+                const slotH = Math.floor((availH - 28) / 3);
 
                 p.frames.forEach((frame, i) => {
-                    drawChamferedPhoto(c, frame.src, padX, afterHead + gap + i * (tileH + 14), innerW, tileH, 16, 0.35, frame.label, frame.caption);
+                    const f = fitCardRect(frame.src, padX, afterHead + gap + i * (slotH + 14), innerW, slotH, 38, frame.ratio || 1.99);
+                    drawChamferedPhoto(c, frame.src, f.x, f.y, f.w, f.h, 16, 0.35, frame.label, frame.caption);
                 });
 
                 const cardY = safeBottom - cardH;
@@ -1740,22 +1726,23 @@
                 c.fillStyle = PR_TEXT;
                 c.font = bodyFont;
                 c.textBaseline = 'middle';
-                drawWrappedText(c, p.body, 360, cardY + 38, innerW - 60, 34, 'center');
+                drawWrappedText(c, p.body, 360, cardY + 34, innerW - 60, 32, 'center');
                 break;
             }
 
             case 'scatter-2025': {
-                const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 44);
+                const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 42);
                 const noteReserve = 66;
                 const gridY = afterHead + gap;
-                const availH = Math.max(280, safeBottom - gridY - noteReserve);
+                const availH = Math.max(300, safeBottom - gridY - noteReserve);
                 const rowH = Math.floor((availH - gap) / 2);
                 const colW = (innerW - 22) / 2;
 
                 p.photos.forEach((ph, i) => {
                     const col = i % 2;
                     const row = Math.floor(i / 2);
-                    drawChamferedPhoto(c, ph.src, padX + col * (colW + 22), gridY + row * (rowH + gap), colW, rowH, 16, 0.35, ph.label, ph.caption);
+                    const f = fitCardRect(ph.src, padX + col * (colW + 22), gridY + row * (rowH + gap), colW, rowH, 38, ph.ratio || 1.4);
+                    drawChamferedPhoto(c, ph.src, f.x, f.y, f.w, f.h, 14, 0.30, ph.label, ph.caption);
                 });
 
                 c.fillStyle = PR_TEXT_MUTED;
@@ -1766,61 +1753,49 @@
             }
 
             case 'chamfer-split-2025': {
-                const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 40);
-                const bodyReserve = 82;
-                const availH = Math.max(300, safeBottom - afterHead - gap - bodyReserve);
-                const featH = Math.round(availH * 0.50);
-                const rowH = Math.max(120, availH - featH - gap);
-                const colW = (innerW - 22) / 2;
+                const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 42);
+                const bodyFont = 'italic 400 23px "Cormorant Garamond", serif';
+                const bodyLines = countWrappedLines(c, p.body, innerW - 56, bodyFont);
+                const bodyCardH = 30 + bodyLines * 32 + 22;
 
-                drawChamferedPhoto(c, p.feature.src, padX, afterHead + gap, innerW, featH, 24, 0.35, p.feature.label, p.feature.caption);
-                drawChamferedPhoto(c, p.insets[0].src, padX, afterHead + gap + featH + gap, colW, rowH, 16, 0.35, p.insets[0].label, p.insets[0].caption);
-                drawChamferedPhoto(c, p.insets[1].src, padX + colW + 22, afterHead + gap + featH + gap, colW, rowH, 16, 0.35, p.insets[1].label, p.insets[1].caption);
+                const availH = Math.max(320, safeBottom - afterHead - gap * 2 - bodyCardH);
+                const slot1H = Math.floor((availH - gap) * 0.50);
+                const slot2H = availH - gap - slot1H;
 
+                const f1 = fitCardRect(p.feature.src, padX, afterHead + gap, innerW, slot1H, 38, p.feature.ratio || 2.19);
+                drawChamferedPhoto(c, p.feature.src, f1.x, f1.y, f1.w, f1.h, 20, 0.35, p.feature.label, p.feature.caption);
+                const f2 = fitCardRect(p.inset.src, padX, afterHead + gap + slot1H + gap, innerW, slot2H, 38, p.inset.ratio || 2.09);
+                drawChamferedPhoto(c, p.inset.src, f2.x, f2.y, f2.w, f2.h, 20, 0.35, p.inset.label, p.inset.caption);
+
+                const bY = safeBottom - bodyCardH;
+                drawMobileGlassBlock(c, padX, bY, innerW, bodyCardH, 18);
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 400 22px "Cormorant Garamond", serif';
+                c.font = bodyFont;
                 c.textBaseline = 'middle';
-                drawWrappedText(c, p.body, 360, safeBottom - 36, innerW - 44, 30, 'center');
-                break;
-            }
-
-            case 'bento-2025': {
-                const afterHead = drawMobileHeader(c, 360, topY, innerW - 12, p.kicker, `${p.title[0]} ${p.title[1]}`, p.script, 44);
-                const noteReserve = 66;
-                const availH = Math.max(280, safeBottom - afterHead - gap - noteReserve);
-                const topH = Math.round(availH * 0.52);
-                const botH = Math.max(120, availH - topH - gap);
-                const colW = (innerW - 22) / 2;
-
-                drawChamferedPhoto(c, p.tiles[0].src, padX, afterHead + gap, innerW, topH, 22, 0.35, p.tiles[0].label, p.tiles[0].caption);
-                drawChamferedPhoto(c, p.tiles[1].src, padX, afterHead + gap + topH + gap, colW, botH, 16, 0.35, p.tiles[1].label, p.tiles[1].caption);
-                drawChamferedPhoto(c, p.tiles[2].src, padX + colW + 22, afterHead + gap + topH + gap, colW, botH, 16, 0.35, p.tiles[2].label, p.tiles[2].caption);
-
-                c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 400 22px "Cormorant Garamond", serif';
-                c.textBaseline = 'middle';
-                drawWrappedText(c, p.note, 360, safeBottom - 26, innerW - 44, 30, 'center');
+                drawWrappedText(c, p.body, 360, bY + 30, innerW - 56, 32, 'center');
                 break;
             }
 
             case 'closing-2025': {
                 const colW = (innerW - 22) / 2;
-                const photoH = Math.min(Math.round(colW / 1.35) + 38, Math.round(safeH * 0.28));
-                drawChamferedPhoto(c, p.photoTop.src, padX, topY + 8, colW, photoH, 18, 0.35, p.photoTop.label, p.photoTop.caption);
-                drawChamferedPhoto(c, p.photoBottom.src, padX + colW + 22, topY + 8, colW, photoH, 18, 0.35, p.photoBottom.label, p.photoBottom.caption);
+                const photoSlotH = Math.min(310, Math.round(safeH * 0.36));
+                const pt = fitCardRect(p.photoTop.src, padX, topY + 6, colW, photoSlotH, 38, p.photoTop.ratio || 1.78);
+                const pb = fitCardRect(p.photoBottom.src, padX + colW + 22, topY + 6, colW, photoSlotH, 38, p.photoBottom.ratio || 1.12);
+                drawChamferedPhoto(c, p.photoTop.src, pt.x, pt.y, pt.w, pt.h, 16, 0.35, p.photoTop.label, p.photoTop.caption);
+                drawChamferedPhoto(c, p.photoBottom.src, pb.x, pb.y, pb.w, pb.h, 16, 0.50, p.photoBottom.label, p.photoBottom.caption);
 
-                const cardY = topY + photoH + 34;
-                const cardH = Math.max(240, safeBottom - cardY - 12);
+                const cardY = Math.max(pt.y + pt.h, pb.y + pb.h) + 26;
+                const cardH = Math.max(240, safeBottom - cardY - 8);
                 drawMobileGlassBlock(c, padX, cardY, innerW, cardH, 22);
                 c.textBaseline = 'middle';
-                drawFittedTrackedText(c, p.kicker, 360, cardY + 42, innerW - 40, 15, 11.5, '"Orbitron", sans-serif', 700, 2.4, 'center', PR_CYAN_SOFT);
+                drawFittedTrackedText(c, p.kicker, 360, cardY + 42, innerW - 40, 15, 11.5, '"Orbitron", sans-serif', 700, 2.2, 'center', PR_CYAN_SOFT);
                 drawGlowScript(c, p.script, 360, cardY + cardH * 0.34, 88, PR_PINK, 'center');
-                drawGlowOrbitron(c, p.title, 360, cardY + cardH * 0.54, '900 74px "Orbitron", sans-serif', PR_CYAN, 'center', 4.0);
-                drawHairlineRule(c, 180, cardY + cardH * 0.66, 540, 'rgba(176, 38, 255, 0.62)');
+                drawGlowOrbitron(c, p.title, 360, cardY + cardH * 0.52, '900 72px "Orbitron", sans-serif', PR_CYAN, 'center', 4.0);
+                drawHairlineRule(c, 180, cardY + cardH * 0.64, 540, 'rgba(176, 38, 255, 0.62)');
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 24px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, 360, cardY + cardH * 0.76, innerW - 84, 34, 'center');
-                drawFittedTrackedText(c, p.footerTag, 360, cardY + cardH - 34, innerW - 40, 14, 11, '"Orbitron", sans-serif', 700, 2.2, 'center', PR_CYAN_SOFT);
+                c.font = 'italic 500 23.5px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.body, 360, cardY + cardH * 0.74, innerW - 76, 32, 'center');
+                drawFittedTrackedText(c, p.footerTag, 360, cardY + cardH - 32, innerW - 40, 14, 11, '"Orbitron", sans-serif', 700, 2.2, 'center', PR_CYAN_SOFT);
                 break;
             }
         }
@@ -2522,18 +2497,17 @@
             }
 
             // ==============================================================
-            // 2025 EDITION DESKTOP LAYOUTS (Distinct Frame Designs, No Teams)
+            // 2025 EDITION DESKTOP LAYOUTS (5 Pages, 12 Unique Photos, Exact Ratios)
             // ==============================================================
             case 'cover-2025': {
                 drawOuterBorder(c, ART_W, ART_H, 'rgba(176, 38, 255, 0.34)', 18);
                 drawOuterBorder(c, ART_W, ART_H, 'rgba(0, 242, 254, 0.22)', 26);
 
-                // Centered editorial magazine cover with wide chamfered hero frame
                 c.save();
                 c.fillStyle = 'rgba(176, 38, 255, 0.14)';
                 c.strokeStyle = 'rgba(176, 38, 255, 0.56)';
                 c.lineWidth = 1.4;
-                roundRectPath(c, ART_W / 2 - 224, 48, 448, 36, 18);
+                roundRectPath(c, ART_W / 2 - 224, 46, 448, 36, 18);
                 c.fill();
                 c.stroke();
                 c.restore();
@@ -2541,17 +2515,18 @@
                 c.fillStyle = '#e4b7ff';
                 c.font = '700 12.5px "Orbitron", sans-serif';
                 c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, ART_W / 2, 66, 2.4, 'center');
+                drawTrackedText(c, p.kicker, ART_W / 2, 64, 2.4, 'center');
 
-                drawGlowOrbitron(c, p.title, ART_W / 2, 146, '900 66px "Orbitron", sans-serif', PR_CYAN, 'center', 3.0);
-                drawGlowScript(c, p.script, ART_W / 2, 212, 92, PR_PINK, 'center');
+                drawGlowOrbitron(c, p.title, ART_W / 2, 140, '900 66px "Orbitron", sans-serif', PR_CYAN, 'center', 3.0);
+                drawGlowScript(c, p.script, ART_W / 2, 206, 92, PR_PINK, 'center');
 
-                drawChamferedPhoto(c, p.hero, 340, 256, 600, 360, 28, p.heroFocusY, p.heroLabel);
+                // Exact 2.191 ratio matching stage-all.webp (1400×639)
+                drawChamferedPhoto(c, p.hero, 230, 252, 820, 374, 28, p.heroFocusY, p.heroLabel);
 
-                drawHairlineRule(c, 360, 646, 920, 'rgba(176, 38, 255, 0.62)');
+                drawHairlineRule(c, 320, 646, 960, 'rgba(176, 38, 255, 0.62)');
                 c.fillStyle = PR_TEXT;
                 c.font = '600 13.5px "Inter", sans-serif';
-                drawTrackedText(c, p.subtitle, ART_W / 2, 678, 2.8, 'center');
+                drawTrackedText(c, p.subtitle, ART_W / 2, 678, 2.6, 'center');
                 c.fillStyle = PR_TEXT_MUTED;
                 c.font = 'italic 500 26px "Cormorant Garamond", serif';
                 c.textAlign = 'center';
@@ -2567,12 +2542,13 @@
                 drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, ART_W / 2, 114, '900 50px "Orbitron", sans-serif', PR_CYAN, 'center', 2.0);
                 drawGlowScript(c, p.script, ART_W / 2, 168, 56, PR_PINK, 'center');
 
-                drawFilmstrip(c, p.frames, 64, 214, 1152, 316);
+                // Inner slotW ≈ 369.3, slotH = 186 -> ratio = 1.986 (exact match to ~1.99 steps group photos)
+                drawFilmstrip(c, p.frames, 48, 226, 1184, 246);
 
-                drawMobileGlassBlock(c, 180, 594, 920, 118, 18);
+                drawMobileGlassBlock(c, 180, 558, 920, 128, 18);
                 c.fillStyle = PR_TEXT;
                 c.font = 'italic 500 24px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, ART_W / 2, 642, 820, 34, 'center');
+                drawWrappedText(c, p.body, ART_W / 2, 608, 820, 34, 'center');
                 break;
             }
 
@@ -2580,29 +2556,30 @@
                 c.fillStyle = PR_CYAN_SOFT;
                 c.font = '700 13.5px "Orbitron", sans-serif';
                 c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, 56, 62, 2.8, 'left');
-                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 52, 122, '900 50px "Orbitron", sans-serif', PR_CYAN, 'left');
-                drawGlowScript(c, p.script, 1228, 122, 58, PR_PINK, 'right');
+                drawTrackedText(c, p.kicker, 56, 56, 2.8, 'left');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 52, 114, '900 46px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowScript(c, p.script, 1228, 114, 56, PR_PINK, 'right');
 
+                // Each card sized to its own exact cropped photo ratio (+38px caption chin)
                 const spots = [
-                    { cx: 340, cy: 310, w: 300, h: 196 },
-                    { cx: 920, cy: 298, w: 300, h: 196 },
-                    { cx: 380, cy: 560, w: 300, h: 196 },
-                    { cx: 900, cy: 552, w: 300, h: 196 }
+                    { cx: 316, cy: 278, w: 400, h: 240, fy: 0.30 }, // circle-1 (1.983)
+                    { cx: 924, cy: 276, w: 254, h: 280, fy: 0.25 }, // circle-2 (1.048)
+                    { cx: 316, cy: 574, w: 254, h: 284, fy: 0.25 }, // circle-3 (1.033)
+                    { cx: 924, cy: 582, w: 386, h: 268, fy: 0.30 }  // circle-4 (1.679)
                 ];
                 p.photos.forEach((ph, i) => {
                     const s = spots[i];
                     c.save();
                     c.translate(s.cx, s.cy);
                     c.rotate((ph.tilt * Math.PI) / 180);
-                    drawChamferedPhoto(c, ph.src, -s.w / 2, -s.h / 2, s.w, s.h, 16, 0.35, ph.label, ph.caption);
+                    drawChamferedPhoto(c, ph.src, -s.w / 2, -s.h / 2, s.w, s.h, 16, s.fy, ph.label, ph.caption);
                     c.restore();
                 });
 
                 c.fillStyle = PR_TEXT_MUTED;
                 c.font = 'italic 400 21px "Cormorant Garamond", serif';
                 c.textAlign = 'center';
-                c.fillText(p.note, ART_W / 2, 724);
+                c.fillText(p.note, ART_W / 2, 738);
                 break;
             }
 
@@ -2615,64 +2592,35 @@
                 drawGlowOrbitron(c, p.title[1], 52, 186, '900 52px "Orbitron", sans-serif', '#ffffff', 'left');
                 drawGlowScript(c, p.script, 58, 250, 56, PR_PINK, 'left');
 
-                drawChamferedPhoto(c, p.feature.src, 52, 300, 624, 384, 28, 0.35, p.feature.label, p.feature.caption);
+                // Exact ratio 2.244 (650×290 + 38 caption = 650×328)
+                drawChamferedPhoto(c, p.feature.src, 52, 316, 650, 328, 24, 0.35, p.feature.label, p.feature.caption);
 
-                drawChamferedPhoto(c, p.insets[0].src, 736, 76, 488, 256, 20, 0.35, p.insets[0].label, p.insets[0].caption);
-                drawChamferedPhoto(c, p.insets[1].src, 736, 366, 488, 256, 20, 0.35, p.insets[1].label, p.insets[1].caption);
+                // Exact ratio 2.086 (490×235 + 38 caption = 490×273)
+                drawChamferedPhoto(c, p.inset.src, 738, 128, 490, 273, 20, 0.35, p.inset.label, p.inset.caption);
 
-                c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 21.5px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, 736, 666, 488, 30, 'left');
-                break;
-            }
-
-            case 'bento-2025': {
-                c.save();
-                roundRectPath(c, 52, 36, 1176, 108, 18);
-                const rib = c.createLinearGradient(52, 36, 1228, 144);
-                rib.addColorStop(0, 'rgba(0, 242, 254, 0.14)');
-                rib.addColorStop(0.5, 'rgba(139, 92, 246, 0.18)');
-                rib.addColorStop(1, 'rgba(236, 72, 153, 0.14)');
-                c.fillStyle = rib;
-                c.fill();
-                c.strokeStyle = 'rgba(0, 242, 254, 0.34)';
-                c.lineWidth = 1.2;
-                c.stroke();
-                c.restore();
-
-                c.fillStyle = PR_CYAN_SOFT;
-                c.font = '700 13px "Orbitron", sans-serif';
-                c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, 88, 70, 2.8, 'left');
-                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 86, 114, '900 44px "Orbitron", sans-serif', PR_CYAN, 'left');
-                drawGlowScript(c, p.script, 1192, 98, 60, PR_PINK, 'right');
-
-                drawChamferedPhoto(c, p.tiles[0].src, 52, 178, 650, 464, 24, 0.35, p.tiles[0].label, p.tiles[0].caption);
-                drawChamferedPhoto(c, p.tiles[1].src, 738, 178, 490, 220, 18, 0.35, p.tiles[1].label, p.tiles[1].caption);
-                drawChamferedPhoto(c, p.tiles[2].src, 738, 422, 490, 220, 18, 0.35, p.tiles[2].label, p.tiles[2].caption);
-
-                c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 22px "Cormorant Garamond", serif';
-                c.textAlign = 'center';
-                c.fillText(p.note, ART_W / 2, 696);
+                drawMobileGlassBlock(c, 738, 452, 490, 178, 20);
+                c.fillStyle = PR_TEXT;
+                c.font = 'italic 500 23px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.body, 768, 506, 430, 34, 'left');
                 break;
             }
 
             case 'closing-2025': {
-                drawChamferedPhoto(c, p.photoTop.src, 64, 82, 540, 286, 22, 0.35, p.photoTop.label, p.photoTop.caption);
-                drawChamferedPhoto(c, p.photoBottom.src, 64, 404, 540, 286, 22, 0.35, p.photoBottom.label, p.photoBottom.caption);
+                // Exact ratios: steps-squad (1.777 -> 468×263+38), cake (1.116 -> 320×287+38)
+                drawChamferedPhoto(c, p.photoTop.src, 98, 46, 468, 301, 22, 0.35, p.photoTop.label, p.photoTop.caption);
+                drawChamferedPhoto(c, p.photoBottom.src, 172, 382, 320, 325, 22, 0.50, p.photoBottom.label, p.photoBottom.caption);
 
                 drawMobileGlassBlock(c, 656, 108, 560, 554, 26);
                 c.fillStyle = PR_CYAN_SOFT;
                 c.font = '700 13.5px "Orbitron", sans-serif';
                 c.textBaseline = 'middle';
-                drawTrackedText(c, p.kicker, 936, 186, 3.0, 'center');
+                drawTrackedText(c, p.kicker, 936, 186, 2.8, 'center');
                 drawGlowScript(c, p.script, 936, 286, 106, PR_PINK, 'center');
                 drawGlowOrbitron(c, p.title, 936, 392, '900 96px "Orbitron", sans-serif', PR_CYAN, 'center', 6.0);
                 drawHairlineRule(c, 770, 462, 1102, 'rgba(176, 38, 255, 0.65)');
                 c.fillStyle = PR_TEXT_MUTED;
-                c.font = 'italic 500 24px "Cormorant Garamond", serif';
-                drawWrappedText(c, p.body, 936, 514, 440, 34, 'center');
+                c.font = 'italic 500 23.5px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.body, 936, 514, 444, 34, 'center');
                 c.fillStyle = PR_CYAN_SOFT;
                 c.font = '700 13.5px "Orbitron", sans-serif';
                 drawTrackedText(c, p.footerTag, 936, 616, 2.6, 'center');
