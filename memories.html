@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="src/css/contact-menu.css?v=8">
 
     <!-- Page Styles -->
-    <link rel="stylesheet" href="src/css/our-seniors.css?v=2">
+    <link rel="stylesheet" href="src/css/our-seniors.css?v=3">
 
     <script>try{if(sessionStorage.getItem('pravaahPortalTransit')==='true'){var ts=parseInt(sessionStorage.getItem('pravaahTransitStartTime')||'0',10);if(!ts||(Date.now()-ts)<8000){document.documentElement.classList.add('pravaah-transit-active');}else{sessionStorage.removeItem('pravaahPortalTransit');sessionStorage.removeItem('pravaahTransitStartTime');}}}catch(e){}</script>
 </head>
@@ -48,7 +48,7 @@
             <div class="nav-divider"></div>
             <a href="contact.html" class="nav-item">CONTACT US</a>
             <div class="nav-divider"></div>
-            <a href="memories.html" class="nav-item active" aria-current="page">OUR SENIORS</a>
+            <a href="memories.html" class="nav-item active" aria-current="page">MEMORIES</a>
             <div class="nav-divider"></div>
             <a href="profile.html" class="nav-item">PROFILE</a>
         </div>
@@ -233,7 +233,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
                     <div class="side-link-info">
-                        <span class="side-link-title">OUR SENIORS</span>
+                        <span class="side-link-title">MEMORIES</span>
                         <span class="side-link-desc">Former Leads & Mentors</span>
                     </div>
                     <span class="side-link-chevron">›</span>
@@ -254,7 +254,27 @@
     </aside>
 
     <!-- FULL-PAGE INTERACTIVE 3D ALBUM VIEWPORT -->
-    <main class="album-viewport" id="flipbook-shell" aria-label="Pravaah'26 Memories Full-Page Flipbook" tabindex="0">
+    <main class="album-viewport" id="flipbook-shell" aria-label="Pravaah Memories Full-Page Flipbook" tabindex="0">
+
+        <!-- Year Switcher Bar (2026 / 2025) -->
+        <div class="year-switcher-bar" role="tablist" aria-label="Select Memories Edition Year">
+            <button
+                type="button"
+                class="year-tab-btn is-active"
+                id="year-btn-2026"
+                data-year="2026"
+                role="tab"
+                aria-selected="true"
+            >2026</button>
+            <button
+                type="button"
+                class="year-tab-btn"
+                id="year-btn-2025"
+                data-year="2025"
+                role="tab"
+                aria-selected="false"
+            >2025</button>
+        </div>
 
         <!-- Full-Bleed Real-Time 3D Paper-Curl Canvas -->
         <canvas id="flipbook-canvas" class="flipbook-canvas" role="img" aria-label="Pravaah'26 Memories interactive 3D photobook"></canvas>
@@ -360,8 +380,8 @@
 
     <script src="src/js/glitch-nav.js?v=3"></script>
     <!-- Standalone Full-Page 3D Flipbook Engine -->
-    <script src="src/js/our-seniors.js?v=3"></script>
+    <script src="src/js/our-seniors.js?v=4"></script>
     <script type='module' src='src/js/pravaah-auth.js?v=14'></script>
-    <script type='module' src='src/js/contact-menu.js?v=7'></script>
+    <script type='module' src='src/js/contact-menu.js?v=8'></script>
 </body>
 </html>

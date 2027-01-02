@@ -26,7 +26,7 @@
        2. EDITABLE 12-PAGE LOOKBOOK DATA
           Swap any image path, name, role, title, script, or caption here.
        ====================================================================== */
-    const MEMORIES_PAGES = [
+    const MEMORIES_2026_PAGES = [
         {
             id: 1,
             label: '',
@@ -234,6 +234,226 @@
     ];
 
     /* ======================================================================
+       2B. EDITABLE 2025 ARCHIVE PAGES
+           Keep image paths blank ('') until you add the 2025 photos.
+           Swap any name, role, quote, title, script, or image path here.
+       ====================================================================== */
+    const MEMORIES_2025_PAGES = [
+        {
+            id: 1,
+            label: '',
+            layout: 'cover',
+            accent: '#00f2fe',
+            secondary: '#b026ff',
+            hero: '',
+            heroFocusY: 0.32,
+            kicker: 'IIT BHUBANESWAR  ·  2025 EDITION ARCHIVE',
+            title: "PRAVAAH’25",
+            script: 'Chronicles',
+            subtitle: 'THE ROOTS  ·  THE TEAM  ·  THE LEGACY',
+            edition: '',
+            tagline: 'Where the Pravaah’25 story began'
+        },
+        {
+            id: 2,
+            label: 'Pravaah 2025 — Opening Note',
+            layout: 'editorial-intro',
+            accent: '#22e4ff',
+            secondary: '#8b5cf6',
+            numeral: '01',
+            kicker: 'THE BEGINNING',
+            title: ['WHERE IT', 'STARTED'],
+            script: 'chapter twenty-five',
+            hero: '',
+            heroFocusY: 0.32,
+            polaroid: '',
+            polaroidCaption: 'first chapter memories',
+            body: 'Long before our newest chapter unfolded, the Pravaah’25 team turned ambition into tradition — setting the energy, teamwork, and spirit we still carry forward.'
+        },
+        {
+            id: 3,
+            label: 'Chief Coordinator — Pravaah 2025',
+            layout: 'spotlight-editorial',
+            accent: '#00f2fe',
+            secondary: '#ec4899',
+            numeral: '02',
+            kicker: 'LEADERSHIP',
+            title: ['THE', 'ANCHOR'],
+            script: 'Chief Coordinator',
+            portrait: '',
+            portraitFocusY: 0.18,
+            name: 'Chief Coordinator',
+            role: 'CHIEF COORDINATOR · 2025',
+            polaroid: '',
+            polaroidCaption: 'leading the charge',
+            quote: '“Great fests are never built in a day — they are shaped by a team willing to dream bigger together.”'
+        },
+        {
+            id: 4,
+            label: 'Sponsorship & Treasury — 2025',
+            layout: 'trio-polaroid',
+            accent: '#22e4ff',
+            secondary: '#b026ff',
+            numeral: '03',
+            kicker: 'PARTNERSHIPS & STEWARDSHIP',
+            title: ['POWERING', 'THE VISION'],
+            script: 'sponsorship & treasury',
+            banner: '',
+            bannerFocusY: 0.36,
+            people: [
+                { src: '', name: 'Sponsorship Coord.', role: 'Sponsorship Coord.', tilt: 0 },
+                { src: '', name: 'Sponsorship Coord.', role: 'Sponsorship Coord.', tilt: 0 },
+                { src: '', name: 'Treasurer', role: 'Treasurer', tilt: 0 }
+            ],
+            note: 'Turning bold ideas into reality with trust and steady stewardship.'
+        },
+        {
+            id: 5,
+            label: 'Echoes of 2025',
+            layout: 'fullbleed-moody',
+            accent: '#00f2fe',
+            secondary: '#cf3ad6',
+            numeral: '04',
+            kicker: 'INTERLUDE  ·  ARCHIVE',
+            title: ['ECHOES', 'OF 2025'],
+            script: 'moments that stayed',
+            hero: '',
+            heroFocusY: 0.30,
+            polaroid: '',
+            polaroidCaption: 'unforgettable evenings',
+            caption: 'Under the night sky of Argul, every cheer, spotlight, and late-night run became a story worth keeping.'
+        },
+        {
+            id: 6,
+            label: 'Publicity Team — 2025',
+            layout: 'dual-split-torn',
+            accent: '#22e4ff',
+            secondary: '#8b5cf6',
+            numeral: '05',
+            kicker: 'OUTREACH & STORY',
+            title: 'PUBLICITY',
+            script: 'carrying the spark',
+            hero: '',
+            heroFocusY: 0.36,
+            people: [
+                { src: '', name: 'Publicity Coord.', role: 'Publicity Coordinator' },
+                { src: '', name: 'Publicity Coord.', role: 'Publicity Coordinator' }
+            ],
+            note: 'Bringing voices from campuses everywhere under one glowing roof.'
+        },
+        {
+            id: 7,
+            label: 'Frames from 2025',
+            layout: 'scrapbook-mosaic',
+            accent: '#00f2fe',
+            secondary: '#ec4899',
+            numeral: '06',
+            kicker: 'FEST ARCHIVE',
+            title: ['FRAMES', 'FROM 2025'],
+            script: 'unfiltered joy',
+            photoMain: '',
+            photoSide: '',
+            photoCutout: '',
+            mainCaption: 'lights & energy',
+            sideCaption: 'all in together',
+            marginTag: '#pravaah25',
+            note: 'Candid smiles, roaring halls, and snapshots that never lose their glow.'
+        },
+        {
+            id: 8,
+            label: 'Events Coordinators — 2025',
+            layout: 'trio-editorial-strip',
+            accent: '#22e4ff',
+            secondary: '#b026ff',
+            numeral: '07',
+            kicker: 'CURATION & STAGE',
+            title: ['STAGE', 'MAKERS'],
+            script: 'events team',
+            strip: '',
+            stripFocusY: 0.38,
+            people: [
+                { src: '', name: 'Events Coord.', role: 'Events Coordinator' },
+                { src: '', name: 'Events Coord.', role: 'Events Coordinator' },
+                { src: '', name: 'Events Coord.', role: 'Events Coordinator' }
+            ]
+        },
+        {
+            id: 9,
+            label: 'Beyond the Stage — 2025',
+            layout: 'triptych-collage',
+            accent: '#00f2fe',
+            secondary: '#cf3ad6',
+            numeral: '08',
+            kicker: 'CULTURE  ·  TECH  ·  ENTERPRISE',
+            title: ['BEYOND', 'THE STAGE'],
+            script: 'energy & wonder',
+            hero: '',
+            polaroid: '',
+            polaroidCaption: 'crowd magic',
+            strip: '',
+            body: 'From thrilling competitions to packed arenas — every arena carried its own unmistakable heartbeat.'
+        },
+        {
+            id: 10,
+            label: 'Web, Design & Media — 2025',
+            layout: 'studio-grid',
+            accent: '#22e4ff',
+            secondary: '#8b5cf6',
+            numeral: '09',
+            kicker: 'DIGITAL & VISUAL CRAFT',
+            title: ['PIXELS,', 'POSTERS & FILM'],
+            script: 'web, design & media',
+            banner: '',
+            bannerFocusY: 0.38,
+            people: [
+                { src: '', name: 'Web Coordinator', role: 'Web Coordinator' },
+                { src: '', name: 'Design Coordinator', role: 'Design Coordinator' },
+                { src: '', name: 'Media & Editing', role: 'Media & Editing' }
+            ],
+            note: 'Every frame designed, coded, and cut to keep the memories alive.'
+        },
+        {
+            id: 11,
+            label: 'Hospitality & Logistics — 2025',
+            layout: 'hospitality-collage',
+            accent: '#00f2fe',
+            secondary: '#ec4899',
+            numeral: '10',
+            kicker: 'CARE & PRECISION',
+            title: ['BEHIND', 'EVERY', 'MOMENT'],
+            script: 'warmth & precision',
+            groupTop: '',
+            groupBottom: '',
+            people: [
+                { src: '', name: 'Logistics Coord.', role: 'Logistics Coordinator' },
+                { src: '', name: 'Hospitality Coord.', role: 'Hospitality Coordinator' }
+            ],
+            note: 'Keeping every detail effortless so every guest felt right at home.'
+        },
+        {
+            id: 12,
+            label: 'Pravaah 2025 — Closing',
+            layout: 'closing-calendar',
+            accent: '#00f2fe',
+            secondary: '#b026ff',
+            kicker: 'ARCHIVE EDITION  ·  2025',
+            script: 'thank you',
+            title: "PRAVAAH’25",
+            photoLeft: '',
+            photoRight: '',
+            polaroidCaption: 'forever part of the story',
+            closingHeading: 'EDITION XXV',
+            closingDate: 'FEBRUARY 2025  ·  IIT BHUBANESWAR',
+            closingLine: 'Thank you to the entire Pravaah’25 team for building the foundation.'
+        }
+    ];
+
+    const MEMORIES_BY_YEAR = {
+        '2026': { pages: MEMORIES_2026_PAGES },
+        '2025': { pages: MEMORIES_2025_PAGES }
+    };
+
+    /* ======================================================================
        3. PALETTE CONSTANTS (Direct match to src/css/contactus.css)
        ====================================================================== */
     const PR_CYAN = '#00f2fe';
@@ -248,7 +468,9 @@
     const ART_W = 1280;
     const ART_H = 760;
     const PORT_W = 720;
-    const TOTAL_PAGES = MEMORIES_PAGES.length;
+    let currentYear = '2026';
+    let MEMORIES_PAGES = MEMORIES_BY_YEAR[currentYear].pages;
+    let TOTAL_PAGES = MEMORIES_PAGES.length;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ======================================================================
@@ -269,6 +491,8 @@
     const edgeBottom = document.getElementById('edge-bottom');
     const peelCueLeft = document.getElementById('peel-cue-left');
     const peelCueRight = document.getElementById('peel-cue-right');
+    const flipbookShell = document.getElementById('flipbook-shell');
+    const yearTabBtns = Array.from(document.querySelectorAll('.year-tab-btn'));
 
     const menuBtn = document.getElementById('studio-menu-btn');
     const drawer = document.getElementById('studio-drawer');
@@ -379,22 +603,148 @@
             c.drawImage(img, sx, sy, sw, sh, x, y, w, h);
         } else {
             const grad = c.createLinearGradient(x, y, x + w, y + h);
-            grad.addColorStop(0, '#0d0924');
-            grad.addColorStop(0.5, '#190f3d');
-            grad.addColorStop(1, '#09061e');
+            grad.addColorStop(0, '#09071d');
+            grad.addColorStop(0.5, '#150d35');
+            grad.addColorStop(1, '#08061a');
             c.fillStyle = grad;
             c.fillRect(x, y, w, h);
+
+            // Subtle cyber sheen & dashed blueprint border for blank/loading slots
             c.save();
-            c.strokeStyle = 'rgba(0, 242, 254, 0.28)';
-            c.lineWidth = 1;
-            c.strokeRect(x + 12, y + 12, Math.max(0, w - 24), Math.max(0, h - 24));
-            c.fillStyle = 'rgba(0, 242, 254, 0.72)';
-            c.font = '600 13px "Orbitron", sans-serif';
+            const inset = Math.min(14, Math.min(w, h) * 0.08);
+            c.strokeStyle = 'rgba(0, 242, 254, 0.34)';
+            c.lineWidth = 1.2;
+            c.setLineDash([7, 6]);
+            c.strokeRect(x + inset, y + inset, Math.max(0, w - inset * 2), Math.max(0, h - inset * 2));
+            c.setLineDash([]);
+
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+            const showIcon = w >= 120 && h >= 100;
+            if (showIcon) {
+                const iw = Math.min(34, Math.max(22, Math.min(w, h) * 0.16));
+                const ih = iw * 0.72;
+                c.strokeStyle = 'rgba(0, 242, 254, 0.56)';
+                c.lineWidth = 1.6;
+                roundRectPath(c, cx - iw / 2, cy - ih / 2 - 12, iw, ih, 4);
+                c.stroke();
+                c.beginPath();
+                c.arc(cx, cy - 12, ih * 0.24, 0, Math.PI * 2);
+                c.stroke();
+            }
+
+            c.fillStyle = 'rgba(219, 231, 255, 0.58)';
+            c.font = `600 ${clamp(Math.round(Math.min(w, h) * 0.06), 10, 13)}px "Orbitron", sans-serif`;
             c.textAlign = 'center';
             c.textBaseline = 'middle';
-            c.fillText('PRAVAAH’27', x + w / 2, y + h / 2);
+            c.fillText(!src ? 'PHOTO COMING SOON' : 'LOADING…', cx, showIcon ? cy + 16 : cy);
             c.restore();
         }
+    }
+
+    /* 2025 Alternate Frame Helpers — Same multiverse palette, refreshed geometry */
+    function chamferRectPath(c, x, y, w, h, cut = 22) {
+        const k = Math.min(cut, w * 0.25, h * 0.25);
+        c.beginPath();
+        c.moveTo(x + k, y);
+        c.lineTo(x + w - k, y);
+        c.lineTo(x + w, y + k);
+        c.lineTo(x + w, y + h - k);
+        c.lineTo(x + w - k, y + h);
+        c.lineTo(x + k, y + h);
+        c.lineTo(x, y + h - k);
+        c.lineTo(x, y + k);
+        c.closePath();
+    }
+
+    function drawChamferPhoto(c, src, x, y, w, h, cut = 24, focusY = 0.28) {
+        c.save();
+        c.shadowColor = 'rgba(176, 38, 255, 0.36)';
+        c.shadowBlur = 24;
+        c.shadowOffsetY = 8;
+        const grad = c.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, PR_PINK);
+        grad.addColorStop(0.5, PR_VIOLET);
+        grad.addColorStop(1, PR_CYAN);
+        c.fillStyle = grad;
+        chamferRectPath(c, x - 3, y - 3, w + 6, h + 6, cut + 2);
+        c.fill();
+        c.restore();
+
+        c.save();
+        chamferRectPath(c, x, y, w, h, cut);
+        c.clip();
+        drawImageCover(c, src, x, y, w, h, 0.5, focusY);
+        c.restore();
+    }
+
+    function drawCornerBracketPhoto(c, src, x, y, w, h, focusY = 0.30, radius = 14) {
+        c.save();
+        c.shadowColor = 'rgba(0, 242, 254, 0.26)';
+        c.shadowBlur = 22;
+        roundRectPath(c, x - 2, y - 2, w + 4, h + 4, radius + 2);
+        c.fillStyle = 'rgba(0, 242, 254, 0.24)';
+        c.fill();
+        c.restore();
+
+        c.save();
+        roundRectPath(c, x, y, w, h, radius);
+        c.clip();
+        drawImageCover(c, src, x, y, w, h, 0.5, focusY);
+        c.restore();
+
+        // Crisp glowing neon L-brackets hugging corners
+        const b = Math.min(24, w * 0.14, h * 0.14);
+        const pad = 6;
+        c.save();
+        c.strokeStyle = PR_CYAN;
+        c.lineWidth = 2.6;
+        c.shadowColor = 'rgba(0, 242, 254, 0.72)';
+        c.shadowBlur = 10;
+        const corners = [
+            [x - pad, y - pad, 1, 1],
+            [x + w + pad, y - pad, -1, 1],
+            [x - pad, y + h + pad, 1, -1],
+            [x + w + pad, y + h + pad, -1, -1]
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+            c.beginPath();
+            c.moveTo(cx + dx * b, cy);
+            c.lineTo(cx, cy);
+            c.lineTo(cx, cy + dy * b);
+            c.stroke();
+        });
+        c.restore();
+    }
+
+    function drawArchFramePhoto(c, src, x, y, w, h, focusY = 0.18) {
+        c.save();
+        c.shadowColor = 'rgba(0, 242, 254, 0.34)';
+        c.shadowBlur = 22;
+        const grad = c.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, PR_CYAN);
+        grad.addColorStop(0.55, PR_VIOLET);
+        grad.addColorStop(1, PR_PINK);
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(x - 4, y + w / 2);
+        c.arc(x + w / 2, y + w / 2, w / 2 + 4, Math.PI, 0, false);
+        c.lineTo(x + w + 4, y + h + 4);
+        c.lineTo(x - 4, y + h + 4);
+        c.closePath();
+        c.fill();
+        c.restore();
+
+        c.save();
+        c.beginPath();
+        c.moveTo(x, y + w / 2);
+        c.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0, false);
+        c.lineTo(x + w, y + h);
+        c.lineTo(x, y + h);
+        c.closePath();
+        c.clip();
+        drawImageCover(c, src, x, y, w, h, 0.5, focusY);
+        c.restore();
     }
 
     function drawTrackedText(c, text, x, y, letterSpacing, align = 'center') {
@@ -966,7 +1316,7 @@
         const innerW = PORT_W - padX * 2; // 664
 
         // Convert real CSS fixed UI heights into virtual 720px coordinates so NOTHING overlaps!
-        const topCssPx = 70;   // clears mobile top menu / logo / sign-in button (~56px) + margin
+        const topCssPx = 108;  // clears fixed top navbar + compact 2026/2025 year pill bar
         const botCssPx = 132;  // clears fixed mobile bottom nav (58px) + arrows/counter (44px) + margin
         const topY = Math.round(topCssPx / scale);
         const botPad = Math.round(botCssPx / scale);
@@ -1393,6 +1743,17 @@
                 c.stroke();
                 c.restore();
 
+                if (p.closingHeading) {
+                    c.textBaseline = 'middle';
+                    drawFittedOrbitron(c, p.closingHeading, 360, cTop + calH * 0.28, calW - 60, 40, 24, 900, PR_CYAN, 'center', 2.8);
+                    drawHairlineRule(c, calX + 64, cTop + calH * 0.44, calX + calW - 64, 'rgba(0, 242, 254, 0.36)');
+                    drawFittedTrackedText(c, p.closingDate, 360, cTop + calH * 0.57, calW - 60, 17, 12, '"Orbitron", sans-serif', 700, 2.0, 'center', '#ffffff');
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = 'italic 500 26px "Cormorant Garamond", serif';
+                    drawWrappedText(c, p.closingLine, 360, cTop + calH * 0.72, calW - 72, 34, 'center');
+                    break;
+                }
+
                 drawFittedOrbitron(c, FEST_CALENDAR_CONFIG.monthLabel.toUpperCase(), 360, cTop + 38, calW - 48, 20, 15, 700, PR_CYAN, 'center', 2.6);
                 drawHairlineRule(c, calX + 36, cTop + 64, calX + calW - 36, 'rgba(0, 242, 254, 0.28)');
 
@@ -1458,6 +1819,365 @@
     }
 
     /* ======================================================================
+       7B-ALT. 2025 EDITION DESKTOP LAYOUTS
+               Same multiverse theme, refreshed frame geometry & compositions
+       ====================================================================== */
+    function renderPageContent2025(c, p, W, H) {
+        applyCosmicBase(c, W, H, p.id + 20);
+
+        const topSafe = 112;
+        const bottomSafe = 14;
+        const sideSafe = 12;
+        const availW = Math.max(640, W - sideSafe * 2);
+        const availH = Math.max(360, H - topSafe - bottomSafe);
+        const scale = Math.min(availW / ART_W, availH / ART_H);
+        const ox = sideSafe + (availW - ART_W * scale) * 0.5;
+        const oy = topSafe + (availH - ART_H * scale) * 0.5;
+
+        // Subtle alternate ambient panel accents per spread
+        switch (p.layout) {
+            case 'cover':
+                c.fillStyle = 'rgba(176, 38, 255, 0.08)';
+                c.fillRect(0, 0, W * 0.52, H);
+                drawOuterBorder(c, W, H, 'rgba(236, 72, 153, 0.24)', 18);
+                break;
+            case 'fullbleed-moody':
+                drawOuterBorder(c, W, H, 'rgba(0, 242, 254, 0.30)', 20);
+                break;
+            case 'closing-calendar':
+                drawOuterBorder(c, W, H, 'rgba(176, 38, 255, 0.26)', 20);
+                break;
+        }
+
+        c.save();
+        c.translate(ox, oy);
+        c.scale(scale, scale);
+
+        switch (p.layout) {
+
+            // PAGE 1 — REVERSED COVER (Chamfered frame LEFT, Title block RIGHT)
+            case 'cover': {
+                drawChamferPhoto(c, p.hero, 54, 152, 636, 424, 30, p.heroFocusY);
+
+                const rightX = 736;
+                const textMaxW = 492;
+                const colCenter = rightX + textMaxW / 2;
+
+                c.save();
+                c.fillStyle = 'rgba(236, 72, 153, 0.12)';
+                c.strokeStyle = 'rgba(236, 72, 153, 0.50)';
+                c.lineWidth = 1.2;
+                roundRectPath(c, rightX + 12, 168, 468, 38, 19);
+                c.fill();
+                c.stroke();
+                c.restore();
+
+                c.textBaseline = 'middle';
+                drawFittedTrackedText(c, p.kicker, colCenter, 187, 438, 12.5, 9.5, '"Orbitron", sans-serif', 700, 1.4, 'center', '#ff99cc');
+                drawFittedOrbitron(c, p.title, colCenter, 274, textMaxW, 62, 36, 900, PR_CYAN, 'center');
+                drawGlowScript(c, p.script, colCenter, 368, 118, PR_PINK, 'center');
+                drawHairlineRule(c, rightX + 24, 428, rightX + textMaxW - 24, 'rgba(236, 72, 153, 0.52)');
+                drawFittedTrackedText(c, p.subtitle, colCenter, 470, textMaxW, 14, 10, '"Inter", sans-serif', 600, 1.6, 'center', PR_TEXT);
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 27px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(p.tagline, colCenter, 522);
+                break;
+            }
+
+            // PAGE 2 — OPENING NOTE (Text LEFT, Bracketed Photo Stack RIGHT)
+            case 'editorial-intro': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 14px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 58, 92, 2.6, 'left');
+                drawFittedOrbitron(c, p.title[0], 54, 162, 520, 56, 36, 800, PR_CYAN, 'left');
+                drawFittedOrbitron(c, p.title[1], 54, 224, 520, 56, 36, 800, '#ffffff', 'left');
+                drawGlowScript(c, p.script, 62, 290, 56, PR_PINK, 'left');
+                drawHairlineRule(c, 58, 326, 250, 'rgba(0, 242, 254, 0.55)');
+                c.fillStyle = PR_TEXT;
+                c.font = '400 21px "Inter", sans-serif';
+                drawWrappedText(c, p.body, 58, 366, 512, 31, 'left');
+
+                drawCornerBracketPhoto(c, p.hero, 636, 74, 582, 388, p.heroFocusY, 14);
+                drawChamferPhoto(c, p.polaroid, 780, 496, 336, 224, 18, 0.34);
+                break;
+            }
+
+            // PAGE 3 — CHIEF COORDINATOR (Spotlight LEFT, Chamfered Portrait RIGHT)
+            case 'spotlight-editorial': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 14px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 58, 92, 2.6, 'left');
+                drawGlowOrbitron(c, p.title[0], 54, 178, '900 66px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowOrbitron(c, p.title[1], 54, 250, '900 66px "Orbitron", sans-serif', '#ffffff', 'left');
+                drawGlowScript(c, p.script, 62, 320, 64, PR_PINK, 'left');
+                drawHairlineRule(c, 58, 360, 310, 'rgba(176, 38, 255, 0.65)');
+                drawGlowOrbitron(c, p.name.toUpperCase(), 58, 408, '800 26px "Orbitron", sans-serif', '#ffffff', 'left', 1.4);
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '600 15px "Inter", sans-serif';
+                drawTrackedText(c, p.role, 58, 444, 2.2, 'left');
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 23px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.quote, 58, 492, 420, 33, 'left');
+
+                drawCornerBracketPhoto(c, p.polaroid, 504, 486, 268, 178, 0.38, 12);
+                drawChamferPhoto(c, p.portrait, 810, 62, 412, 618, 30, p.portraitFocusY);
+                break;
+            }
+
+            // PAGE 4 — SPONSORSHIP & TREASURY (Straight Neon Cards + Centered Top Banner)
+            case 'trio-polaroid': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 640, 42, 2.6, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 640, 96, '800 44px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawCornerBracketPhoto(c, p.banner, 424, 134, 432, 288, p.bannerFocusY, 12);
+
+                const xs = [180, 536, 892];
+                p.people.forEach((person, i) => {
+                    const bx = xs[i];
+                    drawChamferPhoto(c, person.src, bx, 448, 200, 210, 18, 0.18);
+                    drawGlowOrbitron(c, person.name.toUpperCase(), bx + 100, 686, '700 13px "Orbitron", sans-serif', PR_CYAN, 'center', 0.6);
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 12.5px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, bx + 100, 710, 0.6, 'center');
+                });
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 20px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(p.note, 640, 744);
+                break;
+            }
+
+            // PAGE 5 — ECHOES OF 2025 (Feature Card LEFT, Headlines RIGHT)
+            case 'fullbleed-moody': {
+                drawChamferPhoto(c, p.polaroid, 58, 174, 576, 384, 28, 0.35);
+
+                const rx = 690;
+                c.fillStyle = '#9ef9ff';
+                c.font = '700 14.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, rx, 130, 2.6, 'left');
+                drawGlowOrbitron(c, p.title[0], rx, 232, '900 84px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowOrbitron(c, p.title[1], rx, 326, '900 84px "Orbitron", sans-serif', '#ffffff', 'left');
+                drawGlowScript(c, p.script, rx + 6, 418, 80, PR_PINK, 'left');
+                drawHairlineRule(c, rx, 470, rx + 210, 'rgba(0, 242, 254, 0.72)');
+                c.save();
+                roundRectPath(c, rx - 4, 496, 530, 118, 16);
+                c.fillStyle = 'rgba(10, 7, 32, 0.72)';
+                c.fill();
+                c.strokeStyle = 'rgba(0, 242, 254, 0.28)';
+                c.lineWidth = 1.2;
+                c.stroke();
+                c.restore();
+                c.fillStyle = '#ffffff';
+                c.font = 'italic 500 25px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.caption, rx + 18, 534, 488, 35, 'left');
+                break;
+            }
+
+            // PAGE 6 — PUBLICITY (2 Arch Portraits LEFT, Wide Team Card & Title RIGHT)
+            case 'dual-split-torn': {
+                c.fillStyle = PR_CYAN;
+                c.font = '700 14px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 640, 42, 2.8, 'center');
+
+                const archCards = [
+                    { x: 52, y: 102, w: 280, h: 420 },
+                    { x: 368, y: 102, w: 280, h: 420 }
+                ];
+                p.people.forEach((person, i) => {
+                    const box = archCards[i];
+                    drawArchFramePhoto(c, person.src, box.x, box.y, box.w, box.h, 0.18);
+                    drawGlowOrbitron(c, person.name.toUpperCase(), box.x + box.w / 2, box.y + box.h + 36, '700 14px "Orbitron", sans-serif', PR_CYAN, 'center', 0.6);
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 13px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, box.x + box.w / 2, box.y + box.h + 62, 0.6, 'center');
+                });
+
+                drawCornerBracketPhoto(c, p.hero, 694, 88, 534, 356, p.heroFocusY, 14);
+                drawGlowOrbitron(c, p.title, 694, 514, '900 58px "Orbitron", sans-serif', PR_CYAN, 'left', 3.4);
+                drawGlowScript(c, p.script, 698, 578, 56, PR_PINK, 'left');
+                drawHairlineRule(c, 696, 612, 870, 'rgba(139, 92, 246, 0.65)');
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 22px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 696, 646, 510, 30, 'left');
+                break;
+            }
+
+            // PAGE 7 — FRAMES FROM 2025 (Clean Straight 3-Photo Editorial Grid)
+            case 'scrapbook-mosaic': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 60, 62, 2.4, 'left');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 56, 124, '900 52px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowScript(c, p.script, 1224, 124, 56, PR_PINK, 'right');
+
+                drawCornerBracketPhoto(c, p.photoMain, 56, 178, 666, 444, 0.34, 16);
+                drawChamferPhoto(c, p.photoCutout, 762, 178, 462, 260, 20, 0.36);
+                drawCornerBracketPhoto(c, p.photoSide, 762, 468, 462, 250, 0.35, 14);
+
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 22px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.note, 58, 666, 660, 30, 'left');
+                break;
+            }
+
+            // PAGE 8 — EVENTS COORDINATORS (Wide Banner TOP, 3 Arch Portraits BOTTOM)
+            case 'trio-editorial-strip': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 640, 40, 2.6, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 640, 96, '800 46px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawCornerBracketPhoto(c, p.strip, 412, 132, 456, 260, p.stripFocusY, 14);
+
+                const xs = [180, 534, 888];
+                p.people.forEach((person, i) => {
+                    const bx = xs[i];
+                    drawArchFramePhoto(c, person.src, bx, 420, 196, 250, 0.18);
+                    drawGlowOrbitron(c, person.name.toUpperCase(), bx + 98, 698, '700 13px "Orbitron", sans-serif', PR_CYAN, 'center', 0.6);
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 12.5px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, bx + 98, 722, 0.6, 'center');
+                });
+                break;
+            }
+
+            // PAGE 9 — BEYOND THE STAGE (Clean 3-Card Showcase Row)
+            case 'triptych-collage': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 640, 58, 2.2, 'center');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 640, 124, '900 56px "Orbitron", sans-serif', PR_CYAN, 'center');
+                drawGlowScript(c, p.script, 640, 186, 56, PR_PINK, 'center');
+
+                const cards = [
+                    { src: p.hero, label: 'MAIN STAGE' },
+                    { src: p.strip, label: 'INNOVATION & TECH' },
+                    { src: p.polaroid, label: p.polaroidCaption.toUpperCase() }
+                ];
+                cards.forEach((item, i) => {
+                    const cx = 56 + i * 398;
+                    drawCornerBracketPhoto(c, item.src, cx, 246, 372, 248, 0.36, 14);
+                    c.fillStyle = PR_CYAN_SOFT;
+                    c.font = '700 12.5px "Orbitron", sans-serif';
+                    drawTrackedText(c, item.label, cx + 186, 528, 1.8, 'center');
+                });
+
+                drawHairlineRule(c, 420, 580, 860, 'rgba(0, 242, 254, 0.42)');
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 24px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.body, 640, 624, 820, 34, 'center');
+                break;
+            }
+
+            // PAGE 10 — WEB, DESIGN & MEDIA (3 Rounded-Square Badges LEFT, Banner RIGHT)
+            case 'studio-grid': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `SECTION ${p.numeral}  ·  ${p.kicker}`, 52, 52, 2.2, 'left');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]}`, 48, 114, '800 40px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowScript(c, p.script, 1232, 114, 54, PR_PINK, 'right');
+
+                const slots = [
+                    { x: 94, y: 188, w: 176, h: 176 },
+                    { x: 320, y: 188, w: 176, h: 176 },
+                    { x: 207, y: 446, w: 176, h: 176 }
+                ];
+                p.people.forEach((person, i) => {
+                    const s = slots[i];
+                    drawChamferPhoto(c, person.src, s.x, s.y, s.w, s.h, 24, 0.16);
+                    drawGlowOrbitron(c, person.name.toUpperCase(), s.x + s.w / 2, s.y + s.h + 26, '700 13px "Orbitron", sans-serif', PR_CYAN, 'center', 0.5);
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 12px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, s.x + s.w / 2, s.y + s.h + 48, 0.5, 'center');
+                });
+
+                drawCornerBracketPhoto(c, p.banner, 594, 212, 636, 424, p.bannerFocusY, 16);
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 22px "Cormorant Garamond", serif';
+                c.textAlign = 'right';
+                c.fillText(p.note, 1228, 686);
+                break;
+            }
+
+            // PAGE 11 — HOSPITALITY & LOGISTICS (Stacked Groups LEFT, Arch Portraits RIGHT)
+            case 'hospitality-collage': {
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 13.5px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, `${p.numeral}  ·  ${p.kicker}`, 52, 54, 2.2, 'left');
+                drawGlowOrbitron(c, `${p.title[0]} ${p.title[1]} ${p.title[2]}`, 48, 114, '900 44px "Orbitron", sans-serif', PR_CYAN, 'left');
+                drawGlowScript(c, p.script, 1228, 114, 52, PR_PINK, 'right');
+
+                drawCornerBracketPhoto(c, p.groupTop, 56, 174, 412, 240, 0.34, 14);
+                drawCornerBracketPhoto(c, p.groupBottom, 56, 444, 412, 240, 0.34, 14);
+
+                const pCards = [
+                    { x: 546, y: 174, w: 288, h: 432 },
+                    { x: 906, y: 174, w: 288, h: 432 }
+                ];
+                p.people.forEach((person, i) => {
+                    const box = pCards[i];
+                    drawArchFramePhoto(c, person.src, box.x, box.y, box.w, box.h, 0.18);
+                    drawGlowOrbitron(c, person.name.toUpperCase(), box.x + box.w / 2, box.y + box.h + 32, '700 13.5px "Orbitron", sans-serif', PR_CYAN, 'center', 0.6);
+                    c.fillStyle = PR_TEXT_MUTED;
+                    c.font = '500 12.5px "Inter", sans-serif';
+                    drawTrackedText(c, person.role, box.x + box.w / 2, box.y + box.h + 56, 0.6, 'center');
+                });
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 400 20.5px "Cormorant Garamond", serif';
+                c.textAlign = 'center';
+                c.fillText(p.note, 640, 732);
+                break;
+            }
+
+            // PAGE 12 — CLOSING ARCHIVE TRIBUTE (Glass Tribute Card LEFT, 2 Photo Cards RIGHT)
+            case 'closing-calendar': {
+                const lcx = 344;
+                c.fillStyle = PR_CYAN_SOFT;
+                c.font = '700 14px "Orbitron", sans-serif';
+                c.textBaseline = 'middle';
+                drawTrackedText(c, p.kicker, lcx, 126, 2.6, 'center');
+                drawGlowScript(c, p.script, lcx, 200, 96, PR_PINK, 'center');
+                drawGlowOrbitron(c, p.title, lcx, 282, '900 58px "Orbitron", sans-serif', PR_CYAN, 'center', 3.0);
+
+                c.save();
+                c.shadowColor = 'rgba(0, 242, 254, 0.24)';
+                c.shadowBlur = 26;
+                roundRectPath(c, 74, 344, 540, 266, 20);
+                c.fillStyle = 'rgba(8, 6, 30, 0.88)';
+                c.fill();
+                c.strokeStyle = 'rgba(176, 38, 255, 0.52)';
+                c.lineWidth = 1.6;
+                c.stroke();
+                c.restore();
+
+                drawGlowOrbitron(c, p.closingHeading, lcx, 412, '800 32px "Orbitron", sans-serif', '#ffffff', 'center', 3.2);
+                drawHairlineRule(c, 150, 450, 538, 'rgba(0, 242, 254, 0.42)');
+                drawFittedTrackedText(c, p.closingDate, lcx, 492, 480, 15, 11, '"Orbitron", sans-serif', 700, 2.0, 'center', PR_CYAN_SOFT);
+                c.fillStyle = PR_TEXT_MUTED;
+                c.font = 'italic 500 24px "Cormorant Garamond", serif';
+                drawWrappedText(c, p.closingLine, lcx, 542, 460, 34, 'center');
+
+                drawChamferPhoto(c, p.photoLeft, 680, 94, 540, 280, 24, 0.42);
+                drawCornerBracketPhoto(c, p.photoRight, 680, 412, 540, 280, 0.44, 16);
+                break;
+            }
+        }
+
+        c.restore();
+    }
+
+    /* ======================================================================
        7B. 12 FULL-PAGE MULTIVERSE EDITORIAL LAYOUTS (Landscape / Desktop)
        ====================================================================== */
     function renderPageContent(c, p, W, H) {
@@ -1465,9 +2185,13 @@
             renderPortraitPageContent(c, p, W, H);
             return;
         }
+        if (currentYear === '2025') {
+            renderPageContent2025(c, p, W, H);
+            return;
+        }
         applyCosmicBase(c, W, H, p.id);
 
-        const topSafe = 66;
+        const topSafe = 112;
         const bottomSafe = 12;
         const sideSafe = 12;
         const availW = Math.max(640, W - sideSafe * 2);
@@ -2787,10 +3511,69 @@
     if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
     if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
 
+    function switchYear(year) {
+        if (!MEMORIES_BY_YEAR[year] || year === currentYear) return;
+        cancelTurnAnimation();
+        isAnimating = false;
+        isDragging = false;
+        dragActivated = false;
+        canvas.classList.remove('is-dragging', 'is-locked');
+
+        currentYear = year;
+        MEMORIES_PAGES = MEMORIES_BY_YEAR[year].pages;
+        TOTAL_PAGES = MEMORIES_PAGES.length;
+        currentIndex = 0;
+        turnProgress = 0;
+        turnTilt = 0;
+
+        pageCache.clear();
+        pageDirty.clear();
+
+        yearTabBtns.forEach((btn) => {
+            const active = btn.dataset.year === year;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+
+        const shortYr = year.slice(-2);
+        if (flipbookShell) flipbookShell.setAttribute('aria-label', `Pravaah’${shortYr} Memories Full-Page Flipbook`);
+        canvas.setAttribute('aria-label', `Pravaah’${shortYr} Memories interactive 3D photobook`);
+
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('year', year);
+            window.history.replaceState({}, '', url.toString());
+        } catch (_) {}
+
+        preloadPageAssets(0);
+        preloadPageAssets(1);
+        preloadPageAssets(2);
+        updateUI();
+        renderFrame();
+    }
+
+    yearTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchYear(btn.dataset.year));
+    });
+
     /* ======================================================================
        13. INIT
        ====================================================================== */
     function init() {
+        try {
+            const requestedYear = new URLSearchParams(window.location.search).get('year');
+            if (requestedYear && MEMORIES_BY_YEAR[requestedYear] && requestedYear !== currentYear) {
+                currentYear = requestedYear;
+                MEMORIES_PAGES = MEMORIES_BY_YEAR[currentYear].pages;
+                TOTAL_PAGES = MEMORIES_PAGES.length;
+                yearTabBtns.forEach((btn) => {
+                    const active = btn.dataset.year === currentYear;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-selected', String(active));
+                });
+            }
+        } catch (_) {}
+
         updateUI();
         resizeCanvas();
 

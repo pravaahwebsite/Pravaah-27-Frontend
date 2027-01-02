@@ -9,7 +9,7 @@ function links() {
   group.className = 'contact-menu-links';
   for (const [path, name] of [
     [contactPath, 'Contact Us'],
-    [seniorsPath, 'Our Seniors'],
+    [seniorsPath, 'Memories'],
   ]) {
     const link = document.createElement('a');
     link.href = path;
@@ -75,7 +75,7 @@ function ensureMobileSeniors(nav) {
     <div class="side-link-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 10 10-5 10 5-10 5-10-5zm4 2v5c4 3 8 3 12 0v-5"/></svg>
     </div>
-    <div class="side-link-info"><span class="side-link-title">OUR SENIORS</span></div>
+    <div class="side-link-info"><span class="side-link-title">MEMORIES</span></div>
     <span class="side-link-chevron" aria-hidden="true">›</span>`;
   contact.after(seniors);
 }
